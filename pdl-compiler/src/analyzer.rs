@@ -663,13 +663,10 @@ fn check_decl_identifiers(file: &File, scope: &Scope) -> Result<File, Diagnostic
                                 .with_labels(vec![field.loc.primary()])
                                 .with_notes(vec!["hint: expected enum, struct, custom_field, or checksum identifier".to_owned()]),
                         ),
-                        Some(typedef_decl) =>
-                            // Not recursing on array type since it is allowed to
-                            // have recursive structures, e.g. nested TLV types.
-                            if matches!(&field.desc, FieldDesc::Typedef { .. }) ||
-                               matches!(&field.desc, FieldDesc::Array { size: Some(_), .. }) {
-                                bfs(typedef_decl, context, scope, diagnostics)
-                            }
+                        // Recurse on the element type of array fields as well:
+                        // recursive structures, e.g. nested TLV types, are
+                        // not supported by the code generators.
+                        Some(typedef_decl) => bfs(typedef_decl, context, scope, diagnostics),
                     }
                 }
                 // Ignore other fields.
@@ -1995,7 +1992,24 @@ mod test {
             RecursiveDecl,
             r#"
             little_endian_packets
-            struct B { x : B[8] }
+            struct B {
+                _count_(x): 8,
+                x : B[],
+            }
+            "#
+        );
+
+        raises!(
+            RecursiveDecl,
+            r#"
+            little_endian_packets
+            struct A {
+                _size_(b): 8,
+                b : B[],
+            }
+            struct B {
+                a : A,
+            }
             "#
         );
 
