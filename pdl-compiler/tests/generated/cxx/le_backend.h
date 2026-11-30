@@ -240,6 +240,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = array_size_ / 1;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -287,6 +288,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = span.size() / 1;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -5582,6 +5584,7 @@ public:
             return std::nullopt;
         }
         auto b_count_ = b_size_ / 1;
+        output.b_.reserve(b_count_);
         for (size_t n = 0; n < b_count_; n++) {
             output.b_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -5697,6 +5700,7 @@ public:
         if (span.size() < 1 * b_count_) {
             return std::nullopt;
         }
+        output.b_.reserve(b_count_);
         for (size_t n = 0; n < b_count_; n++) {
             output.b_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -6553,6 +6557,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = array_size_ / 1;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -6663,6 +6668,7 @@ public:
         if (span.size() < 1 * array_count_) {
             return std::nullopt;
         }
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -6768,6 +6774,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = span.size() / 1;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint8_t, 1>());
         }
@@ -6977,6 +6984,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = array_size_ / 2;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint16_t, 2>());
         }
@@ -7087,6 +7095,7 @@ public:
         if (span.size() < 2 * array_count_) {
             return std::nullopt;
         }
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint16_t, 2>());
         }
@@ -7192,6 +7201,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = span.size() / 2;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint16_t, 2>());
         }
@@ -7405,6 +7415,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = array_size_ / 2;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto raw_value = span.read_le<uint16_t, 2>();
             if (!IsValidEnum16(raw_value)) {
@@ -7519,6 +7530,7 @@ public:
         if (span.size() < 2 * array_count_) {
             return std::nullopt;
         }
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto raw_value = span.read_le<uint16_t, 2>();
             if (!IsValidEnum16(raw_value)) {
@@ -7628,6 +7640,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = span.size() / 2;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto raw_value = span.read_le<uint16_t, 2>();
             if (!IsValidEnum16(raw_value)) {
@@ -7847,6 +7860,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = array_size_ / 1;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = SizedStruct::Decode(span);
             if (!out.has_value()) {
@@ -7963,6 +7977,7 @@ public:
         if (span.size() < 1 * array_count_) {
             return std::nullopt;
         }
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = SizedStruct::Decode(span);
             if (!out.has_value()) {
@@ -8074,6 +8089,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = span.size() / 1;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = SizedStruct::Decode(span);
             if (!out.has_value()) {
@@ -8405,6 +8421,7 @@ public:
         }
         uint8_t chunk0 = span.read_le<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = UnsizedStruct::Decode(span);
             if (!out.has_value()) {
@@ -8753,6 +8770,7 @@ public:
             return std::nullopt;
         }
         auto array_count_ = array_size_ / 2;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_le<uint16_t, 2>());
         }
@@ -8871,6 +8889,7 @@ public:
         auto padded_span = span.take(16);
         {
         auto span = padded_span;
+        output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = UnsizedStruct::Decode(span);
             if (!out.has_value()) {
