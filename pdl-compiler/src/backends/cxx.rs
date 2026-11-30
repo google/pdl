@@ -904,7 +904,9 @@ impl<'a> Decoder<'a> {
             }
 
             (ElementSize::Static(element_size), ArraySize::DynamicCount) => {
-                self.check_size(&format!("{element_size} * {p}{id}_count_"));
+                self.append(format!("if ({p}{id}_count_ > span.size() / {element_size}) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
                 self.append(format!("{p}{id}_ = span.take({element_size} * {p}{id}_count_);"));
                 self.check_array_elements(field, &format!("{p}{id}_"), None);
             }
@@ -931,7 +933,9 @@ impl<'a> Decoder<'a> {
                 self.append(format!("if ({p}{id}_element_size_ == 0) {{"));
                 self.append("    return std::nullopt;".to_string());
                 self.append("}".to_string());
-                self.check_size(&format!("{p}{id}_element_size_ * {count}"));
+                self.append(format!("if ({count} > span.size() / {p}{id}_element_size_) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
                 self.append(format!("{p}{id}_ = span.take({p}{id}_element_size_ * {count});"));
                 self.check_array_elements(
                     field,
@@ -944,7 +948,11 @@ impl<'a> Decoder<'a> {
                 self.append(format!("if ({p}{id}_element_size_ == 0) {{"));
                 self.append("    return std::nullopt;".to_string());
                 self.append("}".to_string());
-                self.check_size(&format!("{p}{id}_element_size_ * {p}{id}_count_"));
+                self.append(format!(
+                    "if ({p}{id}_count_ > span.size() / {p}{id}_element_size_) {{"
+                ));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
                 self.append(format!(
                     "{p}{id}_ = span.take({p}{id}_element_size_ * {p}{id}_count_);"
                 ));
@@ -1183,7 +1191,9 @@ impl<'a> Decoder<'a> {
             }
 
             (ElementSize::Static(element_size), ArraySize::DynamicCount) => {
-                self.check_size(&format!("{element_size} * {id}_count_"));
+                self.append(format!("if ({id}_count_ > span.size() / {element_size}) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
                 self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 let out = self.decode_array_element(field, "span".to_string());
@@ -1217,7 +1227,12 @@ impl<'a> Decoder<'a> {
             }
 
             (ElementSize::Dynamic, ArraySize::StaticCount(count)) => {
-                self.check_size(&format!("{id}_element_size_ * {count}"));
+                self.append(format!("if ({id}_element_size_ == 0) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
+                self.append(format!("if ({count} > span.size() / {id}_element_size_) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
                 self.append(format!("for (size_t n = 0; n < {count}; n++) {{"));
                 self.append(format!("    auto element_span = span.subrange(n * {id}_element_size_, {id}_element_size_);"));
                 let out = self.decode_array_element(field, "element_span".to_string());
@@ -1228,7 +1243,12 @@ impl<'a> Decoder<'a> {
             }
 
             (ElementSize::Dynamic, ArraySize::DynamicCount) => {
-                self.check_size(&format!("{id}_element_size_ * {id}_count_"));
+                self.append(format!("if ({id}_element_size_ == 0) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
+                self.append(format!("if ({id}_count_ > span.size() / {id}_element_size_) {{"));
+                self.append("    return std::nullopt;".to_string());
+                self.append("}".to_string());
                 self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 self.append(format!("    auto element_span = span.subrange(n * {id}_element_size_, {id}_element_size_);"));
