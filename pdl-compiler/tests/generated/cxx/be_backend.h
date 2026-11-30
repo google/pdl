@@ -3548,7 +3548,10 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_size_ = (chunk0 >> 0) & 0xf;
-        size_t array_start_size = span.size();
+        if (span.size() < 16) { return std::nullopt; }
+        auto padded_span = span.take(16);
+        {
+        auto span = padded_span;
         if (span.size() < array_size_) {
             return std::nullopt;
         }
@@ -3556,9 +3559,6 @@ public:
             return std::nullopt;
         }
         output.array_ = span.take(array_size_);
-        if (array_start_size - span.size() < 16) {
-            if (span.size() < 16 - (array_start_size - span.size())) return std::nullopt;
-            span.skip(16 - (array_start_size - span.size()));
         }
         if (span.size() > 0) {
             return std::nullopt;
@@ -3639,7 +3639,10 @@ public:
             return std::nullopt;
         }
         output.array_count_ = span.read_be<uint8_t, 1>();
-        size_t array_start_size = span.size();
+        if (span.size() < 16) { return std::nullopt; }
+        auto padded_span = span.take(16);
+        {
+        auto span = padded_span;
         output.array_ = span;
         for (size_t n = 0; n < output.array_count_; n++) {
             {
@@ -3660,9 +3663,6 @@ public:
             }
         }
         output.array_ = output.array_.subrange(0, output.array_.size() - span.size());
-        if (array_start_size - span.size() < 16) {
-            if (span.size() < 16 - (array_start_size - span.size())) return std::nullopt;
-            span.skip(16 - (array_start_size - span.size()));
         }
         if (span.size() > 0) {
             return std::nullopt;
@@ -8742,7 +8742,10 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_size_ = (chunk0 >> 0) & 0xf;
-        size_t array_start_size = span.size();
+        if (span.size() < 16) { return std::nullopt; }
+        auto padded_span = span.take(16);
+        {
+        auto span = padded_span;
         if (span.size() < array_size_) {
             return std::nullopt;
         }
@@ -8753,9 +8756,6 @@ public:
         for (size_t n = 0; n < array_count_; n++) {
             output.array_.push_back(span.read_be<uint16_t, 2>());
         }
-        if (array_start_size - span.size() < 16) {
-            if (span.size() < 16 - (array_start_size - span.size())) return std::nullopt;
-            span.skip(16 - (array_start_size - span.size()));
         }
         parent_span = span;
         return output;
@@ -8867,7 +8867,10 @@ public:
             return std::nullopt;
         }
         size_t array_count_ = span.read_be<uint8_t, 1>();
-        size_t array_start_size = span.size();
+        if (span.size() < 16) { return std::nullopt; }
+        auto padded_span = span.take(16);
+        {
+        auto span = padded_span;
         for (size_t n = 0; n < array_count_; n++) {
             auto out = UnsizedStruct::Decode(span);
             if (!out.has_value()) {
@@ -8875,9 +8878,6 @@ public:
             }
             output.array_.push_back(std::move(*out));
         }
-        if (array_start_size - span.size() < 16) {
-            if (span.size() < 16 - (array_start_size - span.size())) return std::nullopt;
-            span.skip(16 - (array_start_size - span.size()));
         }
         parent_span = span;
         return output;

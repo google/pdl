@@ -1369,10 +1369,17 @@ impl<'a> Decoder<'a> {
             _ if self.scope.is_bitfield(field) => self.decode_bit_field(children, field),
             ast::FieldDesc::Array { id, type_id, size_modifier, .. } => {
                 self.check_code();
-                let padded_size = self.schema.padded_size(field.key);
-                if padded_size.is_some() {
-                    self.append(format!("size_t {id}_start_size = span.size();"));
+
+                if let Some(padded_size) = self.schema.padded_size(field.key) {
+                    let padded_size = padded_size / 8;
+                    self.append(format!(
+                        "if (span.size() < {padded_size}) {{ return std::nullopt; }}"
+                    ));
+                    self.append(format!("auto padded_span = span.take({padded_size});"));
+                    self.append("{".to_string());
+                    self.append("auto span = padded_span;".to_string());
                 }
+
                 if self.mode == DecodeMode::Struct {
                     self.decode_array_field_full(
                         decl,
@@ -1390,15 +1397,8 @@ impl<'a> Decoder<'a> {
                         size_modifier.as_deref(),
                     );
                 }
-                if let Some(padded_size) = padded_size {
-                    let padding_bytes = padded_size / 8;
-                    self.append(
-                        format!("if ({id}_start_size - span.size() < {padding_bytes}) {{",),
-                    );
-                    self.append(format!("    if (span.size() < {padding_bytes} - ({id}_start_size - span.size())) return std::nullopt;"));
-                    self.append(format!(
-                        "    span.skip({padding_bytes} - ({id}_start_size - span.size()));",
-                    ));
+
+                if self.schema.padded_size(field.key).is_some() {
                     self.append("}".to_string());
                 }
             }
