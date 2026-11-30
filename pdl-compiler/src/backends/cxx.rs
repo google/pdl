@@ -1184,6 +1184,7 @@ impl<'a> Decoder<'a> {
 
             (ElementSize::Static(element_size), ArraySize::DynamicCount) => {
                 self.check_size(&format!("{element_size} * {id}_count_"));
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 let out = self.decode_array_element(field, "span".to_string());
                 self.append(format!("    output.{id}_.push_back({out});"));
@@ -1196,6 +1197,7 @@ impl<'a> Decoder<'a> {
                 self.append("    return std::nullopt;".to_string());
                 self.append("}".to_string());
                 self.append(format!("auto {id}_count_ = {id}_size_ / {element_size};"));
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 let out = self.decode_array_element(field, "span".to_string());
                 self.append(format!("    output.{id}_.push_back({out});"));
@@ -1207,6 +1209,7 @@ impl<'a> Decoder<'a> {
                 self.append("    return std::nullopt;".to_string());
                 self.append("}".to_string());
                 self.append(format!("auto {id}_count_ = span.size() / {element_size};"));
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 let out = self.decode_array_element(field, "span".to_string());
                 self.append(format!("    output.{id}_.push_back({out});"));
@@ -1226,11 +1229,12 @@ impl<'a> Decoder<'a> {
 
             (ElementSize::Dynamic, ArraySize::DynamicCount) => {
                 self.check_size(&format!("{id}_element_size_ * {id}_count_"));
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 self.append(format!("    auto element_span = span.subrange(n * {id}_element_size_, {id}_element_size_);"));
                 let out = self.decode_array_element(field, "element_span".to_string());
                 self.append("    if (element_span.size() != 0) return std::nullopt;".to_string());
-                self.append(format!("    output.{id}_[n] = {out};"));
+                self.append(format!("    output.{id}_.push_back(std::move(*{out}));"));
                 self.append("}".to_string());
                 self.append(format!("span.skip({id}_element_size_ * {id}_count_);"));
             }
@@ -1243,11 +1247,12 @@ impl<'a> Decoder<'a> {
                 self.append("    return std::nullopt;".to_string());
                 self.append("}".to_string());
                 self.append(format!("auto {id}_count_ = {id}_size_ / {id}_element_size_;"));
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 self.append(format!("    auto element_span = span.subrange(n * {id}_element_size_, {id}_element_size_);"));
                 let out = self.decode_array_element(field, "element_span".to_string());
                 self.append("    if (element_span.size() != 0) return std::nullopt;".to_string());
-                self.append(format!("    output.{id}_[n] = {out};"));
+                self.append(format!("    output.{id}_.push_back(std::move(*{out}));"));
                 self.append("}".to_string());
                 self.append(format!("span.skip({id}_size_);"));
             }
@@ -1259,11 +1264,12 @@ impl<'a> Decoder<'a> {
                 self.append("    return std::nullopt;".to_string());
                 self.append("}".to_string());
                 self.append(format!("auto {id}_count_ = span.size() / {id}_element_size_;"));
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 self.append(format!("    auto element_span = span.subrange(n * {id}_element_size_, {id}_element_size_);"));
                 let out = self.decode_array_element(field, "element_span".to_string());
                 self.append("    if (element_span.size() != 0) return std::nullopt;".to_string());
-                self.append(format!("    output.{id}_[n] = {out};"));
+                self.append(format!("    output.{id}_.push_back(std::move(*{out}));"));
                 self.append("}".to_string());
                 self.append("span.clear();".to_string());
             }
@@ -1281,6 +1287,7 @@ impl<'a> Decoder<'a> {
 
             (ElementSize::Unknown, ArraySize::DynamicCount) => {
                 let tid = type_id.unwrap();
+                self.append(format!("output.{id}_.reserve({id}_count_);"));
                 self.append(format!("for (size_t n = 0; n < {id}_count_; n++) {{"));
                 self.append(format!("    auto out = {tid}::Decode(span);"));
                 self.append("    if (!out.has_value()) {".to_string());
