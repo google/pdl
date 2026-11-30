@@ -856,7 +856,7 @@ public:
         uint64_t chunk0 = span.read_be<uint64_t, 8>();
         output.b_count_ = (chunk0 >> 0) & 0x7;
         output.a_ = (chunk0 >> 3) & 0x1fffffffffffffff;
-        if (span.size() < 1 * output.b_count_) {
+        if (output.b_count_ > span.size() / 1) {
             return std::nullopt;
         }
         output.b_ = span.take(1 * output.b_count_);
@@ -1962,7 +1962,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         output.array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 1 * output.array_count_) {
+        if (output.array_count_ > span.size() / 1) {
             return std::nullopt;
         }
         output.array_ = span.take(1 * output.array_count_);
@@ -2254,7 +2254,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         output.array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 2 * output.array_count_) {
+        if (output.array_count_ > span.size() / 2) {
             return std::nullopt;
         }
         output.array_ = span.take(2 * output.array_count_);
@@ -2558,7 +2558,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         output.array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 2 * output.array_count_) {
+        if (output.array_count_ > span.size() / 2) {
             return std::nullopt;
         }
         output.array_ = span.take(2 * output.array_count_);
@@ -2892,7 +2892,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         output.array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 1 * output.array_count_) {
+        if (output.array_count_ > span.size() / 1) {
             return std::nullopt;
         }
         output.array_ = span.take(1 * output.array_count_);
@@ -3753,7 +3753,7 @@ public:
         if (output.array_element_size_ == 0) {
             return std::nullopt;
         }
-        if (span.size() < output.array_element_size_ * 4) {
+        if (4 > span.size() / output.array_element_size_) {
             return std::nullopt;
         }
         output.array_ = span.take(output.array_element_size_ * 4);
@@ -4000,7 +4000,7 @@ public:
         if (output.array_element_size_ == 0) {
             return std::nullopt;
         }
-        if (span.size() < output.array_element_size_ * output.array_count_) {
+        if (output.array_count_ > span.size() / output.array_element_size_) {
             return std::nullopt;
         }
         output.array_ = span.take(output.array_element_size_ * output.array_count_);
@@ -5697,7 +5697,7 @@ public:
         uint64_t chunk0 = span.read_be<uint64_t, 8>();
         size_t b_count_ = (chunk0 >> 0) & 0x7;
         output.a_ = (chunk0 >> 3) & 0x1fffffffffffffff;
-        if (span.size() < 1 * b_count_) {
+        if (b_count_ > span.size() / 1) {
             return std::nullopt;
         }
         output.b_.reserve(b_count_);
@@ -6665,7 +6665,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 1 * array_count_) {
+        if (array_count_ > span.size() / 1) {
             return std::nullopt;
         }
         output.array_.reserve(array_count_);
@@ -7092,7 +7092,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 2 * array_count_) {
+        if (array_count_ > span.size() / 2) {
             return std::nullopt;
         }
         output.array_.reserve(array_count_);
@@ -7527,7 +7527,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 2 * array_count_) {
+        if (array_count_ > span.size() / 2) {
             return std::nullopt;
         }
         output.array_.reserve(array_count_);
@@ -7974,7 +7974,7 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
-        if (span.size() < 1 * array_count_) {
+        if (array_count_ > span.size() / 1) {
             return std::nullopt;
         }
         output.array_.reserve(array_count_);
