@@ -4,12 +4,13 @@
 
 #pragma once
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <optional>
 #include <utility>
 #include <vector>
-#include <array>
 #include <numeric>
 
 #include <packet_runtime.h>
@@ -236,14 +237,7 @@ public:
         if (span.size() < array_size_) {
             return std::nullopt;
         }
-        if ((array_size_ % 1) != 0) {
-            return std::nullopt;
-        }
-        auto array_count_ = array_size_ / 1;
-        output.array_.reserve(array_count_);
-        for (size_t n = 0; n < array_count_; n++) {
-            output.array_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.array_ = span.take(array_size_).bytes();
         parent_span = span;
         return output;
     }
@@ -284,14 +278,8 @@ public:
     static std::optional<UnknownSizeStruct> Decode(pdl::packet::weak_slice& parent_span) {
         auto span = parent_span;
         UnknownSizeStruct output;
-        if ((span.size() % 1) != 0) {
-            return std::nullopt;
-        }
-        auto array_count_ = span.size() / 1;
-        output.array_.reserve(array_count_);
-        for (size_t n = 0; n < array_count_; n++) {
-            output.array_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.array_ = span.bytes();
+        span.clear();
         parent_span = span;
         return output;
     }
@@ -784,12 +772,7 @@ public:
     uint64_t GetA() const { return a_; }
 
     std::vector<uint8_t> GetB() const {
-        auto span = b_;
-        std::vector<uint8_t> elements;
-        while (span.size() > 0 && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(b_.cbegin(), b_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -869,12 +852,7 @@ public:
     uint64_t GetA() const { return a_; }
 
     std::vector<uint8_t> GetB() const {
-        auto span = b_;
-        std::vector<uint8_t> elements;
-        while (elements.size() < b_count_ && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(b_.cbegin(), b_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -1821,12 +1799,9 @@ public:
     }
 
     std::array<uint8_t, 4> GetArray() const {
-        auto span = array_;
-        std::array<uint8_t, 4> elements;
-        for (int n = 0; n < 4; n++) {
-            elements[n] = span.read_be<uint8_t, 1>();
-        }
-        return elements;
+        std::array<uint8_t, 4> out;
+        std::copy_n(array_.cbegin(), out.size(), out.begin());
+        return out;
     }
 
     std::string ToString() const { return ""; }
@@ -1896,12 +1871,7 @@ public:
     }
 
     std::vector<uint8_t> GetArray() const {
-        auto span = array_;
-        std::vector<uint8_t> elements;
-        while (span.size() > 0 && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -1973,12 +1943,7 @@ public:
     }
 
     std::vector<uint8_t> GetArray() const {
-        auto span = array_;
-        std::vector<uint8_t> elements;
-        while (elements.size() < array_count_ && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -2046,12 +2011,7 @@ public:
     }
 
     std::vector<uint8_t> GetArray() const {
-        auto span = array_;
-        std::vector<uint8_t> elements;
-        while (span.size() > 0 && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -3909,12 +3869,7 @@ public:
     }
 
     std::vector<uint8_t> GetTail() const {
-        auto span = tail_;
-        std::vector<uint8_t> elements;
-        while (span.size() > 0 && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(tail_.cbegin(), tail_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -4047,12 +4002,7 @@ public:
     }
 
     std::vector<uint8_t> GetTail() const {
-        auto span = tail_;
-        std::vector<uint8_t> elements;
-        while (span.size() > 0 && span.size() >= 1) {
-            elements.push_back(span.read_be<uint8_t, 1>());
-        }
-        return elements;
+        return std::vector<uint8_t>(tail_.cbegin(), tail_.cend());
     }
 
     std::string ToString() const { return ""; }
@@ -5581,14 +5531,7 @@ public:
         if (span.size() < b_size_) {
             return std::nullopt;
         }
-        if ((b_size_ % 1) != 0) {
-            return std::nullopt;
-        }
-        auto b_count_ = b_size_ / 1;
-        output.b_.reserve(b_count_);
-        for (size_t n = 0; n < b_count_; n++) {
-            output.b_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.b_ = span.take(b_size_).bytes();
         parent_span = span;
         return output;
     }
@@ -5698,13 +5641,10 @@ public:
         uint64_t chunk0 = span.read_be<uint64_t, 8>();
         size_t b_count_ = (chunk0 >> 0) & 0x7;
         output.a_ = (chunk0 >> 3) & 0x1fffffffffffffff;
-        if (b_count_ > span.size() / 1) {
+        if (span.size() < b_count_) {
             return std::nullopt;
         }
-        output.b_.reserve(b_count_);
-        for (size_t n = 0; n < b_count_; n++) {
-            output.b_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.b_ = span.take(b_count_).bytes();
         parent_span = span;
         return output;
     }
@@ -6449,9 +6389,8 @@ public:
         if (span.size() < 4) {
             return std::nullopt;
         }
-        for (size_t n = 0; n < 4; n++) {
-            output.array_[n] = span.read_be<uint8_t, 1>();
-        }
+        auto array_span = span.take(4);
+        std::copy_n(array_span.cbegin(), 4, output.array_.begin());
         parent_span = span;
         return output;
     }
@@ -6554,14 +6493,7 @@ public:
         if (span.size() < array_size_) {
             return std::nullopt;
         }
-        if ((array_size_ % 1) != 0) {
-            return std::nullopt;
-        }
-        auto array_count_ = array_size_ / 1;
-        output.array_.reserve(array_count_);
-        for (size_t n = 0; n < array_count_; n++) {
-            output.array_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.array_ = span.take(array_size_).bytes();
         parent_span = span;
         return output;
     }
@@ -6666,13 +6598,10 @@ public:
         }
         uint8_t chunk0 = span.read_be<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
-        if (array_count_ > span.size() / 1) {
+        if (span.size() < array_count_) {
             return std::nullopt;
         }
-        output.array_.reserve(array_count_);
-        for (size_t n = 0; n < array_count_; n++) {
-            output.array_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.array_ = span.take(array_count_).bytes();
         parent_span = span;
         return output;
     }
@@ -6771,14 +6700,8 @@ public:
     static std::optional<Struct_Array_Field_ByteElement_UnknownSize_> Decode(pdl::packet::weak_slice& parent_span) {
         auto span = parent_span;
         Struct_Array_Field_ByteElement_UnknownSize_ output;
-        if ((span.size() % 1) != 0) {
-            return std::nullopt;
-        }
-        auto array_count_ = span.size() / 1;
-        output.array_.reserve(array_count_);
-        for (size_t n = 0; n < array_count_; n++) {
-            output.array_.push_back(span.read_be<uint8_t, 1>());
-        }
+        output.array_ = span.bytes();
+        span.clear();
         parent_span = span;
         return output;
     }
