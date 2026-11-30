@@ -8421,6 +8421,7 @@ public:
         }
         uint8_t chunk0 = span.read_le<uint8_t, 1>();
         size_t array_count_ = (chunk0 >> 0) & 0xf;
+        if (span.size() < array_count_) { return std::nullopt; }
         output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = UnsizedStruct::Decode(span);
@@ -8889,6 +8890,7 @@ public:
         auto padded_span = span.take(16);
         {
         auto span = padded_span;
+        if (span.size() < array_count_) { return std::nullopt; }
         output.array_.reserve(array_count_);
         for (size_t n = 0; n < array_count_; n++) {
             auto out = UnsizedStruct::Decode(span);
