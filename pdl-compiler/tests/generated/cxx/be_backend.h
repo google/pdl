@@ -248,9 +248,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -285,9 +283,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -810,9 +806,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_size)) | (static_cast<uint64_t>(a_) << 3));
-        for (auto const& element : b_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
 
@@ -890,9 +884,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_.size())) | (static_cast<uint64_t>(a_) << 3));
-        for (auto const& element : b_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
 
@@ -1830,9 +1822,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -1905,9 +1895,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -1977,9 +1965,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -2040,9 +2026,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -3923,9 +3907,7 @@ public:
                 return false;
             }
         }
-        for (auto const& element : tail_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), tail_.cbegin(), tail_.cend());
         return true;
     }
 
@@ -4053,9 +4035,7 @@ public:
                 return false;
             }
         }
-        for (auto const& element : tail_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), tail_.cbegin(), tail_.cend());
         return true;
     }
 
@@ -5545,9 +5525,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_size)) | (static_cast<uint64_t>(a_) << 3));
-        for (auto const& element : b_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
 
@@ -5657,9 +5635,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_.size())) | (static_cast<uint64_t>(a_) << 3));
-        for (auto const& element : b_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
 
@@ -6396,9 +6372,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -6504,9 +6478,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -6611,9 +6583,7 @@ public:
             return false;
         }
         pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
@@ -6707,9 +6677,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, uint8_t(element));
-        }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
