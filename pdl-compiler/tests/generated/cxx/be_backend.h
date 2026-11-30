@@ -122,6 +122,50 @@ class Enum_Incomplete_Truncated_Open_WithRangeView;
 class Enum_Complete_TruncatedView;
 class Enum_Complete_Truncated_WithRangeView;
 class Enum_Complete_WithRangeView;
+class Packet_Reserved_Only_ChunkView;
+class Packet_Scalar_Field_AllWidthsView;
+class Packet_Bitfield_Chunk_WidthsView;
+class Packet_Enum24_FieldView;
+class Packet_Enum_DefaultsView;
+class Packet_UnknownSizeStruct_Field_TrailingView;
+class Struct_UnknownSizeStruct_Field_TrailingView;
+class Packet_Optional_OpenEnum_FieldView;
+class Packet_Optional_SharedFlagView;
+class Packet_Array_Field_OpenEnumElement_VariableCountView;
+class Struct_Array_Field_OpenEnumElement_VariableCountView;
+class Packet_Array_Field_Scalar24Element_UnknownSizeView;
+class Struct_Array_Field_Scalar64Element_ConstantSizeView;
+class Packet_Array_Field_ByteElement_SizeModifierView;
+class Packet_Array_Field_ByteElement_ConstantSize_PaddedView;
+class Packet_Array_Field_ByteElement_VariableSize_PaddedView;
+class Packet_Array_Field_FixedStructElement_VariableCountView;
+class Packet_Array_Field_ChildStructElement_VariableCountView;
+class Struct_Array_Field_VariableElementSize_ConstantSizeView;
+class Struct_Array_Field_VariableElementSize_VariableSizeView;
+class Struct_Array_Field_VariableElementSize_VariableCountView;
+class Struct_Array_Field_VariableElementSize_UnknownSizeView;
+class Packet_Array_Field_VariableElementSize_VariableCount16View;
+class Packet_Array_Field_VariableElementSize_VariableCount32View;
+class Struct_Array_Field_UnsizedElement_VariableCount32View;
+class ArraySizeParentView;
+class ArraySizeChildView;
+class ArrayCountParentView;
+class ArrayCountChildView;
+class SizedParentView;
+class SizedParent_VariableChildView;
+class SizedParent_MixedChildView;
+class SizedParent_EmptyChildView;
+class PackedParentView;
+class PackedChildView;
+class PackedGrandChildView;
+class ModifierParentView;
+class ModifierChildView;
+class TrailingParentView;
+class TrailingChildView;
+class OptionalParentView;
+class OptionalChildView;
+class Struct_Payload_Field_VariableSizeView;
+class Struct_Payload_Field_UnknownSizeView;
 
 enum class Enum7 : uint8_t {
     A = 0x1,
@@ -9878,6 +9922,4029 @@ public:
 
     Enum_Complete_WithRange_ e_{Enum_Complete_WithRange_::A};
 };
+
+enum class OpenEnum16 : uint16_t {
+    A = 0xaabb,
+    B = 0xccdd,
+};
+
+inline std::string OpenEnum16ToString(OpenEnum16 tag) {
+    switch (tag) {
+        case OpenEnum16::A: return "A";
+        case OpenEnum16::B: return "B";
+        default:
+            break;
+    }
+
+    return std::string("UNKNOWN(" +
+           std::to_string(uint16_t(tag)) + ")");
+}
+
+enum class Enum24 : uint32_t {
+    A = 0x10203,
+    B = 0x40506,
+};
+
+inline std::string Enum24ToString(Enum24 tag) {
+    switch (tag) {
+        case Enum24::A: return "A";
+        case Enum24::B: return "B";
+        default:
+            break;
+    }
+
+    return std::string("UNKNOWN(" +
+           std::to_string(uint32_t(tag)) + ")");
+}
+
+inline bool IsValidEnum24(uint32_t value) {
+    switch (value) {
+        case 0x10203:
+        case 0x40506:
+            return true;
+        default:
+            return false;
+    }
+}
+
+enum class Enum_RangeFirst_NoTags_ : uint8_t {
+    X = 0x14,
+};
+
+inline std::string Enum_RangeFirst_NoTags_ToString(Enum_RangeFirst_NoTags_ tag) {
+    switch (tag) {
+        case Enum_RangeFirst_NoTags_::X: return "X";
+        default:
+            break;
+    }
+    if (uint8_t(tag) >= 1 && uint8_t(tag) <= 10) {
+        return std::string("R(" + std::to_string(uint8_t(tag)) + ")");
+    }
+    return std::string("UNKNOWN(" +
+           std::to_string(uint8_t(tag)) + ")");
+}
+
+inline bool IsValidEnum_RangeFirst_NoTags_(uint8_t value) {
+    return (0x1 <= value && value <= 0xa)
+        || value == 0x14;
+}
+
+enum class Enum_RangeFirst_WithTags_ : uint8_t {
+    R1 = 0x1,
+    R5 = 0x5,
+    X = 0x14,
+};
+
+inline std::string Enum_RangeFirst_WithTags_ToString(Enum_RangeFirst_WithTags_ tag) {
+    switch (tag) {
+        case Enum_RangeFirst_WithTags_::R1: return "R1";
+        case Enum_RangeFirst_WithTags_::R5: return "R5";
+        case Enum_RangeFirst_WithTags_::X: return "X";
+        default:
+            break;
+    }
+    if (uint8_t(tag) >= 1 && uint8_t(tag) <= 10) {
+        return std::string("R(" + std::to_string(uint8_t(tag)) + ")");
+    }
+    return std::string("UNKNOWN(" +
+           std::to_string(uint8_t(tag)) + ")");
+}
+
+inline bool IsValidEnum_RangeFirst_WithTags_(uint8_t value) {
+    return (0x1 <= value && value <= 0xa)
+        || value == 0x14;
+}
+
+enum class Enum_DefaultOnly_ : uint8_t {
+
+};
+
+inline std::string Enum_DefaultOnly_ToString(Enum_DefaultOnly_ tag) {
+    switch (tag) {
+
+        default:
+            break;
+    }
+
+    return std::string("UNKNOWN(" +
+           std::to_string(uint8_t(tag)) + ")");
+}
+
+class FixedStruct : public pdl::packet::Builder {
+public:
+    ~FixedStruct() override = default;
+    FixedStruct() = default;
+    FixedStruct(FixedStruct const&) = default;
+    FixedStruct(FixedStruct&&) = default;
+
+    FixedStruct& operator=(FixedStruct const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<FixedStruct> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        FixedStruct output;
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        if (static_cast<uint64_t>(span.read_be<uint8_t, 1>()) != 0x42) {
+            return std::nullopt;
+        }
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(0x42)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1;
+    }
+
+    std::string ToString() const { return ""; }
+
+
+};
+
+class Packet_Reserved_Only_ChunkView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Reserved_Only_ChunkView> Decode(pdl::packet::slice parent) {
+        Packet_Reserved_Only_ChunkView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 5) {
+            return std::nullopt;
+        }
+        output.a_ = span.read_be<uint8_t, 1>();
+        span.skip(1); // skip reserved fields
+        span.skip(2); // skip reserved fields
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return a_; }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Reserved_Only_ChunkView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t a_;
+    uint8_t b_;
+
+
+};
+
+class Packet_Reserved_Only_ChunkBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Reserved_Only_ChunkBuilder() override = default;
+    Packet_Reserved_Only_ChunkBuilder() = default;
+    explicit Packet_Reserved_Only_ChunkBuilder(uint8_t a, uint8_t b) : a_(std::move(a)), b_(std::move(b)) {}
+    Packet_Reserved_Only_ChunkBuilder(Packet_Reserved_Only_ChunkBuilder const&) = default;
+    Packet_Reserved_Only_ChunkBuilder(Packet_Reserved_Only_ChunkBuilder&&) = default;
+    Packet_Reserved_Only_ChunkBuilder& operator=(Packet_Reserved_Only_ChunkBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, 0);
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, 0);
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 5;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    uint8_t b_{0};
+};
+
+class Packet_Scalar_Field_AllWidthsView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Scalar_Field_AllWidthsView> Decode(pdl::packet::slice parent) {
+        Packet_Scalar_Field_AllWidthsView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 36) {
+            return std::nullopt;
+        }
+        output.a_ = span.read_be<uint8_t, 1>();
+        output.b_ = span.read_be<uint16_t, 2>();
+        output.c_ = span.read_be<uint32_t, 3>();
+        output.d_ = span.read_be<uint32_t, 4>();
+        output.e_ = span.read_be<uint64_t, 5>();
+        output.f_ = span.read_be<uint64_t, 6>();
+        output.g_ = span.read_be<uint64_t, 7>();
+        output.h_ = span.read_be<uint64_t, 8>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return a_; }
+
+    uint16_t GetB() const { return b_; }
+
+    uint32_t GetC() const { return c_; }
+
+    uint32_t GetD() const { return d_; }
+
+    uint64_t GetE() const { return e_; }
+
+    uint64_t GetF() const { return f_; }
+
+    uint64_t GetG() const { return g_; }
+
+    uint64_t GetH() const { return h_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Scalar_Field_AllWidthsView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t a_;
+    uint16_t b_;
+    uint32_t c_;
+    uint32_t d_;
+    uint64_t e_;
+    uint64_t f_;
+    uint64_t g_;
+    uint64_t h_;
+
+
+};
+
+class Packet_Scalar_Field_AllWidthsBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Scalar_Field_AllWidthsBuilder() override = default;
+    Packet_Scalar_Field_AllWidthsBuilder() = default;
+    explicit Packet_Scalar_Field_AllWidthsBuilder(uint8_t a, uint16_t b, uint32_t c, uint32_t d, uint64_t e, uint64_t f, uint64_t g, uint64_t h) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), d_(std::move(d)), e_(std::move(e)), f_(std::move(f)), g_(std::move(g)), h_(std::move(h)) {}
+    Packet_Scalar_Field_AllWidthsBuilder(Packet_Scalar_Field_AllWidthsBuilder const&) = default;
+    Packet_Scalar_Field_AllWidthsBuilder(Packet_Scalar_Field_AllWidthsBuilder&&) = default;
+    Packet_Scalar_Field_AllWidthsBuilder& operator=(Packet_Scalar_Field_AllWidthsBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        if (c_ > 0xffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(c_)));
+        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(d_)));
+        if (e_ > 0xffffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(e_)));
+        if (f_ > 0xffffffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint64_t, 6>(output, (static_cast<uint64_t>(f_)));
+        if (g_ > 0xffffffffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint64_t, 7>(output, (static_cast<uint64_t>(g_)));
+        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(h_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 36;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    uint16_t b_{0};
+    uint32_t c_{0};
+    uint32_t d_{0};
+    uint64_t e_{0};
+    uint64_t f_{0};
+    uint64_t g_{0};
+    uint64_t h_{0};
+};
+
+class Packet_Bitfield_Chunk_WidthsView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Bitfield_Chunk_WidthsView> Decode(pdl::packet::slice parent) {
+        Packet_Bitfield_Chunk_WidthsView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 8) {
+            return std::nullopt;
+        }
+        uint32_t chunk0 = span.read_be<uint32_t, 3>();
+        output.a_ = (chunk0 >> 0) & 0xf;
+        output.b_ = (chunk0 >> 4) & 0xfffff;
+        uint64_t chunk1 = span.read_be<uint64_t, 5>();
+        output.c_ = (chunk1 >> 0) & 0x1;
+        output.d_ = (chunk1 >> 1) & 0x7fffffffff;
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return a_; }
+
+    uint32_t GetB() const { return b_; }
+
+    uint8_t GetC() const { return c_; }
+
+    uint64_t GetD() const { return d_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Bitfield_Chunk_WidthsView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t a_;
+    uint32_t b_;
+    uint8_t c_;
+    uint64_t d_;
+
+
+};
+
+class Packet_Bitfield_Chunk_WidthsBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Bitfield_Chunk_WidthsBuilder() override = default;
+    Packet_Bitfield_Chunk_WidthsBuilder() = default;
+    explicit Packet_Bitfield_Chunk_WidthsBuilder(uint8_t a, uint32_t b, uint8_t c, uint64_t d) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), d_(std::move(d)) {}
+    Packet_Bitfield_Chunk_WidthsBuilder(Packet_Bitfield_Chunk_WidthsBuilder const&) = default;
+    Packet_Bitfield_Chunk_WidthsBuilder(Packet_Bitfield_Chunk_WidthsBuilder&&) = default;
+    Packet_Bitfield_Chunk_WidthsBuilder& operator=(Packet_Bitfield_Chunk_WidthsBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (a_ > 0xf) {
+            return false;
+        }
+        if (b_ > 0xfffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(a_)) | (static_cast<uint32_t>(b_) << 4));
+        if (c_ > 0x1) {
+            return false;
+        }
+        if (d_ > 0x7fffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(c_)) | (static_cast<uint64_t>(d_) << 1));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 8;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    uint32_t b_{0};
+    uint8_t c_{0};
+    uint64_t d_{0};
+};
+
+class Packet_Enum24_FieldView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Enum24_FieldView> Decode(pdl::packet::slice parent) {
+        Packet_Enum24_FieldView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 3) {
+            return std::nullopt;
+        }
+        auto raw_a = span.read_be<uint32_t, 3>();
+        if (!IsValidEnum24(raw_a)) {
+           return std::nullopt;
+        }
+        output.a_ = Enum24(raw_a);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Enum24 GetA() const { return a_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Enum24_FieldView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Enum24 a_{Enum24::A};
+
+
+};
+
+class Packet_Enum24_FieldBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Enum24_FieldBuilder() override = default;
+    Packet_Enum24_FieldBuilder() = default;
+    explicit Packet_Enum24_FieldBuilder(Enum24 a) : a_(std::move(a)) {}
+    Packet_Enum24_FieldBuilder(Packet_Enum24_FieldBuilder const&) = default;
+    Packet_Enum24_FieldBuilder(Packet_Enum24_FieldBuilder&&) = default;
+    Packet_Enum24_FieldBuilder& operator=(Packet_Enum24_FieldBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (uint32_t(a_) > 0xffffff) {
+            return false;
+        }
+        if (!IsValidEnum24(uint32_t(a_))) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(uint32_t(a_))));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum24 a_{Enum24::A};
+};
+
+class Packet_Enum_DefaultsView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Enum_DefaultsView> Decode(pdl::packet::slice parent) {
+        Packet_Enum_DefaultsView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 3) {
+            return std::nullopt;
+        }
+        auto raw_a = span.read_be<uint8_t, 1>();
+        if (!IsValidEnum_RangeFirst_NoTags_(raw_a)) {
+           return std::nullopt;
+        }
+        output.a_ = Enum_RangeFirst_NoTags_(raw_a);
+        auto raw_b = span.read_be<uint8_t, 1>();
+        if (!IsValidEnum_RangeFirst_WithTags_(raw_b)) {
+           return std::nullopt;
+        }
+        output.b_ = Enum_RangeFirst_WithTags_(raw_b);
+        output.c_ = Enum_DefaultOnly_(span.read_be<uint8_t, 1>());
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Enum_RangeFirst_NoTags_ GetA() const { return a_; }
+
+    Enum_RangeFirst_WithTags_ GetB() const { return b_; }
+
+    Enum_DefaultOnly_ GetC() const { return c_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Enum_DefaultsView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Enum_RangeFirst_NoTags_ a_{Enum_RangeFirst_NoTags_(1)};
+    Enum_RangeFirst_WithTags_ b_{Enum_RangeFirst_WithTags_::R1};
+    Enum_DefaultOnly_ c_{Enum_DefaultOnly_(0)};
+
+
+};
+
+class Packet_Enum_DefaultsBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Enum_DefaultsBuilder() override = default;
+    Packet_Enum_DefaultsBuilder() = default;
+    explicit Packet_Enum_DefaultsBuilder(Enum_RangeFirst_NoTags_ a, Enum_RangeFirst_WithTags_ b, Enum_DefaultOnly_ c) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)) {}
+    Packet_Enum_DefaultsBuilder(Packet_Enum_DefaultsBuilder const&) = default;
+    Packet_Enum_DefaultsBuilder(Packet_Enum_DefaultsBuilder&&) = default;
+    Packet_Enum_DefaultsBuilder& operator=(Packet_Enum_DefaultsBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!IsValidEnum_RangeFirst_NoTags_(uint8_t(a_))) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(a_))));
+        if (!IsValidEnum_RangeFirst_WithTags_(uint8_t(b_))) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(b_))));
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(c_))));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum_RangeFirst_NoTags_ a_{Enum_RangeFirst_NoTags_(1)};
+    Enum_RangeFirst_WithTags_ b_{Enum_RangeFirst_WithTags_::R1};
+    Enum_DefaultOnly_ c_{Enum_DefaultOnly_(0)};
+};
+
+class Packet_UnknownSizeStruct_Field_TrailingView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_UnknownSizeStruct_Field_TrailingView> Decode(pdl::packet::slice parent) {
+        Packet_UnknownSizeStruct_Field_TrailingView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 2) return std::nullopt;
+        size_t a_size = span.size() - 2;
+        auto a_span = span.subrange(0, a_size);
+        auto a_value = UnknownSizeStruct::Decode(a_span);
+        if (!a_value.has_value()) return std::nullopt;
+        output.a_ = std::move(*a_value);
+        span.skip(a_size - a_span.size());
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint16_t, 2>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    UnknownSizeStruct const& GetA() const { return a_; }
+
+    uint16_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_UnknownSizeStruct_Field_TrailingView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    UnknownSizeStruct a_;
+    uint16_t b_;
+
+
+};
+
+class Packet_UnknownSizeStruct_Field_TrailingBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_UnknownSizeStruct_Field_TrailingBuilder() override = default;
+    Packet_UnknownSizeStruct_Field_TrailingBuilder() = default;
+    explicit Packet_UnknownSizeStruct_Field_TrailingBuilder(UnknownSizeStruct a, uint16_t b) : a_(std::move(a)), b_(std::move(b)) {}
+    Packet_UnknownSizeStruct_Field_TrailingBuilder(Packet_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
+    Packet_UnknownSizeStruct_Field_TrailingBuilder(Packet_UnknownSizeStruct_Field_TrailingBuilder&&) = default;
+    Packet_UnknownSizeStruct_Field_TrailingBuilder& operator=(Packet_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!a_.Serialize(output)) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + a_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    UnknownSizeStruct a_;
+    uint16_t b_{0};
+};
+
+class Struct_UnknownSizeStruct_Field_Trailing_ : public pdl::packet::Builder {
+public:
+    ~Struct_UnknownSizeStruct_Field_Trailing_() override = default;
+    Struct_UnknownSizeStruct_Field_Trailing_() = default;
+    Struct_UnknownSizeStruct_Field_Trailing_(Struct_UnknownSizeStruct_Field_Trailing_ const&) = default;
+    Struct_UnknownSizeStruct_Field_Trailing_(Struct_UnknownSizeStruct_Field_Trailing_&&) = default;
+    explicit Struct_UnknownSizeStruct_Field_Trailing_(UnknownSizeStruct a, uint16_t b) : a_(std::move(a)), b_(b) {}
+    Struct_UnknownSizeStruct_Field_Trailing_& operator=(Struct_UnknownSizeStruct_Field_Trailing_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_UnknownSizeStruct_Field_Trailing_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_UnknownSizeStruct_Field_Trailing_ output;
+        if (span.size() < 2) return std::nullopt;
+        size_t a_size = span.size() - 2;
+        auto a_span = span.subrange(0, a_size);
+        auto a_value = UnknownSizeStruct::Decode(a_span);
+        if (!a_value.has_value()) return std::nullopt;
+        output.a_ = std::move(*a_value);
+        span.skip(a_size - a_span.size());
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint16_t, 2>();
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        if (!a_.Serialize(output)) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + a_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    UnknownSizeStruct a_;
+    uint16_t b_{0};
+};
+
+class Struct_UnknownSizeStruct_Field_TrailingView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_UnknownSizeStruct_Field_TrailingView> Decode(pdl::packet::slice parent) {
+        Struct_UnknownSizeStruct_Field_TrailingView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_UnknownSizeStruct_Field_Trailing_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_UnknownSizeStruct_Field_Trailing_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_UnknownSizeStruct_Field_TrailingView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_UnknownSizeStruct_Field_Trailing_ s_;
+
+
+};
+
+class Struct_UnknownSizeStruct_Field_TrailingBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_UnknownSizeStruct_Field_TrailingBuilder() override = default;
+    Struct_UnknownSizeStruct_Field_TrailingBuilder() = default;
+    explicit Struct_UnknownSizeStruct_Field_TrailingBuilder(Struct_UnknownSizeStruct_Field_Trailing_ s) : s_(std::move(s)) {}
+    Struct_UnknownSizeStruct_Field_TrailingBuilder(Struct_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
+    Struct_UnknownSizeStruct_Field_TrailingBuilder(Struct_UnknownSizeStruct_Field_TrailingBuilder&&) = default;
+    Struct_UnknownSizeStruct_Field_TrailingBuilder& operator=(Struct_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_UnknownSizeStruct_Field_Trailing_ s_;
+};
+
+class Packet_Optional_OpenEnum_FieldView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Optional_OpenEnum_FieldView> Decode(pdl::packet::slice parent) {
+        Packet_Optional_OpenEnum_FieldView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        uint8_t c0 = (chunk0 >> 0) & 0x1;
+        if (c0 == 1) {
+            if (span.size() < 2) {
+                return std::nullopt;
+            }
+            output.a_ = OpenEnum16(span.read_be<uint16_t, 2>());
+        }
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::optional<OpenEnum16> GetA() const { return a_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Optional_OpenEnum_FieldView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    std::optional<OpenEnum16> a_;
+
+
+};
+
+class Packet_Optional_OpenEnum_FieldBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Optional_OpenEnum_FieldBuilder() override = default;
+    Packet_Optional_OpenEnum_FieldBuilder() = default;
+    explicit Packet_Optional_OpenEnum_FieldBuilder(std::optional<OpenEnum16> a) : a_(std::move(a)) {}
+    Packet_Optional_OpenEnum_FieldBuilder(Packet_Optional_OpenEnum_FieldBuilder const&) = default;
+    Packet_Optional_OpenEnum_FieldBuilder(Packet_Optional_OpenEnum_FieldBuilder&&) = default;
+    Packet_Optional_OpenEnum_FieldBuilder& operator=(Packet_Optional_OpenEnum_FieldBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        uint8_t c0 = a_.has_value() ? 1 : 0;
+        if (c0 != (a_.has_value() ? 1 : 0)) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        if (a_.has_value()) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(*a_));
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + (a_.has_value() ? 2 : 0);
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<OpenEnum16> a_;
+};
+
+class Packet_Optional_SharedFlagView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Optional_SharedFlagView> Decode(pdl::packet::slice parent) {
+        Packet_Optional_SharedFlagView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        uint8_t c0 = (chunk0 >> 0) & 0x1;
+        if (c0 == 1) {
+            if (span.size() < 1) {
+                return std::nullopt;
+            }
+            output.a_ = span.read_be<uint8_t, 1>();
+        }
+        if (c0 == 1) {
+            if (span.size() < 2) {
+                return std::nullopt;
+            }
+            output.b_ = span.read_be<uint16_t, 2>();
+        }
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::optional<uint8_t> GetA() const { return a_; }
+
+    std::optional<uint16_t> GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Optional_SharedFlagView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    std::optional<uint8_t> a_;
+    std::optional<uint16_t> b_;
+
+
+};
+
+class Packet_Optional_SharedFlagBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Optional_SharedFlagBuilder() override = default;
+    Packet_Optional_SharedFlagBuilder() = default;
+    explicit Packet_Optional_SharedFlagBuilder(std::optional<uint8_t> a, std::optional<uint16_t> b) : a_(std::move(a)), b_(std::move(b)) {}
+    Packet_Optional_SharedFlagBuilder(Packet_Optional_SharedFlagBuilder const&) = default;
+    Packet_Optional_SharedFlagBuilder(Packet_Optional_SharedFlagBuilder&&) = default;
+    Packet_Optional_SharedFlagBuilder& operator=(Packet_Optional_SharedFlagBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        uint8_t c0 = a_.has_value() ? 1 : 0;
+        if (c0 != (a_.has_value() ? 1 : 0)) {
+            return false;
+        }
+        if (c0 != (b_.has_value() ? 1 : 0)) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        if (a_.has_value()) {
+            pdl::packet::Builder::write_be<uint8_t, 1>(output, *a_);
+        }
+        if (b_.has_value()) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, *b_);
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? 2 : 0);
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint8_t> a_;
+    std::optional<uint16_t> b_;
+};
+
+class Packet_Array_Field_OpenEnumElement_VariableCountView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_OpenEnumElement_VariableCountView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_OpenEnumElement_VariableCountView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.array_count_ = span.read_be<uint8_t, 1>();
+        if (output.array_count_ > span.size() / 2) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(2 * output.array_count_);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<OpenEnum16> GetArray() const {
+        auto span = array_;
+        std::vector<OpenEnum16> elements;
+        while (elements.size() < array_count_ && span.size() >= 2) {
+            elements.push_back(OpenEnum16(span.read_be<uint16_t, 2>()));
+        }
+        return elements;
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_OpenEnumElement_VariableCountView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t array_count_ {0};
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_OpenEnumElement_VariableCountBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_OpenEnumElement_VariableCountBuilder() override = default;
+    Packet_Array_Field_OpenEnumElement_VariableCountBuilder() = default;
+    explicit Packet_Array_Field_OpenEnumElement_VariableCountBuilder(std::vector<OpenEnum16> array) : array_(std::move(array)) {}
+    Packet_Array_Field_OpenEnumElement_VariableCountBuilder(Packet_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
+    Packet_Array_Field_OpenEnumElement_VariableCountBuilder(Packet_Array_Field_OpenEnumElement_VariableCountBuilder&&) = default;
+    Packet_Array_Field_OpenEnumElement_VariableCountBuilder& operator=(Packet_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        for (auto const& element : array_) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 2 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<OpenEnum16> array_;
+};
+
+class Struct_Array_Field_OpenEnumElement_VariableCount_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_OpenEnumElement_VariableCount_() override = default;
+    Struct_Array_Field_OpenEnumElement_VariableCount_() = default;
+    Struct_Array_Field_OpenEnumElement_VariableCount_(Struct_Array_Field_OpenEnumElement_VariableCount_ const&) = default;
+    Struct_Array_Field_OpenEnumElement_VariableCount_(Struct_Array_Field_OpenEnumElement_VariableCount_&&) = default;
+    explicit Struct_Array_Field_OpenEnumElement_VariableCount_(std::vector<OpenEnum16> array) : array_(std::move(array)) {}
+    Struct_Array_Field_OpenEnumElement_VariableCount_& operator=(Struct_Array_Field_OpenEnumElement_VariableCount_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_OpenEnumElement_VariableCount_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_OpenEnumElement_VariableCount_ output;
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        size_t array_count_ = span.read_be<uint8_t, 1>();
+        if (array_count_ > span.size() / 2) {
+            return std::nullopt;
+        }
+        output.array_.reserve(array_count_);
+        for (size_t n = 0; n < array_count_; n++) {
+            output.array_.push_back(OpenEnum16(span.read_be<uint16_t, 2>()));
+        }
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        if (array_.size() > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        for (auto const& element : array_) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 2 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<OpenEnum16> array_;
+};
+
+class Struct_Array_Field_OpenEnumElement_VariableCountView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_OpenEnumElement_VariableCountView> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_OpenEnumElement_VariableCountView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_OpenEnumElement_VariableCount_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_OpenEnumElement_VariableCount_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_OpenEnumElement_VariableCountView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_OpenEnumElement_VariableCount_ s_;
+
+
+};
+
+class Struct_Array_Field_OpenEnumElement_VariableCountBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_OpenEnumElement_VariableCountBuilder() override = default;
+    Struct_Array_Field_OpenEnumElement_VariableCountBuilder() = default;
+    explicit Struct_Array_Field_OpenEnumElement_VariableCountBuilder(Struct_Array_Field_OpenEnumElement_VariableCount_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_OpenEnumElement_VariableCountBuilder(Struct_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
+    Struct_Array_Field_OpenEnumElement_VariableCountBuilder(Struct_Array_Field_OpenEnumElement_VariableCountBuilder&&) = default;
+    Struct_Array_Field_OpenEnumElement_VariableCountBuilder& operator=(Struct_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_OpenEnumElement_VariableCount_ s_;
+};
+
+class Packet_Array_Field_Scalar24Element_UnknownSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_Scalar24Element_UnknownSizeView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_Scalar24Element_UnknownSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if ((span.size() % 3) != 0) {
+            return std::nullopt;
+        }
+        output.array_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint32_t> GetArray() const {
+        auto span = array_;
+        std::vector<uint32_t> elements;
+        while (span.size() > 0 && span.size() >= 3) {
+            elements.push_back(span.read_be<uint32_t, 3>());
+        }
+        return elements;
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_Scalar24Element_UnknownSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_Scalar24Element_UnknownSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_Scalar24Element_UnknownSizeBuilder() override = default;
+    Packet_Array_Field_Scalar24Element_UnknownSizeBuilder() = default;
+    explicit Packet_Array_Field_Scalar24Element_UnknownSizeBuilder(std::vector<uint32_t> array) : array_(std::move(array)) {}
+    Packet_Array_Field_Scalar24Element_UnknownSizeBuilder(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder const&) = default;
+    Packet_Array_Field_Scalar24Element_UnknownSizeBuilder(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder&&) = default;
+    Packet_Array_Field_Scalar24Element_UnknownSizeBuilder& operator=(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        for (auto const& element : array_) {
+            pdl::packet::Builder::write_be<uint32_t, 3>(output, uint32_t(element));
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint32_t> array_;
+};
+
+class Struct_Array_Field_Scalar64Element_ConstantSize_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_Scalar64Element_ConstantSize_() override = default;
+    Struct_Array_Field_Scalar64Element_ConstantSize_() = default;
+    Struct_Array_Field_Scalar64Element_ConstantSize_(Struct_Array_Field_Scalar64Element_ConstantSize_ const&) = default;
+    Struct_Array_Field_Scalar64Element_ConstantSize_(Struct_Array_Field_Scalar64Element_ConstantSize_&&) = default;
+    explicit Struct_Array_Field_Scalar64Element_ConstantSize_(std::array<uint64_t, 2> array) : array_(std::move(array)) {}
+    Struct_Array_Field_Scalar64Element_ConstantSize_& operator=(Struct_Array_Field_Scalar64Element_ConstantSize_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_Scalar64Element_ConstantSize_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_Scalar64Element_ConstantSize_ output;
+        if (span.size() < 16) {
+            return std::nullopt;
+        }
+        for (size_t n = 0; n < 2; n++) {
+            output.array_[n] = span.read_be<uint64_t, 8>();
+        }
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        for (auto const& element : array_) {
+            pdl::packet::Builder::write_be<uint64_t, 8>(output, uint64_t(element));
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 16;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::array<uint64_t, 2> array_;
+};
+
+class Struct_Array_Field_Scalar64Element_ConstantSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_Scalar64Element_ConstantSizeView> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_Scalar64Element_ConstantSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_Scalar64Element_ConstantSize_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_Scalar64Element_ConstantSize_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_Scalar64Element_ConstantSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_Scalar64Element_ConstantSize_ s_;
+
+
+};
+
+class Struct_Array_Field_Scalar64Element_ConstantSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_Scalar64Element_ConstantSizeBuilder() override = default;
+    Struct_Array_Field_Scalar64Element_ConstantSizeBuilder() = default;
+    explicit Struct_Array_Field_Scalar64Element_ConstantSizeBuilder(Struct_Array_Field_Scalar64Element_ConstantSize_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_Scalar64Element_ConstantSizeBuilder(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder const&) = default;
+    Struct_Array_Field_Scalar64Element_ConstantSizeBuilder(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder&&) = default;
+    Struct_Array_Field_Scalar64Element_ConstantSizeBuilder& operator=(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 16;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_Scalar64Element_ConstantSize_ s_;
+};
+
+class Packet_Array_Field_ByteElement_SizeModifierView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_ByteElement_SizeModifierView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_ByteElement_SizeModifierView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        size_t array_size_ = span.read_be<uint8_t, 1>();
+        if (array_size_ < +2) { return std::nullopt; }
+        array_size_ = array_size_ - +2;
+        if (span.size() < array_size_) {
+            return std::nullopt;
+        }
+        if ((array_size_ % 1) != 0) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(array_size_);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint8_t> GetArray() const {
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_ByteElement_SizeModifierView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_ByteElement_SizeModifierBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_ByteElement_SizeModifierBuilder() override = default;
+    Packet_Array_Field_ByteElement_SizeModifierBuilder() = default;
+    explicit Packet_Array_Field_ByteElement_SizeModifierBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
+    Packet_Array_Field_ByteElement_SizeModifierBuilder(Packet_Array_Field_ByteElement_SizeModifierBuilder const&) = default;
+    Packet_Array_Field_ByteElement_SizeModifierBuilder(Packet_Array_Field_ByteElement_SizeModifierBuilder&&) = default;
+    Packet_Array_Field_ByteElement_SizeModifierBuilder& operator=(Packet_Array_Field_ByteElement_SizeModifierBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        size_t array_size = 1 * array_.size();
+        array_size = array_size +2;
+        if (array_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 1 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+};
+
+class Packet_Array_Field_ByteElement_ConstantSize_PaddedView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_ByteElement_ConstantSize_PaddedView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_ByteElement_ConstantSize_PaddedView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 4) { return std::nullopt; }
+        auto padded_span = span.take(4);
+        {
+        auto span = padded_span;
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(2);
+        }
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::array<uint8_t, 2> GetArray() const {
+        std::array<uint8_t, 2> out;
+        std::copy_n(array_.cbegin(), out.size(), out.begin());
+        return out;
+    }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_ByteElement_ConstantSize_PaddedView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+    uint8_t b_;
+
+
+};
+
+class Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder() override = default;
+    Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder() = default;
+    explicit Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder(std::array<uint8_t, 2> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
+    Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder const&) = default;
+    Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder&&) = default;
+    Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder& operator=(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 4) { return false; }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        output.insert(output.end(), 4 - array_.size(), 0);
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 5;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::array<uint8_t, 2> array_;
+    uint8_t b_{0};
+};
+
+class Packet_Array_Field_ByteElement_VariableSize_PaddedView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_ByteElement_VariableSize_PaddedView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_ByteElement_VariableSize_PaddedView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        size_t array_size_ = span.read_be<uint8_t, 1>();
+        if (span.size() < 4) { return std::nullopt; }
+        auto padded_span = span.take(4);
+        {
+        auto span = padded_span;
+        if (span.size() < array_size_) {
+            return std::nullopt;
+        }
+        if ((array_size_ % 1) != 0) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(array_size_);
+        }
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint8_t> GetArray() const {
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
+    }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_ByteElement_VariableSize_PaddedView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+    uint8_t b_;
+
+
+};
+
+class Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder() override = default;
+    Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder() = default;
+    explicit Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder(std::vector<uint8_t> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
+    Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder const&) = default;
+    Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder&&) = default;
+    Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder& operator=(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        size_t array_size = 1 * array_.size();
+        if (array_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        if (array_.size() > 4) { return false; }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        output.insert(output.end(), 4 - array_.size(), 0);
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 6;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+    uint8_t b_{0};
+};
+
+class Packet_Array_Field_FixedStructElement_VariableCountView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_FixedStructElement_VariableCountView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_FixedStructElement_VariableCountView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.array_count_ = span.read_be<uint8_t, 1>();
+        if (output.array_count_ > span.size() / 1) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(1 * output.array_count_);
+        {
+            pdl::packet::weak_slice span = output.array_;
+            while (span.size() > 0) {
+                {
+                    if (span.size() < 1) {
+                        return std::nullopt;
+                    }
+                    uint8_t chunk0 = span.read_be<uint8_t, 1>();
+                    (void)chunk0;
+                    if (static_cast<uint64_t>((chunk0 >> 0) & 0xff) != 0x42) {
+                        return std::nullopt;
+                    }
+                }
+            }
+        }
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<FixedStruct> GetArray() const {
+        auto span = array_;
+        std::vector<FixedStruct> elements;
+        while (elements.size() < array_count_) {
+            auto element = FixedStruct::Decode(span);
+            if (!element.has_value()) break;
+            elements.emplace_back(std::move(*element));
+        }
+        return elements;
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_FixedStructElement_VariableCountView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t array_count_ {0};
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_FixedStructElement_VariableCountBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_FixedStructElement_VariableCountBuilder() override = default;
+    Packet_Array_Field_FixedStructElement_VariableCountBuilder() = default;
+    explicit Packet_Array_Field_FixedStructElement_VariableCountBuilder(std::vector<FixedStruct> array) : array_(std::move(array)) {}
+    Packet_Array_Field_FixedStructElement_VariableCountBuilder(Packet_Array_Field_FixedStructElement_VariableCountBuilder const&) = default;
+    Packet_Array_Field_FixedStructElement_VariableCountBuilder(Packet_Array_Field_FixedStructElement_VariableCountBuilder&&) = default;
+    Packet_Array_Field_FixedStructElement_VariableCountBuilder& operator=(Packet_Array_Field_FixedStructElement_VariableCountBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 1 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<FixedStruct> array_;
+};
+
+class Packet_Array_Field_ChildStructElement_VariableCountView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_ChildStructElement_VariableCountView> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_ChildStructElement_VariableCountView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.array_count_ = span.read_be<uint8_t, 1>();
+        if (output.array_count_ > span.size() / 5) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(5 * output.array_count_);
+        {
+            pdl::packet::weak_slice span = output.array_;
+            while (span.size() > 0) {
+                {
+                    if (span.size() < 3) {
+                        return std::nullopt;
+                    }
+                    uint8_t chunk0 = span.read_be<uint8_t, 1>();
+                    (void)chunk0;
+                    if (static_cast<uint64_t>((chunk0 >> 0) & 0xff) != 0x1) {
+                        return std::nullopt;
+                    }
+                    uint8_t chunk1 = span.read_be<uint8_t, 1>();
+                    (void)chunk1;
+                    uint8_t chunk2 = span.read_be<uint8_t, 1>();
+                    (void)chunk2;
+                    size_t payload_size_ = (chunk2 >> 0) & 0xff;
+                    if (span.size() < payload_size_) { return std::nullopt; }
+                    auto payload_span = span.take(payload_size_);
+                    {
+                    auto span = payload_span;
+                    if (span.size() < 2) {
+                        return std::nullopt;
+                    }
+                    uint16_t chunk3 = span.read_be<uint16_t, 2>();
+                    (void)chunk3;
+                    if (span.size() > 0) { return std::nullopt; }
+                    }
+                }
+            }
+        }
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<Struct_Child_> GetArray() const {
+        auto span = array_;
+        std::vector<Struct_Child_> elements;
+        while (elements.size() < array_count_) {
+            auto element = Struct_Child_::Decode(span);
+            if (!element.has_value()) break;
+            elements.emplace_back(std::move(*element));
+        }
+        return elements;
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_ChildStructElement_VariableCountView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t array_count_ {0};
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_ChildStructElement_VariableCountBuilder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_ChildStructElement_VariableCountBuilder() override = default;
+    Packet_Array_Field_ChildStructElement_VariableCountBuilder() = default;
+    explicit Packet_Array_Field_ChildStructElement_VariableCountBuilder(std::vector<Struct_Child_> array) : array_(std::move(array)) {}
+    Packet_Array_Field_ChildStructElement_VariableCountBuilder(Packet_Array_Field_ChildStructElement_VariableCountBuilder const&) = default;
+    Packet_Array_Field_ChildStructElement_VariableCountBuilder(Packet_Array_Field_ChildStructElement_VariableCountBuilder&&) = default;
+    Packet_Array_Field_ChildStructElement_VariableCountBuilder& operator=(Packet_Array_Field_ChildStructElement_VariableCountBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 5 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<Struct_Child_> array_;
+};
+
+class Struct_Array_Field_VariableElementSize_ConstantSize_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_ConstantSize_() override = default;
+    Struct_Array_Field_VariableElementSize_ConstantSize_() = default;
+    Struct_Array_Field_VariableElementSize_ConstantSize_(Struct_Array_Field_VariableElementSize_ConstantSize_ const&) = default;
+    Struct_Array_Field_VariableElementSize_ConstantSize_(Struct_Array_Field_VariableElementSize_ConstantSize_&&) = default;
+    explicit Struct_Array_Field_VariableElementSize_ConstantSize_(std::array<UnknownSizeStruct, 4> array) : array_(std::move(array)) {}
+    Struct_Array_Field_VariableElementSize_ConstantSize_& operator=(Struct_Array_Field_VariableElementSize_ConstantSize_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_VariableElementSize_ConstantSize_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_VariableElementSize_ConstantSize_ output;
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        size_t array_element_size_ = (chunk0 >> 0) & 0xf;
+        if (array_element_size_ == 0) {
+            return std::nullopt;
+        }
+        if (4 > span.size() / array_element_size_) {
+            return std::nullopt;
+        }
+        for (size_t n = 0; n < 4; n++) {
+            auto element_span = span.subrange(n * array_element_size_, array_element_size_);
+            auto out = UnknownSizeStruct::Decode(element_span);
+            if (!out.has_value()) {
+                return std::nullopt;
+            }
+            if (element_span.size() != 0) return std::nullopt;
+            output.array_[n] = std::move(*out);
+        }
+        span.skip(array_element_size_ * 4);
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        for (auto const& elt : array_) {
+            if (elt.GetSize() != array_element_size) {
+                return false;
+            }
+        }
+        if (array_element_size > 0xf) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::array<UnknownSizeStruct, 4> array_;
+};
+
+class Struct_Array_Field_VariableElementSize_ConstantSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_VariableElementSize_ConstantSizeView> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_VariableElementSize_ConstantSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_VariableElementSize_ConstantSize_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_VariableElementSize_ConstantSize_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_VariableElementSize_ConstantSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_VariableElementSize_ConstantSize_ s_;
+
+
+};
+
+class Struct_Array_Field_VariableElementSize_ConstantSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_ConstantSizeBuilder() override = default;
+    Struct_Array_Field_VariableElementSize_ConstantSizeBuilder() = default;
+    explicit Struct_Array_Field_VariableElementSize_ConstantSizeBuilder(Struct_Array_Field_VariableElementSize_ConstantSize_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_VariableElementSize_ConstantSizeBuilder(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder const&) = default;
+    Struct_Array_Field_VariableElementSize_ConstantSizeBuilder(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder&&) = default;
+    Struct_Array_Field_VariableElementSize_ConstantSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_VariableElementSize_ConstantSize_ s_;
+};
+
+class Struct_Array_Field_VariableElementSize_VariableSize_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_VariableSize_() override = default;
+    Struct_Array_Field_VariableElementSize_VariableSize_() = default;
+    Struct_Array_Field_VariableElementSize_VariableSize_(Struct_Array_Field_VariableElementSize_VariableSize_ const&) = default;
+    Struct_Array_Field_VariableElementSize_VariableSize_(Struct_Array_Field_VariableElementSize_VariableSize_&&) = default;
+    explicit Struct_Array_Field_VariableElementSize_VariableSize_(std::vector<UnknownSizeStruct> array, std::vector<uint8_t> tail) : array_(std::move(array)), tail_(std::move(tail)) {}
+    Struct_Array_Field_VariableElementSize_VariableSize_& operator=(Struct_Array_Field_VariableElementSize_VariableSize_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_VariableElementSize_VariableSize_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_VariableElementSize_VariableSize_ output;
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        size_t array_size_ = (chunk0 >> 0) & 0xf;
+        uint8_t chunk1 = span.read_be<uint8_t, 1>();
+        size_t array_element_size_ = (chunk1 >> 0) & 0xf;
+        if (span.size() < array_size_) {
+            return std::nullopt;
+        }
+        if (array_element_size_ == 0 || (array_size_ % array_element_size_) != 0) {
+            return std::nullopt;
+        }
+        auto array_count_ = array_size_ / array_element_size_;
+        output.array_.reserve(array_count_);
+        for (size_t n = 0; n < array_count_; n++) {
+            auto element_span = span.subrange(n * array_element_size_, array_element_size_);
+            auto out = UnknownSizeStruct::Decode(element_span);
+            if (!out.has_value()) {
+                return std::nullopt;
+            }
+            if (element_span.size() != 0) return std::nullopt;
+            output.array_.push_back(std::move(*out));
+        }
+        span.skip(array_size_);
+        output.tail_ = span.bytes();
+        span.clear();
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        size_t array_size = 0;
+        for (auto const& elt : array_) {
+            array_size += elt.GetSize();
+        }
+        if (array_size > 0xf) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        for (auto const& elt : array_) {
+            if (elt.GetSize() != array_element_size) {
+                return false;
+            }
+        }
+        if (array_element_size > 0xf) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        output.insert(output.end(), tail_.cbegin(), tail_.cend());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); }) + 1 * tail_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+    std::vector<uint8_t> tail_;
+};
+
+class Struct_Array_Field_VariableElementSize_VariableSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_VariableElementSize_VariableSizeView> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_VariableElementSize_VariableSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_VariableElementSize_VariableSize_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_VariableElementSize_VariableSize_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_VariableElementSize_VariableSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_VariableElementSize_VariableSize_ s_;
+
+
+};
+
+class Struct_Array_Field_VariableElementSize_VariableSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_VariableSizeBuilder() override = default;
+    Struct_Array_Field_VariableElementSize_VariableSizeBuilder() = default;
+    explicit Struct_Array_Field_VariableElementSize_VariableSizeBuilder(Struct_Array_Field_VariableElementSize_VariableSize_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_VariableElementSize_VariableSizeBuilder(Struct_Array_Field_VariableElementSize_VariableSizeBuilder const&) = default;
+    Struct_Array_Field_VariableElementSize_VariableSizeBuilder(Struct_Array_Field_VariableElementSize_VariableSizeBuilder&&) = default;
+    Struct_Array_Field_VariableElementSize_VariableSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_VariableSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_VariableElementSize_VariableSize_ s_;
+};
+
+class Struct_Array_Field_VariableElementSize_VariableCount_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_VariableCount_() override = default;
+    Struct_Array_Field_VariableElementSize_VariableCount_() = default;
+    Struct_Array_Field_VariableElementSize_VariableCount_(Struct_Array_Field_VariableElementSize_VariableCount_ const&) = default;
+    Struct_Array_Field_VariableElementSize_VariableCount_(Struct_Array_Field_VariableElementSize_VariableCount_&&) = default;
+    explicit Struct_Array_Field_VariableElementSize_VariableCount_(std::vector<UnknownSizeStruct> array, std::vector<uint8_t> tail) : array_(std::move(array)), tail_(std::move(tail)) {}
+    Struct_Array_Field_VariableElementSize_VariableCount_& operator=(Struct_Array_Field_VariableElementSize_VariableCount_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_VariableElementSize_VariableCount_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_VariableElementSize_VariableCount_ output;
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        size_t array_count_ = (chunk0 >> 0) & 0xf;
+        uint8_t chunk1 = span.read_be<uint8_t, 1>();
+        size_t array_element_size_ = (chunk1 >> 0) & 0xf;
+        if (array_element_size_ == 0) {
+            return std::nullopt;
+        }
+        if (array_count_ > span.size() / array_element_size_) {
+            return std::nullopt;
+        }
+        output.array_.reserve(array_count_);
+        for (size_t n = 0; n < array_count_; n++) {
+            auto element_span = span.subrange(n * array_element_size_, array_element_size_);
+            auto out = UnknownSizeStruct::Decode(element_span);
+            if (!out.has_value()) {
+                return std::nullopt;
+            }
+            if (element_span.size() != 0) return std::nullopt;
+            output.array_.push_back(std::move(*out));
+        }
+        span.skip(array_element_size_ * array_count_);
+        output.tail_ = span.bytes();
+        span.clear();
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        if (array_.size() > 0xf) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        for (auto const& elt : array_) {
+            if (elt.GetSize() != array_element_size) {
+                return false;
+            }
+        }
+        if (array_element_size > 0xf) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        output.insert(output.end(), tail_.cbegin(), tail_.cend());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); }) + 1 * tail_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+    std::vector<uint8_t> tail_;
+};
+
+class Struct_Array_Field_VariableElementSize_VariableCountView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_VariableElementSize_VariableCountView> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_VariableElementSize_VariableCountView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_VariableElementSize_VariableCount_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_VariableElementSize_VariableCount_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_VariableElementSize_VariableCountView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_VariableElementSize_VariableCount_ s_;
+
+
+};
+
+class Struct_Array_Field_VariableElementSize_VariableCountBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_VariableCountBuilder() override = default;
+    Struct_Array_Field_VariableElementSize_VariableCountBuilder() = default;
+    explicit Struct_Array_Field_VariableElementSize_VariableCountBuilder(Struct_Array_Field_VariableElementSize_VariableCount_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_VariableElementSize_VariableCountBuilder(Struct_Array_Field_VariableElementSize_VariableCountBuilder const&) = default;
+    Struct_Array_Field_VariableElementSize_VariableCountBuilder(Struct_Array_Field_VariableElementSize_VariableCountBuilder&&) = default;
+    Struct_Array_Field_VariableElementSize_VariableCountBuilder& operator=(Struct_Array_Field_VariableElementSize_VariableCountBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_VariableElementSize_VariableCount_ s_;
+};
+
+class Struct_Array_Field_VariableElementSize_UnknownSize_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_UnknownSize_() override = default;
+    Struct_Array_Field_VariableElementSize_UnknownSize_() = default;
+    Struct_Array_Field_VariableElementSize_UnknownSize_(Struct_Array_Field_VariableElementSize_UnknownSize_ const&) = default;
+    Struct_Array_Field_VariableElementSize_UnknownSize_(Struct_Array_Field_VariableElementSize_UnknownSize_&&) = default;
+    explicit Struct_Array_Field_VariableElementSize_UnknownSize_(std::vector<UnknownSizeStruct> array) : array_(std::move(array)) {}
+    Struct_Array_Field_VariableElementSize_UnknownSize_& operator=(Struct_Array_Field_VariableElementSize_UnknownSize_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_VariableElementSize_UnknownSize_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_VariableElementSize_UnknownSize_ output;
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        size_t array_element_size_ = (chunk0 >> 0) & 0xf;
+        if (array_element_size_ == 0 || (span.size() % array_element_size_) != 0) {
+            return std::nullopt;
+        }
+        auto array_count_ = span.size() / array_element_size_;
+        output.array_.reserve(array_count_);
+        for (size_t n = 0; n < array_count_; n++) {
+            auto element_span = span.subrange(n * array_element_size_, array_element_size_);
+            auto out = UnknownSizeStruct::Decode(element_span);
+            if (!out.has_value()) {
+                return std::nullopt;
+            }
+            if (element_span.size() != 0) return std::nullopt;
+            output.array_.push_back(std::move(*out));
+        }
+        span.clear();
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        for (auto const& elt : array_) {
+            if (elt.GetSize() != array_element_size) {
+                return false;
+            }
+        }
+        if (array_element_size > 0xf) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+};
+
+class Struct_Array_Field_VariableElementSize_UnknownSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_VariableElementSize_UnknownSizeView> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_VariableElementSize_UnknownSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_VariableElementSize_UnknownSize_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_VariableElementSize_UnknownSize_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_VariableElementSize_UnknownSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_VariableElementSize_UnknownSize_ s_;
+
+
+};
+
+class Struct_Array_Field_VariableElementSize_UnknownSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_VariableElementSize_UnknownSizeBuilder() override = default;
+    Struct_Array_Field_VariableElementSize_UnknownSizeBuilder() = default;
+    explicit Struct_Array_Field_VariableElementSize_UnknownSizeBuilder(Struct_Array_Field_VariableElementSize_UnknownSize_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_VariableElementSize_UnknownSizeBuilder(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder const&) = default;
+    Struct_Array_Field_VariableElementSize_UnknownSizeBuilder(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder&&) = default;
+    Struct_Array_Field_VariableElementSize_UnknownSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_VariableElementSize_UnknownSize_ s_;
+};
+
+class Packet_Array_Field_VariableElementSize_VariableCount16View {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_VariableElementSize_VariableCount16View> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_VariableElementSize_VariableCount16View output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 4) {
+            return std::nullopt;
+        }
+        output.array_count_ = span.read_be<uint16_t, 2>();
+        output.array_element_size_ = span.read_be<uint16_t, 2>();
+        if (output.array_element_size_ == 0) {
+            return std::nullopt;
+        }
+        if (output.array_count_ > span.size() / output.array_element_size_) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(output.array_element_size_ * output.array_count_);
+        {
+            pdl::packet::weak_slice span = output.array_;
+            while (span.size() > 0) {
+                auto element_span = span.take(output.array_element_size_);
+                {
+                    auto& span = element_span;
+                    {
+                        pdl::packet::weak_slice array_;
+                        if ((span.size() % 1) != 0) {
+                            return std::nullopt;
+                        }
+                        array_ = span;
+                        span.clear();
+                    }
+                    if (span.size() != 0) return std::nullopt;
+                }
+            }
+        }
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<UnknownSizeStruct> GetArray() const {
+        auto span = array_;
+        std::vector<UnknownSizeStruct> elements;
+        while (elements.size() < array_count_) {
+            auto element_span = span.take(array_element_size_);
+            auto element = UnknownSizeStruct::Decode(element_span);
+            if (!element.has_value()) break;
+            elements.emplace_back(std::move(*element));
+        }
+        return elements;
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_VariableElementSize_VariableCount16View(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint16_t array_count_ {0};
+    uint16_t array_element_size_ {0};
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_VariableElementSize_VariableCount16Builder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_VariableElementSize_VariableCount16Builder() override = default;
+    Packet_Array_Field_VariableElementSize_VariableCount16Builder() = default;
+    explicit Packet_Array_Field_VariableElementSize_VariableCount16Builder(std::vector<UnknownSizeStruct> array) : array_(std::move(array)) {}
+    Packet_Array_Field_VariableElementSize_VariableCount16Builder(Packet_Array_Field_VariableElementSize_VariableCount16Builder const&) = default;
+    Packet_Array_Field_VariableElementSize_VariableCount16Builder(Packet_Array_Field_VariableElementSize_VariableCount16Builder&&) = default;
+    Packet_Array_Field_VariableElementSize_VariableCount16Builder& operator=(Packet_Array_Field_VariableElementSize_VariableCount16Builder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(array_.size())));
+        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        for (auto const& elt : array_) {
+            if (elt.GetSize() != array_element_size) {
+                return false;
+            }
+        }
+        if (array_element_size > 0xffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(array_element_size)));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+};
+
+class Packet_Array_Field_VariableElementSize_VariableCount32View {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Packet_Array_Field_VariableElementSize_VariableCount32View> Decode(pdl::packet::slice parent) {
+        Packet_Array_Field_VariableElementSize_VariableCount32View output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 8) {
+            return std::nullopt;
+        }
+        output.array_count_ = span.read_be<uint32_t, 4>();
+        output.array_element_size_ = span.read_be<uint32_t, 4>();
+        if (output.array_element_size_ == 0) {
+            return std::nullopt;
+        }
+        if (output.array_count_ > span.size() / output.array_element_size_) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(output.array_element_size_ * output.array_count_);
+        {
+            pdl::packet::weak_slice span = output.array_;
+            while (span.size() > 0) {
+                auto element_span = span.take(output.array_element_size_);
+                {
+                    auto& span = element_span;
+                    {
+                        pdl::packet::weak_slice array_;
+                        if ((span.size() % 1) != 0) {
+                            return std::nullopt;
+                        }
+                        array_ = span;
+                        span.clear();
+                    }
+                    if (span.size() != 0) return std::nullopt;
+                }
+            }
+        }
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<UnknownSizeStruct> GetArray() const {
+        auto span = array_;
+        std::vector<UnknownSizeStruct> elements;
+        while (elements.size() < array_count_) {
+            auto element_span = span.take(array_element_size_);
+            auto element = UnknownSizeStruct::Decode(element_span);
+            if (!element.has_value()) break;
+            elements.emplace_back(std::move(*element));
+        }
+        return elements;
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Packet_Array_Field_VariableElementSize_VariableCount32View(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint32_t array_count_ {0};
+    uint32_t array_element_size_ {0};
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class Packet_Array_Field_VariableElementSize_VariableCount32Builder : public pdl::packet::Builder {
+public:
+    ~Packet_Array_Field_VariableElementSize_VariableCount32Builder() override = default;
+    Packet_Array_Field_VariableElementSize_VariableCount32Builder() = default;
+    explicit Packet_Array_Field_VariableElementSize_VariableCount32Builder(std::vector<UnknownSizeStruct> array) : array_(std::move(array)) {}
+    Packet_Array_Field_VariableElementSize_VariableCount32Builder(Packet_Array_Field_VariableElementSize_VariableCount32Builder const&) = default;
+    Packet_Array_Field_VariableElementSize_VariableCount32Builder(Packet_Array_Field_VariableElementSize_VariableCount32Builder&&) = default;
+    Packet_Array_Field_VariableElementSize_VariableCount32Builder& operator=(Packet_Array_Field_VariableElementSize_VariableCount32Builder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
+        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        for (auto const& elt : array_) {
+            if (elt.GetSize() != array_element_size) {
+                return false;
+            }
+        }
+        if (array_element_size > 0xffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_element_size)));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 8 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+};
+
+class Struct_Array_Field_UnsizedElement_VariableCount32_ : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_UnsizedElement_VariableCount32_() override = default;
+    Struct_Array_Field_UnsizedElement_VariableCount32_() = default;
+    Struct_Array_Field_UnsizedElement_VariableCount32_(Struct_Array_Field_UnsizedElement_VariableCount32_ const&) = default;
+    Struct_Array_Field_UnsizedElement_VariableCount32_(Struct_Array_Field_UnsizedElement_VariableCount32_&&) = default;
+    explicit Struct_Array_Field_UnsizedElement_VariableCount32_(std::vector<UnsizedStruct> array) : array_(std::move(array)) {}
+    Struct_Array_Field_UnsizedElement_VariableCount32_& operator=(Struct_Array_Field_UnsizedElement_VariableCount32_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Array_Field_UnsizedElement_VariableCount32_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Array_Field_UnsizedElement_VariableCount32_ output;
+        if (span.size() < 4) {
+            return std::nullopt;
+        }
+        size_t array_count_ = span.read_be<uint32_t, 4>();
+        if (span.size() < array_count_) { return std::nullopt; }
+        output.array_.reserve(array_count_);
+        for (size_t n = 0; n < array_count_; n++) {
+            auto out = UnsizedStruct::Decode(span);
+            if (!out.has_value()) {
+                return std::nullopt;
+            }
+            output.array_.push_back(std::move(*out));
+        }
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        if (array_.size() > 0xffffffff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
+        for (auto const& element : array_) {
+            if (!element.Serialize(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnsizedStruct> array_;
+};
+
+class Struct_Array_Field_UnsizedElement_VariableCount32View {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Array_Field_UnsizedElement_VariableCount32View> Decode(pdl::packet::slice parent) {
+        Struct_Array_Field_UnsizedElement_VariableCount32View output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Array_Field_UnsizedElement_VariableCount32_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Array_Field_UnsizedElement_VariableCount32_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Array_Field_UnsizedElement_VariableCount32View(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Array_Field_UnsizedElement_VariableCount32_ s_;
+
+
+};
+
+class Struct_Array_Field_UnsizedElement_VariableCount32Builder : public pdl::packet::Builder {
+public:
+    ~Struct_Array_Field_UnsizedElement_VariableCount32Builder() override = default;
+    Struct_Array_Field_UnsizedElement_VariableCount32Builder() = default;
+    explicit Struct_Array_Field_UnsizedElement_VariableCount32Builder(Struct_Array_Field_UnsizedElement_VariableCount32_ s) : s_(std::move(s)) {}
+    Struct_Array_Field_UnsizedElement_VariableCount32Builder(Struct_Array_Field_UnsizedElement_VariableCount32Builder const&) = default;
+    Struct_Array_Field_UnsizedElement_VariableCount32Builder(Struct_Array_Field_UnsizedElement_VariableCount32Builder&&) = default;
+    Struct_Array_Field_UnsizedElement_VariableCount32Builder& operator=(Struct_Array_Field_UnsizedElement_VariableCount32Builder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Array_Field_UnsizedElement_VariableCount32_ s_;
+};
+
+class ArraySizeParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<ArraySizeParentView> Decode(pdl::packet::slice parent) {
+        ArraySizeParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        size_t array_size_ = span.read_be<uint8_t, 1>();
+        if (span.size() < array_size_) {
+            return std::nullopt;
+        }
+        if ((array_size_ % 1) != 0) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(array_size_);
+        output.payload_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint8_t> GetArray() const {
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
+    }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit ArraySizeParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+    pdl::packet::weak_slice payload_;
+
+    friend class ArraySizeChildView;
+};
+
+class ArraySizeParentBuilder : public pdl::packet::Builder {
+public:
+    ~ArraySizeParentBuilder() override = default;
+    ArraySizeParentBuilder() = default;
+    explicit ArraySizeParentBuilder(std::vector<uint8_t> array, std::vector<uint8_t> payload) : array_(std::move(array)), payload_(std::move(payload)) {}
+    ArraySizeParentBuilder(ArraySizeParentBuilder const&) = default;
+    ArraySizeParentBuilder(ArraySizeParentBuilder&&) = default;
+    ArraySizeParentBuilder& operator=(ArraySizeParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        size_t array_size = 1 * array_.size();
+        if (array_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 1 * array_.size() + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+    std::vector<uint8_t> payload_;
+};
+
+class ArraySizeChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<ArraySizeChildView> Decode(ArraySizeParentView parent) {
+        ArraySizeChildView output(std::move(parent.bytes_));
+
+        output.array_ = parent.array_;
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint8_t> GetArray() const {
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
+    }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit ArraySizeChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+    uint8_t b_;
+
+
+};
+
+class ArraySizeChildBuilder : public pdl::packet::Builder {
+public:
+    ~ArraySizeChildBuilder() override = default;
+    ArraySizeChildBuilder() = default;
+    explicit ArraySizeChildBuilder(std::vector<uint8_t> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
+    ArraySizeChildBuilder(ArraySizeChildBuilder const&) = default;
+    ArraySizeChildBuilder(ArraySizeChildBuilder&&) = default;
+    ArraySizeChildBuilder& operator=(ArraySizeChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        size_t array_size = 1 * array_.size();
+        if (array_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + 1 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+    uint8_t b_{0};
+};
+
+class ArrayCountParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<ArrayCountParentView> Decode(pdl::packet::slice parent) {
+        ArrayCountParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.array_count_ = span.read_be<uint8_t, 1>();
+        if (output.array_count_ > span.size() / 2) {
+            return std::nullopt;
+        }
+        output.array_ = span.take(2 * output.array_count_);
+        output.payload_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint16_t> GetArray() const {
+        auto span = array_;
+        std::vector<uint16_t> elements;
+        while (elements.size() < array_count_ && span.size() >= 2) {
+            elements.push_back(span.read_be<uint16_t, 2>());
+        }
+        return elements;
+    }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit ArrayCountParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t array_count_ {0};
+    pdl::packet::weak_slice array_;
+    pdl::packet::weak_slice payload_;
+
+    friend class ArrayCountChildView;
+};
+
+class ArrayCountParentBuilder : public pdl::packet::Builder {
+public:
+    ~ArrayCountParentBuilder() override = default;
+    ArrayCountParentBuilder() = default;
+    explicit ArrayCountParentBuilder(std::vector<uint16_t> array, std::vector<uint8_t> payload) : array_(std::move(array)), payload_(std::move(payload)) {}
+    ArrayCountParentBuilder(ArrayCountParentBuilder const&) = default;
+    ArrayCountParentBuilder(ArrayCountParentBuilder&&) = default;
+    ArrayCountParentBuilder& operator=(ArrayCountParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        for (auto const& element : array_) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + 2 * array_.size() + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+    std::vector<uint8_t> payload_;
+};
+
+class ArrayCountChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<ArrayCountChildView> Decode(ArrayCountParentView parent) {
+        ArrayCountChildView output(std::move(parent.bytes_));
+
+        output.array_ = parent.array_;
+        output.array_count_ = parent.array_count_;
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::vector<uint16_t> GetArray() const {
+        auto span = array_;
+        std::vector<uint16_t> elements;
+        while (elements.size() < array_count_ && span.size() >= 2) {
+            elements.push_back(span.read_be<uint16_t, 2>());
+        }
+        return elements;
+    }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit ArrayCountChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t array_count_ {0};
+    pdl::packet::weak_slice array_;
+    uint8_t b_;
+
+
+};
+
+class ArrayCountChildBuilder : public pdl::packet::Builder {
+public:
+    ~ArrayCountChildBuilder() override = default;
+    ArrayCountChildBuilder() = default;
+    explicit ArrayCountChildBuilder(std::vector<uint16_t> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
+    ArrayCountChildBuilder(ArrayCountChildBuilder const&) = default;
+    ArrayCountChildBuilder(ArrayCountChildBuilder&&) = default;
+    ArrayCountChildBuilder& operator=(ArrayCountChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (array_.size() > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        for (auto const& element : array_) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + 2 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+    uint8_t b_{0};
+};
+
+class SizedParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<SizedParentView> Decode(pdl::packet::slice parent) {
+        SizedParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.a_ = span.read_be<uint8_t, 1>();
+        size_t payload_size_ = span.read_be<uint8_t, 1>();
+        if (span.size() < payload_size_) { return std::nullopt; }
+        output.payload_ = span.take(payload_size_);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return a_; }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit SizedParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t a_;
+    pdl::packet::weak_slice payload_;
+
+    friend class SizedParent_VariableChildView;
+    friend class SizedParent_MixedChildView;
+    friend class SizedParent_EmptyChildView;
+};
+
+class SizedParentBuilder : public pdl::packet::Builder {
+public:
+    ~SizedParentBuilder() override = default;
+    SizedParentBuilder() = default;
+    explicit SizedParentBuilder(uint8_t a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
+    SizedParentBuilder(SizedParentBuilder const&) = default;
+    SizedParentBuilder(SizedParentBuilder&&) = default;
+    SizedParentBuilder& operator=(SizedParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        size_t SizedParent_payload_size = payload_.size();
+        if (SizedParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    std::vector<uint8_t> payload_;
+};
+
+class SizedParent_VariableChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<SizedParent_VariableChildView> Decode(SizedParentView parent) {
+        SizedParent_VariableChildView output(std::move(parent.bytes_));
+        if (parent.a_ != 0x1) { return std::nullopt; }
+        pdl::packet::weak_slice span(parent.payload_);
+        if ((span.size() % 1) != 0) {
+            return std::nullopt;
+        }
+        output.array_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return 1; }
+
+    std::vector<uint8_t> GetArray() const {
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit SizedParent_VariableChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class SizedParent_VariableChildBuilder : public pdl::packet::Builder {
+public:
+    ~SizedParent_VariableChildBuilder() override = default;
+    SizedParent_VariableChildBuilder() = default;
+    explicit SizedParent_VariableChildBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
+    SizedParent_VariableChildBuilder(SizedParent_VariableChildBuilder const&) = default;
+    SizedParent_VariableChildBuilder(SizedParent_VariableChildBuilder&&) = default;
+    SizedParent_VariableChildBuilder& operator=(SizedParent_VariableChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        size_t SizedParent_payload_size = 1 * array_.size();
+        if (SizedParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + 1 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+};
+
+class SizedParent_MixedChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<SizedParent_MixedChildView> Decode(SizedParentView parent) {
+        SizedParent_MixedChildView output(std::move(parent.bytes_));
+        if (parent.a_ != 0x2) { return std::nullopt; }
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint16_t, 2>();
+        if ((span.size() % 1) != 0) {
+            return std::nullopt;
+        }
+        output.array_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return 2; }
+
+    uint16_t GetB() const { return b_; }
+
+    std::vector<uint8_t> GetArray() const {
+        return std::vector<uint8_t>(array_.cbegin(), array_.cend());
+    }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit SizedParent_MixedChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint16_t b_;
+    pdl::packet::weak_slice array_;
+
+
+};
+
+class SizedParent_MixedChildBuilder : public pdl::packet::Builder {
+public:
+    ~SizedParent_MixedChildBuilder() override = default;
+    SizedParent_MixedChildBuilder() = default;
+    explicit SizedParent_MixedChildBuilder(uint16_t b, std::vector<uint8_t> array) : b_(std::move(b)), array_(std::move(array)) {}
+    SizedParent_MixedChildBuilder(SizedParent_MixedChildBuilder const&) = default;
+    SizedParent_MixedChildBuilder(SizedParent_MixedChildBuilder&&) = default;
+    SizedParent_MixedChildBuilder& operator=(SizedParent_MixedChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
+        size_t SizedParent_payload_size = 2 + 1 * array_.size();
+        if (SizedParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 4 + 1 * array_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t b_{0};
+    std::vector<uint8_t> array_;
+};
+
+class SizedParent_EmptyChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<SizedParent_EmptyChildView> Decode(SizedParentView parent) {
+        SizedParent_EmptyChildView output(std::move(parent.bytes_));
+        if (parent.a_ != 0x3) { return std::nullopt; }
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return 3; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit SizedParent_EmptyChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+
+
+
+};
+
+class SizedParent_EmptyChildBuilder : public pdl::packet::Builder {
+public:
+    ~SizedParent_EmptyChildBuilder() override = default;
+    SizedParent_EmptyChildBuilder() = default;
+    SizedParent_EmptyChildBuilder(SizedParent_EmptyChildBuilder const&) = default;
+    SizedParent_EmptyChildBuilder(SizedParent_EmptyChildBuilder&&) = default;
+    SizedParent_EmptyChildBuilder& operator=(SizedParent_EmptyChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
+        size_t SizedParent_payload_size = 0;
+        if (SizedParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2;
+    }
+
+    std::string ToString() const { return ""; }
+
+
+};
+
+class PackedParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<PackedParentView> Decode(pdl::packet::slice parent) {
+        PackedParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        uint16_t chunk0 = span.read_be<uint16_t, 2>();
+        output.a_ = (chunk0 >> 0) & 0xf;
+        auto raw_b = (chunk0 >> 4) & 0x7f;
+        if (!IsValidEnum7(raw_b)) {
+           return std::nullopt;
+        }
+        output.b_ = Enum7(raw_b);
+        output.c_ = (chunk0 >> 11) & 0x1f;
+        output.payload_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return a_; }
+
+    Enum7 GetB() const { return b_; }
+
+    uint8_t GetC() const { return c_; }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit PackedParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t a_;
+    Enum7 b_{Enum7::A};
+    uint8_t c_;
+    pdl::packet::weak_slice payload_;
+
+    friend class PackedChildView;
+};
+
+class PackedParentBuilder : public pdl::packet::Builder {
+public:
+    ~PackedParentBuilder() override = default;
+    PackedParentBuilder() = default;
+    explicit PackedParentBuilder(uint8_t a, Enum7 b, uint8_t c, std::vector<uint8_t> payload) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), payload_(std::move(payload)) {}
+    PackedParentBuilder(PackedParentBuilder const&) = default;
+    PackedParentBuilder(PackedParentBuilder&&) = default;
+    PackedParentBuilder& operator=(PackedParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (a_ > 0xf) {
+            return false;
+        }
+        if (uint8_t(b_) > 0x7f) {
+            return false;
+        }
+        if (!IsValidEnum7(uint8_t(b_))) {
+            return false;
+        }
+        if (c_ > 0x1f) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)) | (static_cast<uint16_t>(uint8_t(b_)) << 4) | (static_cast<uint16_t>(c_) << 11));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    Enum7 b_{Enum7::A};
+    uint8_t c_{0};
+    std::vector<uint8_t> payload_;
+};
+
+class PackedChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<PackedChildView> Decode(PackedParentView parent) {
+        PackedChildView output(std::move(parent.bytes_));
+        if (parent.a_ != 0x1) { return std::nullopt; }
+        if (parent.b_ != Enum7::B) { return std::nullopt; }
+        output.c_ = parent.c_;
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.d_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint8_t GetA() const { return 1; }
+
+    Enum7 GetB() const { return Enum7::B; }
+
+    uint8_t GetC() const { return c_; }
+
+    uint8_t GetD() const { return d_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit PackedChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t c_;
+    uint8_t d_;
+
+    friend class PackedGrandChildView;
+};
+
+class PackedChildBuilder : public pdl::packet::Builder {
+public:
+    ~PackedChildBuilder() override = default;
+    PackedChildBuilder() = default;
+    explicit PackedChildBuilder(uint8_t c, uint8_t d) : c_(std::move(c)), d_(std::move(d)) {}
+    PackedChildBuilder(PackedChildBuilder const&) = default;
+    PackedChildBuilder(PackedChildBuilder&&) = default;
+    PackedChildBuilder& operator=(PackedChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (c_ > 0x1f) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(c_) << 11));
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t c_{0};
+    uint8_t d_{0};
+};
+
+class PackedGrandChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<PackedGrandChildView> Decode(PackedChildView parent) {
+        PackedGrandChildView output(std::move(parent.bytes_));
+        if (parent.c_ != 0x3) { return std::nullopt; }
+        output.d_ = parent.d_;
+        return output;
+    }
+
+    uint8_t GetA() const { return 1; }
+
+    Enum7 GetB() const { return Enum7::B; }
+
+    uint8_t GetC() const { return 3; }
+
+    uint8_t GetD() const { return d_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit PackedGrandChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint8_t d_;
+
+
+};
+
+class PackedGrandChildBuilder : public pdl::packet::Builder {
+public:
+    ~PackedGrandChildBuilder() override = default;
+    PackedGrandChildBuilder() = default;
+    explicit PackedGrandChildBuilder(uint8_t d) : d_(std::move(d)) {}
+    PackedGrandChildBuilder(PackedGrandChildBuilder const&) = default;
+    PackedGrandChildBuilder(PackedGrandChildBuilder&&) = default;
+    PackedGrandChildBuilder& operator=(PackedGrandChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(3) << 11));
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t d_{0};
+};
+
+class ModifierParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<ModifierParentView> Decode(pdl::packet::slice parent) {
+        ModifierParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        size_t payload_size_ = span.read_be<uint8_t, 1>();
+        if (payload_size_ < 2) { return std::nullopt; }
+        payload_size_ -= 2;
+        if (span.size() < payload_size_) { return std::nullopt; }
+        output.payload_ = span.take(payload_size_);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit ModifierParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice payload_;
+
+    friend class ModifierChildView;
+};
+
+class ModifierParentBuilder : public pdl::packet::Builder {
+public:
+    ~ModifierParentBuilder() override = default;
+    ModifierParentBuilder() = default;
+    explicit ModifierParentBuilder(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
+    ModifierParentBuilder(ModifierParentBuilder const&) = default;
+    ModifierParentBuilder(ModifierParentBuilder&&) = default;
+    ModifierParentBuilder& operator=(ModifierParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        size_t ModifierParent_payload_size = payload_.size();
+        ModifierParent_payload_size = ModifierParent_payload_size +2;
+        if (ModifierParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ModifierParent_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> payload_;
+};
+
+class ModifierChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<ModifierChildView> Decode(ModifierParentView parent) {
+        ModifierChildView output(std::move(parent.bytes_));
+
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.a_ = span.read_be<uint16_t, 2>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint16_t GetA() const { return a_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit ModifierChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint16_t a_;
+
+
+};
+
+class ModifierChildBuilder : public pdl::packet::Builder {
+public:
+    ~ModifierChildBuilder() override = default;
+    ModifierChildBuilder() = default;
+    explicit ModifierChildBuilder(uint16_t a) : a_(std::move(a)) {}
+    ModifierChildBuilder(ModifierChildBuilder const&) = default;
+    ModifierChildBuilder(ModifierChildBuilder&&) = default;
+    ModifierChildBuilder& operator=(ModifierChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        size_t ModifierParent_payload_size = 2;
+        ModifierParent_payload_size = ModifierParent_payload_size +2;
+        if (ModifierParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ModifierParent_payload_size)));
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t a_{0};
+};
+
+class TrailingParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<TrailingParentView> Decode(pdl::packet::slice parent) {
+        TrailingParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 2) return std::nullopt;
+        output.payload_ = span.take(span.size() - 2);
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.a_ = span.read_be<uint16_t, 2>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    uint16_t GetA() const { return a_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit TrailingParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    pdl::packet::weak_slice payload_;
+    uint16_t a_;
+
+    friend class TrailingChildView;
+};
+
+class TrailingParentBuilder : public pdl::packet::Builder {
+public:
+    ~TrailingParentBuilder() override = default;
+    TrailingParentBuilder() = default;
+    explicit TrailingParentBuilder(std::vector<uint8_t> payload, uint16_t a) : payload_(std::move(payload)), a_(std::move(a)) {}
+    TrailingParentBuilder(TrailingParentBuilder const&) = default;
+    TrailingParentBuilder(TrailingParentBuilder&&) = default;
+    TrailingParentBuilder& operator=(TrailingParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> payload_;
+    uint16_t a_{0};
+};
+
+class TrailingChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<TrailingChildView> Decode(TrailingParentView parent) {
+        TrailingChildView output(std::move(parent.bytes_));
+
+        output.a_ = parent.a_;
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    uint16_t GetA() const { return a_; }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit TrailingChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    uint16_t a_;
+    uint8_t b_;
+
+
+};
+
+class TrailingChildBuilder : public pdl::packet::Builder {
+public:
+    ~TrailingChildBuilder() override = default;
+    TrailingChildBuilder() = default;
+    explicit TrailingChildBuilder(uint16_t a, uint8_t b) : a_(std::move(a)), b_(std::move(b)) {}
+    TrailingChildBuilder(TrailingChildBuilder const&) = default;
+    TrailingChildBuilder(TrailingChildBuilder&&) = default;
+    TrailingChildBuilder& operator=(TrailingChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 3;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t a_{0};
+    uint8_t b_{0};
+};
+
+class OptionalParentView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<OptionalParentView> Decode(pdl::packet::slice parent) {
+        OptionalParentView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        uint8_t chunk0 = span.read_be<uint8_t, 1>();
+        uint8_t c0 = (chunk0 >> 0) & 0x1;
+        if (c0 == 1) {
+            if (span.size() < 2) {
+                return std::nullopt;
+            }
+            output.a_ = span.read_be<uint16_t, 2>();
+        }
+        output.payload_ = span;
+        span.clear();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::optional<uint16_t> GetA() const { return a_; }
+
+    pdl::packet::weak_slice GetPayload() const {
+        return payload_;
+    }
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit OptionalParentView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    std::optional<uint16_t> a_;
+    pdl::packet::weak_slice payload_;
+
+    friend class OptionalChildView;
+};
+
+class OptionalParentBuilder : public pdl::packet::Builder {
+public:
+    ~OptionalParentBuilder() override = default;
+    OptionalParentBuilder() = default;
+    explicit OptionalParentBuilder(std::optional<uint16_t> a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
+    OptionalParentBuilder(OptionalParentBuilder const&) = default;
+    OptionalParentBuilder(OptionalParentBuilder&&) = default;
+    OptionalParentBuilder& operator=(OptionalParentBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        uint8_t c0 = a_.has_value() ? 1 : 0;
+        if (c0 != (a_.has_value() ? 1 : 0)) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        if (a_.has_value()) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, *a_);
+        }
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + (a_.has_value() ? 2 : 0) + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint16_t> a_;
+    std::vector<uint8_t> payload_;
+};
+
+class OptionalChildView {
+public:
+    // Decode the packet from the parent packet view.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<OptionalChildView> Decode(OptionalParentView parent) {
+        OptionalChildView output(std::move(parent.bytes_));
+
+        output.a_ = parent.a_;
+        pdl::packet::weak_slice span(parent.payload_);
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        output.b_ = span.read_be<uint8_t, 1>();
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    std::optional<uint16_t> GetA() const { return a_; }
+
+    uint8_t GetB() const { return b_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit OptionalChildView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    std::optional<uint16_t> a_;
+    uint8_t b_;
+
+
+};
+
+class OptionalChildBuilder : public pdl::packet::Builder {
+public:
+    ~OptionalChildBuilder() override = default;
+    OptionalChildBuilder() = default;
+    explicit OptionalChildBuilder(std::optional<uint16_t> a, uint8_t b) : a_(std::move(a)), b_(std::move(b)) {}
+    OptionalChildBuilder(OptionalChildBuilder const&) = default;
+    OptionalChildBuilder(OptionalChildBuilder&&) = default;
+    OptionalChildBuilder& operator=(OptionalChildBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        uint8_t c0 = a_.has_value() ? 1 : 0;
+        if (c0 != (a_.has_value() ? 1 : 0)) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        if (a_.has_value()) {
+            pdl::packet::Builder::write_be<uint16_t, 2>(output, *a_);
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + (a_.has_value() ? 2 : 0);
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint16_t> a_;
+    uint8_t b_{0};
+};
+
+class Struct_Payload_Field_VariableSize_ : public pdl::packet::Builder {
+public:
+    ~Struct_Payload_Field_VariableSize_() override = default;
+    Struct_Payload_Field_VariableSize_() = default;
+    Struct_Payload_Field_VariableSize_(Struct_Payload_Field_VariableSize_ const&) = default;
+    Struct_Payload_Field_VariableSize_(Struct_Payload_Field_VariableSize_&&) = default;
+    explicit Struct_Payload_Field_VariableSize_(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
+    Struct_Payload_Field_VariableSize_& operator=(Struct_Payload_Field_VariableSize_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Payload_Field_VariableSize_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Payload_Field_VariableSize_ output;
+        if (span.size() < 1) {
+            return std::nullopt;
+        }
+        size_t payload_size_ = span.read_be<uint8_t, 1>();
+        if (span.size() < payload_size_) { return std::nullopt; }
+        output.payload_ = span.take(payload_size_).bytes();
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        size_t Struct_Payload_Field_VariableSize__payload_size = payload_.size();
+        if (Struct_Payload_Field_VariableSize__payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Payload_Field_VariableSize__payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 1 + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> payload_;
+};
+
+class Struct_Payload_Field_VariableSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Payload_Field_VariableSizeView> Decode(pdl::packet::slice parent) {
+        Struct_Payload_Field_VariableSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Payload_Field_VariableSize_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Payload_Field_VariableSize_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Payload_Field_VariableSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Payload_Field_VariableSize_ s_;
+
+
+};
+
+class Struct_Payload_Field_VariableSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Payload_Field_VariableSizeBuilder() override = default;
+    Struct_Payload_Field_VariableSizeBuilder() = default;
+    explicit Struct_Payload_Field_VariableSizeBuilder(Struct_Payload_Field_VariableSize_ s) : s_(std::move(s)) {}
+    Struct_Payload_Field_VariableSizeBuilder(Struct_Payload_Field_VariableSizeBuilder const&) = default;
+    Struct_Payload_Field_VariableSizeBuilder(Struct_Payload_Field_VariableSizeBuilder&&) = default;
+    Struct_Payload_Field_VariableSizeBuilder& operator=(Struct_Payload_Field_VariableSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Payload_Field_VariableSize_ s_;
+};
+
+class Struct_Payload_Field_UnknownSize_ : public pdl::packet::Builder {
+public:
+    ~Struct_Payload_Field_UnknownSize_() override = default;
+    Struct_Payload_Field_UnknownSize_() = default;
+    Struct_Payload_Field_UnknownSize_(Struct_Payload_Field_UnknownSize_ const&) = default;
+    Struct_Payload_Field_UnknownSize_(Struct_Payload_Field_UnknownSize_&&) = default;
+    explicit Struct_Payload_Field_UnknownSize_(uint16_t a, std::vector<uint8_t> payload) : a_(a), payload_(std::move(payload)) {}
+    Struct_Payload_Field_UnknownSize_& operator=(Struct_Payload_Field_UnknownSize_ const&) = default;
+
+    // Decode the struct from the input span.
+    // Returns std::nullopt if the struct is invalid, otherwise the input
+    // span is updated to the remaining bytes.
+    static std::optional<Struct_Payload_Field_UnknownSize_> Decode(pdl::packet::weak_slice& parent_span) {
+        auto span = parent_span;
+        Struct_Payload_Field_UnknownSize_ output;
+        if (span.size() < 2) return std::nullopt;
+        output.payload_ = span.take(span.size() - 2).bytes();
+        if (span.size() < 2) {
+            return std::nullopt;
+        }
+        output.a_ = span.read_be<uint16_t, 2>();
+        parent_span = span;
+        return output;
+    }
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return 2 + payload_.size();
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t a_{0};
+    std::vector<uint8_t> payload_;
+};
+
+class Struct_Payload_Field_UnknownSizeView {
+public:
+    // Decode the packet from the packet bytes.
+    // Returns std::nullopt if the packet is invalid.
+    static std::optional<Struct_Payload_Field_UnknownSizeView> Decode(pdl::packet::slice parent) {
+        Struct_Payload_Field_UnknownSizeView output(std::move(parent));
+        pdl::packet::weak_slice span(output.bytes_);
+        auto s_value = Struct_Payload_Field_UnknownSize_::Decode(span);
+        if (!s_value.has_value()) return std::nullopt;
+        output.s_ = std::move(*s_value);
+        if (span.size() > 0) {
+            return std::nullopt;
+        }
+        return output;
+    }
+
+    Struct_Payload_Field_UnknownSize_ const& GetS() const { return s_; }
+
+    std::string ToString() const { return ""; }
+
+    pdl::packet::weak_slice bytes() const {
+        return bytes_;
+    }
+
+protected:
+    explicit Struct_Payload_Field_UnknownSizeView(pdl::packet::slice bytes) : bytes_(std::move(bytes)) {}
+
+    pdl::packet::slice bytes_;
+    Struct_Payload_Field_UnknownSize_ s_;
+
+
+};
+
+class Struct_Payload_Field_UnknownSizeBuilder : public pdl::packet::Builder {
+public:
+    ~Struct_Payload_Field_UnknownSizeBuilder() override = default;
+    Struct_Payload_Field_UnknownSizeBuilder() = default;
+    explicit Struct_Payload_Field_UnknownSizeBuilder(Struct_Payload_Field_UnknownSize_ s) : s_(std::move(s)) {}
+    Struct_Payload_Field_UnknownSizeBuilder(Struct_Payload_Field_UnknownSizeBuilder const&) = default;
+    Struct_Payload_Field_UnknownSizeBuilder(Struct_Payload_Field_UnknownSizeBuilder&&) = default;
+    Struct_Payload_Field_UnknownSizeBuilder& operator=(Struct_Payload_Field_UnknownSizeBuilder const&) = default;
+
+    bool Serialize(std::vector<uint8_t>& output) const override {
+        output.reserve(GetSize());
+        if (!s_.Serialize(output)) {
+            return false;
+        }
+        return true;
+    }
+
+    size_t GetSize() const override {
+        return s_.GetSize();
+    }
+
+    std::string ToString() const { return ""; }
+
+    Struct_Payload_Field_UnknownSize_ s_;
+};
 }  // be_backend
 
 #if defined(__has_include)
@@ -9941,6 +14008,36 @@ template <>
 struct std::formatter<::be_backend::Enum_Complete_WithRange_> : std::formatter<std::string_view> {
     auto format(const ::be_backend::Enum_Complete_WithRange_& v, auto& ctx) const {
         return std::formatter<std::string_view>::format(::be_backend::Enum_Complete_WithRange_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::be_backend::OpenEnum16> : std::formatter<std::string_view> {
+    auto format(const ::be_backend::OpenEnum16& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::be_backend::OpenEnum16ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::be_backend::Enum24> : std::formatter<std::string_view> {
+    auto format(const ::be_backend::Enum24& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::be_backend::Enum24ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::be_backend::Enum_RangeFirst_NoTags_> : std::formatter<std::string_view> {
+    auto format(const ::be_backend::Enum_RangeFirst_NoTags_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::be_backend::Enum_RangeFirst_NoTags_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::be_backend::Enum_RangeFirst_WithTags_> : std::formatter<std::string_view> {
+    auto format(const ::be_backend::Enum_RangeFirst_WithTags_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::be_backend::Enum_RangeFirst_WithTags_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::be_backend::Enum_DefaultOnly_> : std::formatter<std::string_view> {
+    auto format(const ::be_backend::Enum_DefaultOnly_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::be_backend::Enum_DefaultOnly_ToString(v), ctx);
     }
 };
 

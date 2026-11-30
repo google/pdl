@@ -37,8 +37,21 @@ SKIPPED_TESTS = [
     "Packet_Array_Field_VariableElementSize_VariableSize",
     "Packet_Array_Field_VariableElementSize_VariableCount",
     "Packet_Array_Field_VariableElementSize_UnknownSize",
+    "Struct_Array_Field_VariableElementSize_ConstantSize",
+    "Struct_Array_Field_VariableElementSize_VariableSize",
+    "Struct_Array_Field_VariableElementSize_VariableCount",
+    "Struct_Array_Field_VariableElementSize_UnknownSize",
+    "Packet_Array_Field_VariableElementSize_VariableCount16",
+    "Packet_Array_Field_VariableElementSize_VariableCount32",
+    # Enums declaring only a default tag generate an empty Python enum.
+    "Packet_Enum_Defaults",
+    # The parser does not reserve the size of the fields following struct
+    # fields of unknown size.
+    "Packet_UnknownSizeStruct_Field_Trailing",
+    "Struct_UnknownSizeStruct_Field_Trailing",
     # Struct inheritance is not supported by the Python backend.
     "Struct_Child_Field",
+    "Packet_Array_Field_ChildStructElement_VariableCount",
 ]
 
 

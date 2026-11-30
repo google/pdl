@@ -1704,6 +1704,16 @@ mod test {
                 "Packet_Array_Field_VariableElementSize_VariableSize".to_string(),
                 "Packet_Array_Field_VariableElementSize_VariableCount".to_string(),
                 "Packet_Array_Field_VariableElementSize_UnknownSize".to_string(),
+                "Struct_Array_Field_VariableElementSize_ConstantSize_".to_string(),
+                "Struct_Array_Field_VariableElementSize_ConstantSize".to_string(),
+                "Struct_Array_Field_VariableElementSize_VariableSize_".to_string(),
+                "Struct_Array_Field_VariableElementSize_VariableSize".to_string(),
+                "Struct_Array_Field_VariableElementSize_VariableCount_".to_string(),
+                "Struct_Array_Field_VariableElementSize_VariableCount".to_string(),
+                "Struct_Array_Field_VariableElementSize_UnknownSize_".to_string(),
+                "Struct_Array_Field_VariableElementSize_UnknownSize".to_string(),
+                "Packet_Array_Field_VariableElementSize_VariableCount16".to_string(),
+                "Packet_Array_Field_VariableElementSize_VariableCount32".to_string(),
             ],
         );
         assert_snapshot_eq("tests/generated/python/le_backend.py", &actual_code);

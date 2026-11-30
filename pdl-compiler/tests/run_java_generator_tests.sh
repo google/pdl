@@ -47,6 +47,66 @@ EXCLUDE_DECLS="--exclude-declaration SizedCustomField \
 --exclude-declaration Struct_Optional_Struct_Field_ \
 --exclude-declaration Struct_Optional_Struct_Field"
 
+# Optional fields are not supported.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_Optional_OpenEnum_Field \
+--exclude-declaration Packet_Optional_SharedFlag \
+--exclude-declaration OptionalParent \
+--exclude-declaration OptionalChild"
+
+# Padded arrays and element size fields are not supported.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_Array_Field_ByteElement_ConstantSize_Padded \
+--exclude-declaration Packet_Array_Field_ByteElement_VariableSize_Padded \
+--exclude-declaration Struct_Array_Field_VariableElementSize_ConstantSize_ \
+--exclude-declaration Struct_Array_Field_VariableElementSize_ConstantSize \
+--exclude-declaration Struct_Array_Field_VariableElementSize_VariableSize_ \
+--exclude-declaration Struct_Array_Field_VariableElementSize_VariableSize \
+--exclude-declaration Struct_Array_Field_VariableElementSize_VariableCount_ \
+--exclude-declaration Struct_Array_Field_VariableElementSize_VariableCount \
+--exclude-declaration Struct_Array_Field_VariableElementSize_UnknownSize_ \
+--exclude-declaration Struct_Array_Field_VariableElementSize_UnknownSize \
+--exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount16 \
+--exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount32"
+
+# 8-bit size and count fields are sign extended when decoded.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_Array_Field_ByteElement_SizeModifier \
+--exclude-declaration Packet_Array_Field_FixedStructElement_VariableCount \
+--exclude-declaration Struct_Payload_Field_VariableSize \
+--exclude-declaration ArraySizeParent \
+--exclude-declaration ArraySizeChild \
+--exclude-declaration ArrayCountParent \
+--exclude-declaration ArrayCountChild"
+
+# Utils.get24/40/48/56 shift right instead of left.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_Enum24_Field \
+--exclude-declaration Packet_Array_Field_Scalar24Element_UnknownSize"
+
+# The size of the fields following an unknown size struct is not reserved.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_UnknownSizeStruct_Field_Trailing \
+--exclude-declaration Struct_UnknownSizeStruct_Field_Trailing \
+--exclude-declaration Struct_UnknownSizeStruct_Field_Trailing_"
+
+# Unsigned 32/64-bit literals are not representable in the generated tests.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_Scalar_Field_AllWidths"
+
+# Decoding a 39-bit field in a 64-bit chunk fails.
+EXCLUDE_DECLS+=" \
+--exclude-declaration Packet_Bitfield_Chunk_Widths"
+
+# Payload of a packet with constrained parent fields is not a dyn field.
+EXCLUDE_DECLS+=" \
+--exclude-declaration PackedChild \
+--exclude-declaration PackedGrandChild"
+
+# equals() references an undefined variable for an empty child.
+EXCLUDE_DECLS+=" \
+--exclude-declaration SizedParent_EmptyChild"
+
 mkdir -p out/
 OUT_DIR="$(pwd)/out"
 

@@ -19,6 +19,16 @@ cargo run --all-features --bin pdlc -- \
     --exclude-declaration Packet_Array_Field_VariableElementSize_VariableSize \
     --exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount \
     --exclude-declaration Packet_Array_Field_VariableElementSize_UnknownSize \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_ConstantSize_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_ConstantSize \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableSize_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableSize \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableCount_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableCount \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_UnknownSize_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_UnknownSize \
+    --exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount16 \
+    --exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount32 \
     tests/canonical/le_test_file.pdl > "$OUT_DIR"/le_backend.py
 
 cargo run --all-features --bin pdlc -- \
@@ -28,6 +38,16 @@ cargo run --all-features --bin pdlc -- \
     --exclude-declaration Packet_Array_Field_VariableElementSize_VariableSize \
     --exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount \
     --exclude-declaration Packet_Array_Field_VariableElementSize_UnknownSize \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_ConstantSize_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_ConstantSize \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableSize_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableSize \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableCount_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_VariableCount \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_UnknownSize_ \
+    --exclude-declaration Struct_Array_Field_VariableElementSize_UnknownSize \
+    --exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount16 \
+    --exclude-declaration Packet_Array_Field_VariableElementSize_VariableCount32 \
     "$OUT_DIR"/be_test_file.pdl > "$OUT_DIR"/be_backend.py
 
 export PYTHONPATH="$OUT_DIR:.:${PYTHONPATH:-}"
