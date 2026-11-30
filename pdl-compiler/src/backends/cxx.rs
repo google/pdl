@@ -1920,6 +1920,19 @@ impl<'a> Encoder<'a> {
         match &field.desc {
             _ if field.cond.is_some() => self.encode_optional_field(field),
             _ if self.scope.is_bitfield(field) => self.encode_bit_field(decl, children, field),
+            ast::FieldDesc::Array { id, width: Some(8), .. } => {
+                if let Some(padded_size) = self.schema.padded_size(field.key) {
+                    let padded_size = padded_size / 8;
+                    self.append(&format!("if ({id}_.size() > {padded_size}) {{ return false; }}"));
+                }
+                self.append(&format!("output.insert(output.end(), {id}_.cbegin(), {id}_.cend());"));
+                if let Some(padded_size) = self.schema.padded_size(field.key) {
+                    let padded_size = padded_size / 8;
+                    self.append(&format!(
+                        "output.insert(output.end(), {padded_size} - {id}_.size(), 0);"
+                    ));
+                }
+            }
             ast::FieldDesc::Array { id, type_id, width, .. } => {
                 let padded_size = self.schema.padded_size(field.key);
                 if padded_size.is_some() {
