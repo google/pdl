@@ -5130,3 +5130,1615 @@ class Enum_Complete_WithRange(Packet):
     @property
     def size(self) -> int:
         return 1
+
+class OpenEnum16(enum.IntEnum):
+    A = 0xaabb
+    B = 0xccdd
+
+    @staticmethod
+    def from_int(v: int) -> Union[int, 'OpenEnum16']:
+        try:
+            return OpenEnum16(v)
+        except ValueError:
+            return v
+
+class Enum24(enum.IntEnum):
+    A = 0x10203
+    B = 0x40506
+
+    @staticmethod
+    def from_int(v: int) -> Union[int, 'Enum24']:
+        try:
+            return Enum24(v)
+        except ValueError:
+            raise EnumValueError("", "", "Enum24", v)
+
+class Enum_RangeFirst_NoTags_(enum.IntEnum):
+    X = 0x14
+
+    @staticmethod
+    def from_int(v: int) -> Union[int, 'Enum_RangeFirst_NoTags_']:
+        try:
+            return Enum_RangeFirst_NoTags_(v)
+        except ValueError:
+            if v >= 0x1 and v <= 0xa:
+                return v
+            raise EnumValueError("", "", "Enum_RangeFirst_NoTags_", v)
+
+class Enum_RangeFirst_WithTags_(enum.IntEnum):
+    X = 0x14
+
+    @staticmethod
+    def from_int(v: int) -> Union[int, 'Enum_RangeFirst_WithTags_']:
+        try:
+            return Enum_RangeFirst_WithTags_(v)
+        except ValueError:
+            if v >= 0x1 and v <= 0xa:
+                return v
+            raise EnumValueError("", "", "Enum_RangeFirst_WithTags_", v)
+
+class Enum_DefaultOnly_(enum.IntEnum):
+
+
+    @staticmethod
+    def from_int(v: int) -> Union[int, 'Enum_DefaultOnly_']:
+        try:
+            return Enum_DefaultOnly_(v)
+        except ValueError:
+            return v
+
+@dataclass
+class FixedStruct(Packet):
+
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['FixedStruct', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("FixedStruct", 1, len(span))
+        if span[0] != 0x42:
+            raise FixedValueError("FixedStruct", span[0], 66)
+        span = span[1:]
+        return FixedStruct(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.append((0x42 << 0))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 1
+
+@dataclass
+class Packet_Reserved_Only_Chunk(Packet):
+    a: int = field(kw_only=True, default=0)
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Reserved_Only_Chunk', bytes]:
+        fields = {'payload': None}
+        if len(span) < 5:
+            raise LengthError("Packet_Reserved_Only_Chunk", 5, len(span))
+        fields['a'] = span[0]
+        value_ = int.from_bytes(span[2:4], byteorder='little')
+        fields['b'] = span[4]
+        span = span[5:]
+        return Packet_Reserved_Only_Chunk(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.a > 0xff:
+            raise ValueError("Invalid scalar value Packet_Reserved_Only_Chunk::a: {self.a} > 0xff")
+        _span.append((self.a << 0))
+        _span.extend([0] * 1)
+        _span.extend([0] * 2)
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value Packet_Reserved_Only_Chunk::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 5
+
+@dataclass
+class Packet_Scalar_Field_AllWidths(Packet):
+    a: int = field(kw_only=True, default=0)
+    b: int = field(kw_only=True, default=0)
+    c: int = field(kw_only=True, default=0)
+    d: int = field(kw_only=True, default=0)
+    e: int = field(kw_only=True, default=0)
+    f: int = field(kw_only=True, default=0)
+    g: int = field(kw_only=True, default=0)
+    h: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Scalar_Field_AllWidths', bytes]:
+        fields = {'payload': None}
+        if len(span) < 36:
+            raise LengthError("Packet_Scalar_Field_AllWidths", 36, len(span))
+        fields['a'] = span[0]
+        value_ = int.from_bytes(span[1:3], byteorder='little')
+        fields['b'] = value_
+        value_ = int.from_bytes(span[3:6], byteorder='little')
+        fields['c'] = value_
+        value_ = int.from_bytes(span[6:10], byteorder='little')
+        fields['d'] = value_
+        value_ = int.from_bytes(span[10:15], byteorder='little')
+        fields['e'] = value_
+        value_ = int.from_bytes(span[15:21], byteorder='little')
+        fields['f'] = value_
+        value_ = int.from_bytes(span[21:28], byteorder='little')
+        fields['g'] = value_
+        value_ = int.from_bytes(span[28:36], byteorder='little')
+        fields['h'] = value_
+        span = span[36:]
+        return Packet_Scalar_Field_AllWidths(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.a > 0xff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::a: {self.a} > 0xff")
+        _span.append((self.a << 0))
+        if self.b > 0xffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::b: {self.b} > 0xffff")
+        _span.extend(int.to_bytes((self.b << 0), length=2, byteorder='little'))
+        if self.c > 0xffffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::c: {self.c} > 0xffffff")
+        _span.extend(int.to_bytes((self.c << 0), length=3, byteorder='little'))
+        if self.d > 0xffffffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::d: {self.d} > 0xffffffff")
+        _span.extend(int.to_bytes((self.d << 0), length=4, byteorder='little'))
+        if self.e > 0xffffffffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::e: {self.e} > 0xffffffffff")
+        _span.extend(int.to_bytes((self.e << 0), length=5, byteorder='little'))
+        if self.f > 0xffffffffffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::f: {self.f} > 0xffffffffffff")
+        _span.extend(int.to_bytes((self.f << 0), length=6, byteorder='little'))
+        if self.g > 0xffffffffffffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::g: {self.g} > 0xffffffffffffff")
+        _span.extend(int.to_bytes((self.g << 0), length=7, byteorder='little'))
+        if self.h > 0xffffffffffffffff:
+            raise ValueError("Invalid scalar value Packet_Scalar_Field_AllWidths::h: {self.h} > 0xffffffffffffffff")
+        _span.extend(int.to_bytes((self.h << 0), length=8, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 36
+
+@dataclass
+class Packet_Bitfield_Chunk_Widths(Packet):
+    a: int = field(kw_only=True, default=0)
+    b: int = field(kw_only=True, default=0)
+    c: int = field(kw_only=True, default=0)
+    d: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Bitfield_Chunk_Widths', bytes]:
+        fields = {'payload': None}
+        if len(span) < 8:
+            raise LengthError("Packet_Bitfield_Chunk_Widths", 8, len(span))
+        value_ = int.from_bytes(span[0:3], byteorder='little')
+        fields['a'] = (value_ >> 0) & 0xf
+        fields['b'] = (value_ >> 4) & 0xfffff
+        value_ = int.from_bytes(span[3:8], byteorder='little')
+        fields['c'] = (value_ >> 0) & 0x1
+        fields['d'] = (value_ >> 1) & 0x7fffffffff
+        span = span[8:]
+        return Packet_Bitfield_Chunk_Widths(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.a > 0xf:
+            raise ValueError("Invalid scalar value Packet_Bitfield_Chunk_Widths::a: {self.a} > 0xf")
+        if self.b > 0xfffff:
+            raise ValueError("Invalid scalar value Packet_Bitfield_Chunk_Widths::b: {self.b} > 0xfffff")
+        _value = (
+            (self.a << 0) |
+            (self.b << 4)
+        )
+        _span.extend(int.to_bytes(_value, length=3, byteorder='little'))
+        if self.c > 0x1:
+            raise ValueError("Invalid scalar value Packet_Bitfield_Chunk_Widths::c: {self.c} > 0x1")
+        if self.d > 0x7fffffffff:
+            raise ValueError("Invalid scalar value Packet_Bitfield_Chunk_Widths::d: {self.d} > 0x7fffffffff")
+        _value = (
+            (self.c << 0) |
+            (self.d << 1)
+        )
+        _span.extend(int.to_bytes(_value, length=5, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 8
+
+@dataclass
+class Packet_Enum24_Field(Packet):
+    a: Enum24 = field(kw_only=True, default=Enum24.A)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Enum24_Field', bytes]:
+        fields = {'payload': None}
+        if len(span) < 3:
+            raise LengthError("Packet_Enum24_Field", 3, len(span))
+        value_ = int.from_bytes(span[0:3], byteorder='little')
+        fields['a'] = Enum24.from_int(value_)
+        span = span[3:]
+        return Packet_Enum24_Field(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(int.to_bytes((self.a << 0), length=3, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 3
+
+@dataclass
+class Packet_Enum_Defaults(Packet):
+    a: Enum_RangeFirst_NoTags_ = field(kw_only=True, default=1)
+    b: Enum_RangeFirst_WithTags_ = field(kw_only=True, default=1)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Enum_Defaults', bytes]:
+        fields = {'payload': None}
+        if len(span) < 3:
+            raise LengthError("Packet_Enum_Defaults", 3, len(span))
+        fields['a'] = Enum_RangeFirst_NoTags_.from_int(span[0])
+        fields['b'] = Enum_RangeFirst_WithTags_.from_int(span[1])
+        fields['c'] = Enum_DefaultOnly_.from_int(span[2])
+        span = span[3:]
+        return Packet_Enum_Defaults(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.append((self.a << 0))
+        _span.append((self.b << 0))
+        _span.append((self.c << 0))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 3
+
+@dataclass
+class Packet_UnknownSizeStruct_Field_Trailing(Packet):
+    a: UnknownSizeStruct = field(kw_only=True, default_factory=UnknownSizeStruct)
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_UnknownSizeStruct_Field_Trailing', bytes]:
+        fields = {'payload': None}
+        a, span = UnknownSizeStruct.parse(span)
+        fields['a'] = a
+        if len(span) < 2:
+            raise LengthError("Packet_UnknownSizeStruct_Field_Trailing", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['b'] = value_
+        span = span[2:]
+        return Packet_UnknownSizeStruct_Field_Trailing(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.a.serialize())
+        if self.b > 0xffff:
+            raise ValueError("Invalid scalar value Packet_UnknownSizeStruct_Field_Trailing::b: {self.b} > 0xffff")
+        _span.extend(int.to_bytes((self.b << 0), length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.a.size + 2
+
+@dataclass
+class Struct_UnknownSizeStruct_Field_Trailing_(Packet):
+    a: UnknownSizeStruct = field(kw_only=True, default_factory=UnknownSizeStruct)
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_UnknownSizeStruct_Field_Trailing_', bytes]:
+        fields = {'payload': None}
+        a, span = UnknownSizeStruct.parse(span)
+        fields['a'] = a
+        if len(span) < 2:
+            raise LengthError("Struct_UnknownSizeStruct_Field_Trailing_", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['b'] = value_
+        span = span[2:]
+        return Struct_UnknownSizeStruct_Field_Trailing_(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.a.serialize())
+        if self.b > 0xffff:
+            raise ValueError("Invalid scalar value Struct_UnknownSizeStruct_Field_Trailing_::b: {self.b} > 0xffff")
+        _span.extend(int.to_bytes((self.b << 0), length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.a.size + 2
+
+@dataclass
+class Struct_UnknownSizeStruct_Field_Trailing(Packet):
+    s: Struct_UnknownSizeStruct_Field_Trailing_ = field(kw_only=True, default_factory=Struct_UnknownSizeStruct_Field_Trailing_)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_UnknownSizeStruct_Field_Trailing', bytes]:
+        fields = {'payload': None}
+        s, span = Struct_UnknownSizeStruct_Field_Trailing_.parse(span)
+        fields['s'] = s
+        return Struct_UnknownSizeStruct_Field_Trailing(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.s.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.s.size
+
+@dataclass
+class Packet_Optional_OpenEnum_Field(Packet):
+    a: Optional[OpenEnum16] = field(kw_only=True, default=None)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Optional_OpenEnum_Field', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Optional_OpenEnum_Field", 1, len(span))
+        c0 = (span[0] >> 0) & 0x1
+        span = span[1:]
+        if c0 == 1:
+            if len(span) < 2:
+                raise LengthError("Packet_Optional_OpenEnum_Field", 2, len(span))
+            fields['a'] = OpenEnum16.from_int(int.from_bytes(span[:2], byteorder='little'))
+            span = span[2:]
+        return Packet_Optional_OpenEnum_Field(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.append(((0 if self.a is None else 1) << 0))
+        if self.a is not None:
+            _span.extend(int.to_bytes(self.a, length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return (0 if self.a is None else 2) + 1
+
+@dataclass
+class Packet_Optional_SharedFlag(Packet):
+    a: Optional[int] = field(kw_only=True, default=None)
+    b: Optional[int] = field(kw_only=True, default=None)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Optional_SharedFlag', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Optional_SharedFlag", 1, len(span))
+        c0 = (span[0] >> 0) & 0x1
+        span = span[1:]
+        if c0 == 1:
+            if len(span) < 1:
+                raise LengthError("Packet_Optional_SharedFlag", 1, len(span))
+            fields['a'] = int.from_bytes(span[:1], byteorder='little')
+            span = span[1:]
+        if c0 == 1:
+            if len(span) < 2:
+                raise LengthError("Packet_Optional_SharedFlag", 2, len(span))
+            fields['b'] = int.from_bytes(span[:2], byteorder='little')
+            span = span[2:]
+        return Packet_Optional_SharedFlag(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.append(((0 if self.a is None else 1) << 0))
+        if self.a is not None:
+            _span.extend(int.to_bytes(self.a, length=1, byteorder='little'))
+        if self.b is not None:
+            _span.extend(int.to_bytes(self.b, length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 1 + (
+            (0 if self.a is None else 1) +
+            (0 if self.b is None else 2)
+        )
+
+@dataclass
+class Packet_Array_Field_OpenEnumElement_VariableCount(Packet):
+    array: List[OpenEnum16] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_OpenEnumElement_VariableCount', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_OpenEnumElement_VariableCount", 1, len(span))
+        array_count = span[0]
+        span = span[1:]
+        if len(span) < 2 * array_count:
+            raise LengthError("Packet_Array_Field_OpenEnumElement_VariableCount", 2 * array_count, len(span))
+        array = []
+        for n in range(array_count):
+            array.append(OpenEnum16.from_int(int.from_bytes(span[n * 2:(n + 1) * 2], byteorder='little')))
+        fields['array'] = array
+        span = span[array_count * 2:]
+        return Packet_Array_Field_OpenEnumElement_VariableCount(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if len(self.array) > 0xff:
+            raise ValueError("Invalid count value Packet_Array_Field_OpenEnumElement_VariableCount::array: {len(self.array)} > 0xff")
+        _span.append((len(self.array) << 0))
+        for elt in self.array:
+            _span.extend(int.to_bytes(elt, length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.array) * 2 + 1
+
+@dataclass
+class Struct_Array_Field_OpenEnumElement_VariableCount_(Packet):
+    array: List[OpenEnum16] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Array_Field_OpenEnumElement_VariableCount_', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Struct_Array_Field_OpenEnumElement_VariableCount_", 1, len(span))
+        array_count = span[0]
+        span = span[1:]
+        if len(span) < 2 * array_count:
+            raise LengthError("Struct_Array_Field_OpenEnumElement_VariableCount_", 2 * array_count, len(span))
+        array = []
+        for n in range(array_count):
+            array.append(OpenEnum16.from_int(int.from_bytes(span[n * 2:(n + 1) * 2], byteorder='little')))
+        fields['array'] = array
+        span = span[array_count * 2:]
+        return Struct_Array_Field_OpenEnumElement_VariableCount_(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if len(self.array) > 0xff:
+            raise ValueError("Invalid count value Struct_Array_Field_OpenEnumElement_VariableCount_::array: {len(self.array)} > 0xff")
+        _span.append((len(self.array) << 0))
+        for elt in self.array:
+            _span.extend(int.to_bytes(elt, length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.array) * 2 + 1
+
+@dataclass
+class Struct_Array_Field_OpenEnumElement_VariableCount(Packet):
+    s: Struct_Array_Field_OpenEnumElement_VariableCount_ = field(kw_only=True, default_factory=Struct_Array_Field_OpenEnumElement_VariableCount_)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Array_Field_OpenEnumElement_VariableCount', bytes]:
+        fields = {'payload': None}
+        s, span = Struct_Array_Field_OpenEnumElement_VariableCount_.parse(span)
+        fields['s'] = s
+        return Struct_Array_Field_OpenEnumElement_VariableCount(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.s.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.s.size
+
+@dataclass
+class Packet_Array_Field_Scalar24Element_UnknownSize(Packet):
+    array: List[int] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_Scalar24Element_UnknownSize', bytes]:
+        fields = {'payload': None}
+        if len(span) % 3 != 0:
+            raise ArraySizeError("Packet_Array_Field_Scalar24Element_UnknownSize", "array", len(span), 3)
+        array_count = int(len(span) / 3)
+        array = []
+        for n in range(array_count):
+            array.append(int.from_bytes(span[n * 3:(n + 1) * 3], byteorder='little'))
+        fields['array'] = array
+        span = bytes()
+        return Packet_Array_Field_Scalar24Element_UnknownSize(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        for elt in self.array:
+            _span.extend(int.to_bytes(elt, length=3, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.array) * 3
+
+@dataclass
+class Struct_Array_Field_Scalar64Element_ConstantSize_(Packet):
+    array: List[int] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Array_Field_Scalar64Element_ConstantSize_', bytes]:
+        fields = {'payload': None}
+        if len(span) < 16:
+            raise LengthError("Struct_Array_Field_Scalar64Element_ConstantSize_", 16, len(span))
+        array = []
+        for n in range(2):
+            array.append(int.from_bytes(span[n * 8:(n + 1) * 8], byteorder='little'))
+        fields['array'] = array
+        span = span[16:]
+        return Struct_Array_Field_Scalar64Element_ConstantSize_(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        for elt in self.array:
+            _span.extend(int.to_bytes(elt, length=8, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 16
+
+@dataclass
+class Struct_Array_Field_Scalar64Element_ConstantSize(Packet):
+    s: Struct_Array_Field_Scalar64Element_ConstantSize_ = field(kw_only=True, default_factory=Struct_Array_Field_Scalar64Element_ConstantSize_)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Array_Field_Scalar64Element_ConstantSize', bytes]:
+        fields = {'payload': None}
+        if len(span) < 16:
+            raise LengthError("Struct_Array_Field_Scalar64Element_ConstantSize", 16, len(span))
+        fields['s'] = Struct_Array_Field_Scalar64Element_ConstantSize_.parse_all(span[0:16])
+        span = span[16:]
+        return Struct_Array_Field_Scalar64Element_ConstantSize(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.s.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 16
+
+@dataclass
+class Packet_Array_Field_ByteElement_SizeModifier(Packet):
+    array: bytearray = field(kw_only=True, default_factory=bytearray)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_ByteElement_SizeModifier', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_ByteElement_SizeModifier", 1, len(span))
+        array_size = span[0]
+        span = span[1:]
+        array_size = array_size - +2
+        if len(span) < array_size:
+            raise LengthError("Packet_Array_Field_ByteElement_SizeModifier", array_size, len(span))
+        array = []
+        for n in range(array_size):
+            array.append(int.from_bytes(span[n:n + 1], byteorder='little'))
+        fields['array'] = array
+        span = span[array_size:]
+        return Packet_Array_Field_ByteElement_SizeModifier(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        array_size = +2 + len(self.array)
+        if array_size > 0xff:
+            raise ValueError("Invalid size value Packet_Array_Field_ByteElement_SizeModifier::array: {array_size} > 0xff")
+        _span.append((array_size << 0))
+        _span.extend(self.array)
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.array) + 1
+
+@dataclass
+class Packet_Array_Field_ByteElement_ConstantSize_Padded(Packet):
+    array: bytearray = field(kw_only=True, default_factory=bytearray)
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_ByteElement_ConstantSize_Padded', bytes]:
+        fields = {'payload': None}
+        if len(span) < 4:
+            raise LengthError("Packet_Array_Field_ByteElement_ConstantSize_Padded", 4, len(span))
+        remaining_span = span[4:]
+        span = span[:4]
+        if len(span) < 2:
+            raise LengthError("Packet_Array_Field_ByteElement_ConstantSize_Padded", 2, len(span))
+        array = []
+        for n in range(2):
+            array.append(int.from_bytes(span[n:n + 1], byteorder='little'))
+        fields['array'] = array
+        span = span[2:]
+        span = remaining_span
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_ByteElement_ConstantSize_Padded", 1, len(span))
+        fields['b'] = span[0]
+        span = span[1:]
+        return Packet_Array_Field_ByteElement_ConstantSize_Padded(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _array_start = len(_span)
+        _span.extend(self.array)
+        _span.extend([0] * (4 - len(_span) + _array_start))
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value Packet_Array_Field_ByteElement_ConstantSize_Padded::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 5
+
+@dataclass
+class Packet_Array_Field_ByteElement_VariableSize_Padded(Packet):
+    array: bytearray = field(kw_only=True, default_factory=bytearray)
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_ByteElement_VariableSize_Padded', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_ByteElement_VariableSize_Padded", 1, len(span))
+        array_size = span[0]
+        span = span[1:]
+        if len(span) < 4:
+            raise LengthError("Packet_Array_Field_ByteElement_VariableSize_Padded", 4, len(span))
+        remaining_span = span[4:]
+        span = span[:4]
+        if len(span) < array_size:
+            raise LengthError("Packet_Array_Field_ByteElement_VariableSize_Padded", array_size, len(span))
+        array = []
+        for n in range(array_size):
+            array.append(int.from_bytes(span[n:n + 1], byteorder='little'))
+        fields['array'] = array
+        span = span[array_size:]
+        span = remaining_span
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_ByteElement_VariableSize_Padded", 1, len(span))
+        fields['b'] = span[0]
+        span = span[1:]
+        return Packet_Array_Field_ByteElement_VariableSize_Padded(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        array_size = len(self.array)
+        if array_size > 0xff:
+            raise ValueError("Invalid size value Packet_Array_Field_ByteElement_VariableSize_Padded::array: {array_size} > 0xff")
+        _span.append((array_size << 0))
+        _array_start = len(_span)
+        _span.extend(self.array)
+        _span.extend([0] * (4 - len(_span) + _array_start))
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value Packet_Array_Field_ByteElement_VariableSize_Padded::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 6
+
+@dataclass
+class Packet_Array_Field_FixedStructElement_VariableCount(Packet):
+    array: List[FixedStruct] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_FixedStructElement_VariableCount', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_FixedStructElement_VariableCount", 1, len(span))
+        array_count = span[0]
+        span = span[1:]
+        if len(span) < array_count:
+            raise LengthError("Packet_Array_Field_FixedStructElement_VariableCount", array_count, len(span))
+        array = []
+        for n in range(array_count):
+            array.append(FixedStruct.parse_all(span[n:n + 1]))
+        fields['array'] = array
+        span = span[array_count:]
+        return Packet_Array_Field_FixedStructElement_VariableCount(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if len(self.array) > 0xff:
+            raise ValueError("Invalid count value Packet_Array_Field_FixedStructElement_VariableCount::array: {len(self.array)} > 0xff")
+        _span.append((len(self.array) << 0))
+        for elt in self.array:
+            _span.extend(elt.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return sum([elt.size for elt in self.array]) + 1
+
+@dataclass
+class Packet_Array_Field_ChildStructElement_VariableCount(Packet):
+    array: List[Struct_Child_] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Packet_Array_Field_ChildStructElement_VariableCount', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Packet_Array_Field_ChildStructElement_VariableCount", 1, len(span))
+        array_count = span[0]
+        span = span[1:]
+        if len(span) < 5 * array_count:
+            raise LengthError("Packet_Array_Field_ChildStructElement_VariableCount", 5 * array_count, len(span))
+        array = []
+        for n in range(array_count):
+            array.append(Struct_Child_.parse_all(span[n * 5:(n + 1) * 5]))
+        fields['array'] = array
+        span = span[array_count * 5:]
+        return Packet_Array_Field_ChildStructElement_VariableCount(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if len(self.array) > 0xff:
+            raise ValueError("Invalid count value Packet_Array_Field_ChildStructElement_VariableCount::array: {len(self.array)} > 0xff")
+        _span.append((len(self.array) << 0))
+        for elt in self.array:
+            _span.extend(elt.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return sum([elt.size for elt in self.array]) + 1
+
+@dataclass
+class Struct_Array_Field_UnsizedElement_VariableCount32_(Packet):
+    array: List[UnsizedStruct] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Array_Field_UnsizedElement_VariableCount32_', bytes]:
+        fields = {'payload': None}
+        if len(span) < 4:
+            raise LengthError("Struct_Array_Field_UnsizedElement_VariableCount32_", 4, len(span))
+        value_ = int.from_bytes(span[0:4], byteorder='little')
+        array_count = value_
+        span = span[4:]
+        array = []
+        for n in range(array_count):
+            _elt, span = UnsizedStruct.parse(span)
+            array.append(_elt)
+        fields['array'] = array
+        return Struct_Array_Field_UnsizedElement_VariableCount32_(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if len(self.array) > 0xffffffff:
+            raise ValueError("Invalid count value Struct_Array_Field_UnsizedElement_VariableCount32_::array: {len(self.array)} > 0xffffffff")
+        _span.extend(int.to_bytes((len(self.array) << 0), length=4, byteorder='little'))
+        for elt in self.array:
+            _span.extend(elt.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return sum([elt.size for elt in self.array]) + 4
+
+@dataclass
+class Struct_Array_Field_UnsizedElement_VariableCount32(Packet):
+    s: Struct_Array_Field_UnsizedElement_VariableCount32_ = field(kw_only=True, default_factory=Struct_Array_Field_UnsizedElement_VariableCount32_)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Array_Field_UnsizedElement_VariableCount32', bytes]:
+        fields = {'payload': None}
+        s, span = Struct_Array_Field_UnsizedElement_VariableCount32_.parse(span)
+        fields['s'] = s
+        return Struct_Array_Field_UnsizedElement_VariableCount32(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.s.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.s.size
+
+@dataclass
+class ArraySizeParent(Packet):
+    array: bytearray = field(kw_only=True, default_factory=bytearray)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['ArraySizeParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("ArraySizeParent", 1, len(span))
+        array_size = span[0]
+        span = span[1:]
+        if len(span) < array_size:
+            raise LengthError("ArraySizeParent", array_size, len(span))
+        array = []
+        for n in range(array_size):
+            array.append(int.from_bytes(span[n:n + 1], byteorder='little'))
+        fields['array'] = array
+        span = span[array_size:]
+        payload = span
+        span = bytes([])
+        fields['payload'] = payload
+        try:
+            child, remainder = ArraySizeChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("ArraySizeChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return ArraySizeParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        array_size = len(self.array)
+        if array_size > 0xff:
+            raise ValueError("Invalid size value ArraySizeParent::array: {array_size} > 0xff")
+        _span.append((array_size << 0))
+        _span.extend(self.array)
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 1 + (
+            len(self.array) +
+            len(self.payload)
+        )
+
+@dataclass
+class ArraySizeChild(ArraySizeParent):
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['ArraySizeChild', bytes]:
+        if len(span) < 1:
+            raise LengthError("ArraySizeChild", 1, len(span))
+        fields['b'] = span[0]
+        span = span[1:]
+        return ArraySizeChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value ArraySizeChild::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return ArraySizeParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 1
+
+@dataclass
+class ArrayCountParent(Packet):
+    array: List[int] = field(kw_only=True, default_factory=list)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['ArrayCountParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("ArrayCountParent", 1, len(span))
+        array_count = span[0]
+        span = span[1:]
+        if len(span) < 2 * array_count:
+            raise LengthError("ArrayCountParent", 2 * array_count, len(span))
+        array = []
+        for n in range(array_count):
+            array.append(int.from_bytes(span[n * 2:(n + 1) * 2], byteorder='little'))
+        fields['array'] = array
+        span = span[array_count * 2:]
+        payload = span
+        span = bytes([])
+        fields['payload'] = payload
+        try:
+            child, remainder = ArrayCountChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("ArrayCountChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return ArrayCountParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if len(self.array) > 0xff:
+            raise ValueError("Invalid count value ArrayCountParent::array: {len(self.array)} > 0xff")
+        _span.append((len(self.array) << 0))
+        for elt in self.array:
+            _span.extend(int.to_bytes(elt, length=2, byteorder='little'))
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 1 + (
+            len(self.array) * 2 +
+            len(self.payload)
+        )
+
+@dataclass
+class ArrayCountChild(ArrayCountParent):
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['ArrayCountChild', bytes]:
+        if len(span) < 1:
+            raise LengthError("ArrayCountChild", 1, len(span))
+        fields['b'] = span[0]
+        span = span[1:]
+        return ArrayCountChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value ArrayCountChild::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return ArrayCountParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 1
+
+@dataclass
+class SizedParent(Packet):
+    a: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['SizedParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 2:
+            raise LengthError("SizedParent", 2, len(span))
+        fields['a'] = span[0]
+        _payload__size = span[1]
+        span = span[2:]
+        if len(span) < _payload__size:
+            raise LengthError("SizedParent", _payload__size, len(span))
+        payload = span[:_payload__size]
+        span = span[_payload__size:]
+        fields['payload'] = payload
+        try:
+            child, remainder = SizedParent_VariableChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("SizedParent_VariableChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        try:
+            child, remainder = SizedParent_MixedChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("SizedParent_MixedChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return SizedParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.a > 0xff:
+            raise ValueError("Invalid scalar value SizedParent::a: {self.a} > 0xff")
+        _span.append((self.a << 0))
+        _payload_size = len(payload or self.payload or [])
+        if _payload_size > 0xff:
+            raise ValueError("Invalid size value SizedParent::_payload_: {_payload_size} > 0xff")
+        _span.append((_payload_size << 0))
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.payload) + 2
+
+@dataclass
+class SizedParent_VariableChild(SizedParent):
+    array: bytearray = field(kw_only=True, default_factory=bytearray)
+
+    def __post_init__(self) -> None:
+        self.a = 1
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['SizedParent_VariableChild', bytes]:
+        if fields['a'] != 1:
+            raise ConstraintValueError("SizedParent_VariableChild", "a", 1, fields['a'])
+        array = []
+        for n in range(len(span)):
+            array.append(int.from_bytes(span[n:n + 1], byteorder='little'))
+        fields['array'] = array
+        span = bytes()
+        return SizedParent_VariableChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.array)
+        return SizedParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return len(self.array)
+
+@dataclass
+class SizedParent_MixedChild(SizedParent):
+    b: int = field(kw_only=True, default=0)
+    array: bytearray = field(kw_only=True, default_factory=bytearray)
+
+    def __post_init__(self) -> None:
+        self.a = 2
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['SizedParent_MixedChild', bytes]:
+        if fields['a'] != 2:
+            raise ConstraintValueError("SizedParent_MixedChild", "a", 2, fields['a'])
+        if len(span) < 2:
+            raise LengthError("SizedParent_MixedChild", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['b'] = value_
+        span = span[2:]
+        array = []
+        for n in range(len(span)):
+            array.append(int.from_bytes(span[n:n + 1], byteorder='little'))
+        fields['array'] = array
+        span = bytes()
+        return SizedParent_MixedChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.b > 0xffff:
+            raise ValueError("Invalid scalar value SizedParent_MixedChild::b: {self.b} > 0xffff")
+        _span.extend(int.to_bytes((self.b << 0), length=2, byteorder='little'))
+        _span.extend(self.array)
+        return SizedParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return len(self.array) + 2
+
+@dataclass
+class SizedParent_EmptyChild(SizedParent):
+
+
+    def __post_init__(self) -> None:
+        self.a = 3
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['SizedParent_EmptyChild', bytes]:
+        if fields['a'] != 3:
+            raise ConstraintValueError("SizedParent_EmptyChild", "a", 3, fields['a'])
+        return SizedParent_EmptyChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        return SizedParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 0
+
+@dataclass
+class PackedParent(Packet):
+    a: int = field(kw_only=True, default=0)
+    b: Enum7 = field(kw_only=True, default=Enum7.A)
+    c: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['PackedParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 2:
+            raise LengthError("PackedParent", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['a'] = (value_ >> 0) & 0xf
+        fields['b'] = Enum7.from_int((value_ >> 4) & 0x7f)
+        fields['c'] = (value_ >> 11) & 0x1f
+        span = span[2:]
+        payload = span
+        span = bytes([])
+        fields['payload'] = payload
+        try:
+            child, remainder = PackedChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("PackedChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return PackedParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.a > 0xf:
+            raise ValueError("Invalid scalar value PackedParent::a: {self.a} > 0xf")
+        if self.c > 0x1f:
+            raise ValueError("Invalid scalar value PackedParent::c: {self.c} > 0x1f")
+        _value = (
+            (self.a << 0) |
+            (self.b << 4) |
+            (self.c << 11)
+        )
+        _span.extend(int.to_bytes(_value, length=2, byteorder='little'))
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.payload) + 2
+
+@dataclass
+class PackedChild(PackedParent):
+    d: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        self.a = 1
+        self.b = Enum7.B
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['PackedChild', bytes]:
+        if fields['a'] != 1:
+            raise ConstraintValueError("PackedChild", "a", 1, fields['a'])
+        if fields['b'] != Enum7.B:
+            raise ConstraintValueError("PackedChild", "b", int(Enum7.B), int(fields['b']))
+        if len(span) < 1:
+            raise LengthError("PackedChild", 1, len(span))
+        fields['d'] = span[0]
+        span = span[1:]
+        return PackedChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.d > 0xff:
+            raise ValueError("Invalid scalar value PackedChild::d: {self.d} > 0xff")
+        _span.append((self.d << 0))
+        return PackedParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 1
+
+@dataclass
+class PackedGrandChild(PackedChild):
+
+
+    def __post_init__(self) -> None:
+        self.a = 1
+        self.b = Enum7.B
+        self.c = 3
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['PackedGrandChild', bytes]:
+        if fields['c'] != 3:
+            raise ConstraintValueError("PackedGrandChild", "c", 3, fields['c'])
+        if fields['a'] != 1:
+            raise ConstraintValueError("PackedGrandChild", "a", 1, fields['a'])
+        if fields['b'] != Enum7.B:
+            raise ConstraintValueError("PackedGrandChild", "b", int(Enum7.B), int(fields['b']))
+        return PackedGrandChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        return PackedChild.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 0
+
+@dataclass
+class ModifierParent(Packet):
+
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['ModifierParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("ModifierParent", 1, len(span))
+        _payload__size = span[0]
+        span = span[1:]
+        _payload__size -= +2
+        if len(span) < _payload__size:
+            raise LengthError("ModifierParent", _payload__size, len(span))
+        payload = span[:_payload__size]
+        span = span[_payload__size:]
+        fields['payload'] = payload
+        try:
+            child, remainder = ModifierChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("ModifierChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return ModifierParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _payload_size = len(payload or self.payload or []) + +2
+        if _payload_size > 0xff:
+            raise ValueError("Invalid size value ModifierParent::_payload_: {_payload_size} > 0xff")
+        _span.append((_payload_size << 0))
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.payload) + 1
+
+@dataclass
+class ModifierChild(ModifierParent):
+    a: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['ModifierChild', bytes]:
+        if len(span) < 2:
+            raise LengthError("ModifierChild", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['a'] = value_
+        span = span[2:]
+        return ModifierChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.a > 0xffff:
+            raise ValueError("Invalid scalar value ModifierChild::a: {self.a} > 0xffff")
+        _span.extend(int.to_bytes((self.a << 0), length=2, byteorder='little'))
+        return ModifierParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 2
+
+@dataclass
+class TrailingParent(Packet):
+    a: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['TrailingParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 2:
+            raise LengthError("TrailingParent", 2, len(span))
+        payload = span[:-2]
+        span = span[-2:]
+        fields['payload'] = payload
+        if len(span) < 2:
+            raise LengthError("TrailingParent", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['a'] = value_
+        span = span[2:]
+        try:
+            child, remainder = TrailingChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("TrailingChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return TrailingParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(payload or self.payload or [])
+        if self.a > 0xffff:
+            raise ValueError("Invalid scalar value TrailingParent::a: {self.a} > 0xffff")
+        _span.extend(int.to_bytes((self.a << 0), length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.payload) + 2
+
+@dataclass
+class TrailingChild(TrailingParent):
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['TrailingChild', bytes]:
+        if len(span) < 1:
+            raise LengthError("TrailingChild", 1, len(span))
+        fields['b'] = span[0]
+        span = span[1:]
+        return TrailingChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value TrailingChild::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return TrailingParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 1
+
+@dataclass
+class OptionalParent(Packet):
+    a: Optional[int] = field(kw_only=True, default=None)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['OptionalParent', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("OptionalParent", 1, len(span))
+        c0 = (span[0] >> 0) & 0x1
+        span = span[1:]
+        if c0 == 1:
+            if len(span) < 2:
+                raise LengthError("OptionalParent", 2, len(span))
+            fields['a'] = int.from_bytes(span[:2], byteorder='little')
+            span = span[2:]
+        payload = span
+        span = bytes([])
+        fields['payload'] = payload
+        try:
+            child, remainder = OptionalChild.parse(fields.copy(), payload)
+            if remainder:
+                raise TrailingBytesError("OptionalChild", len(remainder))
+            return child, span
+        except Exception:
+            pass
+        return OptionalParent(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.append(((0 if self.a is None else 1) << 0))
+        if self.a is not None:
+            _span.extend(int.to_bytes(self.a, length=2, byteorder='little'))
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return 1 + (
+            (0 if self.a is None else 2) +
+            len(self.payload)
+        )
+
+@dataclass
+class OptionalChild(OptionalParent):
+    b: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(fields: dict, span: bytes) -> Tuple['OptionalChild', bytes]:
+        if len(span) < 1:
+            raise LengthError("OptionalChild", 1, len(span))
+        fields['b'] = span[0]
+        span = span[1:]
+        return OptionalChild(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        if self.b > 0xff:
+            raise ValueError("Invalid scalar value OptionalChild::b: {self.b} > 0xff")
+        _span.append((self.b << 0))
+        return OptionalParent.serialize(self, payload = bytes(_span))
+
+    @property
+    def size(self) -> int:
+        return 1
+
+@dataclass
+class Struct_Payload_Field_VariableSize_(Packet):
+
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Payload_Field_VariableSize_', bytes]:
+        fields = {'payload': None}
+        if len(span) < 1:
+            raise LengthError("Struct_Payload_Field_VariableSize_", 1, len(span))
+        _payload__size = span[0]
+        span = span[1:]
+        if len(span) < _payload__size:
+            raise LengthError("Struct_Payload_Field_VariableSize_", _payload__size, len(span))
+        payload = span[:_payload__size]
+        span = span[_payload__size:]
+        fields['payload'] = payload
+        return Struct_Payload_Field_VariableSize_(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _payload_size = len(payload or self.payload or [])
+        if _payload_size > 0xff:
+            raise ValueError("Invalid size value Struct_Payload_Field_VariableSize_::_payload_: {_payload_size} > 0xff")
+        _span.append((_payload_size << 0))
+        _span.extend(payload or self.payload or [])
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.payload) + 1
+
+@dataclass
+class Struct_Payload_Field_VariableSize(Packet):
+    s: Struct_Payload_Field_VariableSize_ = field(kw_only=True, default_factory=Struct_Payload_Field_VariableSize_)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Payload_Field_VariableSize', bytes]:
+        fields = {'payload': None}
+        s, span = Struct_Payload_Field_VariableSize_.parse(span)
+        fields['s'] = s
+        return Struct_Payload_Field_VariableSize(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.s.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.s.size
+
+@dataclass
+class Struct_Payload_Field_UnknownSize_(Packet):
+    a: int = field(kw_only=True, default=0)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Payload_Field_UnknownSize_', bytes]:
+        fields = {'payload': None}
+        if len(span) < 2:
+            raise LengthError("Struct_Payload_Field_UnknownSize_", 2, len(span))
+        payload = span[:-2]
+        span = span[-2:]
+        fields['payload'] = payload
+        if len(span) < 2:
+            raise LengthError("Struct_Payload_Field_UnknownSize_", 2, len(span))
+        value_ = int.from_bytes(span[0:2], byteorder='little')
+        fields['a'] = value_
+        span = span[2:]
+        return Struct_Payload_Field_UnknownSize_(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(payload or self.payload or [])
+        if self.a > 0xffff:
+            raise ValueError("Invalid scalar value Struct_Payload_Field_UnknownSize_::a: {self.a} > 0xffff")
+        _span.extend(int.to_bytes((self.a << 0), length=2, byteorder='little'))
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return len(self.payload) + 2
+
+@dataclass
+class Struct_Payload_Field_UnknownSize(Packet):
+    s: Struct_Payload_Field_UnknownSize_ = field(kw_only=True, default_factory=Struct_Payload_Field_UnknownSize_)
+
+    def __post_init__(self) -> None:
+        pass
+
+    @staticmethod
+    def parse(span: bytes) -> Tuple['Struct_Payload_Field_UnknownSize', bytes]:
+        fields = {'payload': None}
+        s, span = Struct_Payload_Field_UnknownSize_.parse(span)
+        fields['s'] = s
+        return Struct_Payload_Field_UnknownSize(**fields), span
+
+    def serialize(self, payload: Optional[bytes] = None) -> bytes:
+        _span = bytearray()
+        _span.extend(self.s.serialize())
+        return bytes(_span)
+
+    @property
+    def size(self) -> int:
+        return self.s.size

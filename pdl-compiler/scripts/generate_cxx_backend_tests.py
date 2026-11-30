@@ -389,6 +389,9 @@ def run(input: argparse.FileType, output: argparse.FileType, test_vectors: argpa
         'Packet_Checksum_Field_FromEnd',
         'Struct_Checksum_Field_FromStart',
         'Struct_Checksum_Field_FromEnd',
+        # The test generator does not support payload fields in structs.
+        'Struct_Payload_Field_VariableSize',
+        'Struct_Payload_Field_UnknownSize',
     ]
 
     output.write(

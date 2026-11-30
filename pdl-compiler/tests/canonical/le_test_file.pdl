@@ -984,3 +984,345 @@ enum Enum_Complete_WithRange_ : 8 {
 packet Enum_Complete_WithRange {
     e: Enum_Complete_WithRange_,
 }
+// Additional coverage for the code generators.
+
+enum OpenEnum16 : 16 {
+    A = 0xaabb,
+    B = 0xccdd,
+    UNKNOWN = ..
+}
+
+enum Enum24 : 24 {
+    A = 0x010203,
+    B = 0x040506,
+}
+
+enum Enum_RangeFirst_NoTags_ : 8 {
+    R = 1..10,
+    X = 20,
+}
+
+enum Enum_RangeFirst_WithTags_ : 8 {
+    R = 1..10 {
+        R1 = 1,
+        R5 = 5,
+    },
+    X = 20,
+}
+
+enum Enum_DefaultOnly_ : 8 {
+    UNKNOWN = ..
+}
+
+struct FixedStruct {
+    _fixed_ = 0x42 : 8,
+}
+
+// The parser must skip chunks that contain only reserved bits.
+packet Packet_Reserved_Only_Chunk {
+    a: 8,
+    _reserved_: 8,
+    _reserved_: 16,
+    b: 8,
+}
+
+// The parser must handle scalars of all byte widths.
+packet Packet_Scalar_Field_AllWidths {
+    a: 8,
+    b: 16,
+    c: 24,
+    d: 32,
+    e: 40,
+    f: 48,
+    g: 56,
+    h: 64,
+}
+
+// The parser must handle bit field chunks of non power-of-two byte sizes.
+packet Packet_Bitfield_Chunk_Widths {
+    a: 4,
+    b: 20,
+    c: 1,
+    d: 39,
+}
+
+// The parser must handle enums of non power-of-two byte width.
+packet Packet_Enum24_Field {
+    a: Enum24,
+}
+
+// The generators must select valid default values for enums starting
+// with a range, or declaring only a default tag.
+packet Packet_Enum_Defaults {
+    a: Enum_RangeFirst_NoTags_,
+    b: Enum_RangeFirst_WithTags_,
+    c: Enum_DefaultOnly_,
+}
+
+// The parser must handle struct fields of unknown size followed by
+// static fields.
+packet Packet_UnknownSizeStruct_Field_Trailing {
+    a: UnknownSizeStruct,
+    b: 16,
+}
+
+struct Struct_UnknownSizeStruct_Field_Trailing_ {
+    a: UnknownSizeStruct,
+    b: 16,
+}
+
+packet Struct_UnknownSizeStruct_Field_Trailing {
+    s: Struct_UnknownSizeStruct_Field_Trailing_,
+}
+
+// The parser must handle optional open enum fields.
+packet Packet_Optional_OpenEnum_Field {
+    c0: 1,
+    _reserved_: 7,
+    a: OpenEnum16 if c0 = 1,
+}
+
+// The parser must handle multiple optional fields sharing the same flag.
+packet Packet_Optional_SharedFlag {
+    c0: 1,
+    _reserved_: 7,
+    a: 8 if c0 = 1,
+    b: 16 if c0 = 1,
+}
+
+// The parser must handle arrays of open enum elements.
+packet Packet_Array_Field_OpenEnumElement_VariableCount {
+    _count_(array): 8,
+    array: OpenEnum16[],
+}
+
+struct Struct_Array_Field_OpenEnumElement_VariableCount_ {
+    _count_(array): 8,
+    array: OpenEnum16[],
+}
+
+packet Struct_Array_Field_OpenEnumElement_VariableCount {
+    s: Struct_Array_Field_OpenEnumElement_VariableCount_,
+}
+
+// The parser must handle arrays of 24-bit and 64-bit scalar elements.
+packet Packet_Array_Field_Scalar24Element_UnknownSize {
+    array: 24[],
+}
+
+struct Struct_Array_Field_Scalar64Element_ConstantSize_ {
+    array: 64[2],
+}
+
+packet Struct_Array_Field_Scalar64Element_ConstantSize {
+    s: Struct_Array_Field_Scalar64Element_ConstantSize_,
+}
+
+// The parser must apply the size modifier of byte arrays.
+packet Packet_Array_Field_ByteElement_SizeModifier {
+    _size_(array): 8,
+    array: 8[+2],
+}
+
+// The parser must handle padded arrays followed by other fields.
+packet Packet_Array_Field_ByteElement_ConstantSize_Padded {
+    array: 8[2],
+    _padding_ [4],
+    b: 8,
+}
+
+packet Packet_Array_Field_ByteElement_VariableSize_Padded {
+    _size_(array): 8,
+    array: 8[],
+    _padding_ [4],
+    b: 8,
+}
+
+// The parser must validate the elements of arrays of structs with fixed
+// fields and with constraints.
+packet Packet_Array_Field_FixedStructElement_VariableCount {
+    _count_(array): 8,
+    array: FixedStruct[],
+}
+
+packet Packet_Array_Field_ChildStructElement_VariableCount {
+    _count_(array): 8,
+    array: Struct_Child_[],
+}
+
+// The parser must handle struct arrays with an element size field.
+struct Struct_Array_Field_VariableElementSize_ConstantSize_ {
+    _elementsize_(array): 4,
+    _reserved_: 4,
+    array: UnknownSizeStruct[4],
+}
+
+packet Struct_Array_Field_VariableElementSize_ConstantSize {
+    s: Struct_Array_Field_VariableElementSize_ConstantSize_,
+}
+
+struct Struct_Array_Field_VariableElementSize_VariableSize_ {
+    _size_(array) : 4,
+    _reserved_: 4,
+    _elementsize_(array): 4,
+    _reserved_: 4,
+    array: UnknownSizeStruct[],
+    tail: 8[],
+}
+
+packet Struct_Array_Field_VariableElementSize_VariableSize {
+    s: Struct_Array_Field_VariableElementSize_VariableSize_,
+}
+
+struct Struct_Array_Field_VariableElementSize_VariableCount_ {
+    _count_(array) : 4,
+    _reserved_: 4,
+    _elementsize_(array): 4,
+    _reserved_: 4,
+    array: UnknownSizeStruct[],
+    tail: 8[],
+}
+
+packet Struct_Array_Field_VariableElementSize_VariableCount {
+    s: Struct_Array_Field_VariableElementSize_VariableCount_,
+}
+
+struct Struct_Array_Field_VariableElementSize_UnknownSize_ {
+    _elementsize_(array): 4,
+    _reserved_: 4,
+    array: UnknownSizeStruct[],
+}
+
+packet Struct_Array_Field_VariableElementSize_UnknownSize {
+    s: Struct_Array_Field_VariableElementSize_UnknownSize_,
+}
+
+// The parser must handle wide count and element size fields.
+packet Packet_Array_Field_VariableElementSize_VariableCount16 {
+    _count_(array): 16,
+    _elementsize_(array): 16,
+    array: UnknownSizeStruct[],
+}
+
+packet Packet_Array_Field_VariableElementSize_VariableCount32 {
+    _count_(array): 32,
+    _elementsize_(array): 32,
+    array: UnknownSizeStruct[],
+}
+
+struct Struct_Array_Field_UnsizedElement_VariableCount32_ {
+    _count_(array): 32,
+    array: UnsizedStruct[],
+}
+
+packet Struct_Array_Field_UnsizedElement_VariableCount32 {
+    s: Struct_Array_Field_UnsizedElement_VariableCount32_,
+}
+
+// The parser must handle child packets of a parent with a sized array.
+packet ArraySizeParent {
+    _size_(array): 8,
+    array: 8[],
+    _payload_,
+}
+
+packet ArraySizeChild : ArraySizeParent {
+    b: 8,
+}
+
+// The parser must handle child packets of a parent with a counted array.
+packet ArrayCountParent {
+    _count_(array): 8,
+    array: 16[],
+    _payload_,
+}
+
+packet ArrayCountChild : ArrayCountParent {
+    b: 8,
+}
+
+// The serializer must compute the payload size from child packets with
+// variable size fields.
+packet SizedParent {
+    a: 8,
+    _size_(_payload_): 8,
+    _payload_,
+}
+
+packet SizedParent_VariableChild : SizedParent (a = 1) {
+    array: 8[],
+}
+
+packet SizedParent_MixedChild : SizedParent (a = 2) {
+    b: 16,
+    array: 8[],
+}
+
+packet SizedParent_EmptyChild : SizedParent (a = 3) {}
+
+// The parser must handle constraints on packed bit fields, truncated
+// enums, and multiple constraints in the parent chain.
+packet PackedParent {
+    a: 4,
+    b: Enum7,
+    c: 5,
+    _payload_,
+}
+
+packet PackedChild : PackedParent (a = 1, b = B) {
+    d: 8,
+}
+
+packet PackedGrandChild : PackedChild (c = 3) {}
+
+// The parser must apply payload size modifiers when specializing packets.
+packet ModifierParent {
+    _size_(_payload_): 8,
+    _payload_ : [+2],
+}
+
+packet ModifierChild : ModifierParent {
+    a: 16,
+}
+
+// The parser must handle payloads of unknown size followed by trailing
+// fields when specializing packets.
+packet TrailingParent {
+    _payload_,
+    a: 16,
+}
+
+packet TrailingChild : TrailingParent {
+    b: 8,
+}
+
+// The parser must handle optional fields in parent packets.
+packet OptionalParent {
+    c0: 1,
+    _reserved_: 7,
+    a: 16 if c0 = 1,
+    _payload_,
+}
+
+packet OptionalChild : OptionalParent {
+    b: 8,
+}
+
+// The parser must handle struct payloads.
+struct Struct_Payload_Field_VariableSize_ {
+    _size_(_payload_): 8,
+    _payload_,
+}
+
+packet Struct_Payload_Field_VariableSize {
+    s: Struct_Payload_Field_VariableSize_,
+}
+
+struct Struct_Payload_Field_UnknownSize_ {
+    _payload_,
+    a: 16,
+}
+
+packet Struct_Payload_Field_UnknownSize {
+    s: Struct_Payload_Field_UnknownSize_,
+}
