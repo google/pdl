@@ -889,6 +889,7 @@ impl<'a> Decoder<'a> {
 
         // Apply the size modifier.
         if let Some(size_modifier) = size_modifier {
+            self.append(format!("if ({id}_size_ < {size_modifier}) {{ return std::nullopt; }}"));
             self.append(format!("{id}_size_ = {id}_size_ - {size_modifier};"));
         }
 
@@ -1176,6 +1177,7 @@ impl<'a> Decoder<'a> {
 
         // Apply the size modifier.
         if let Some(size_modifier) = size_modifier {
+            self.append(format!("if ({id}_size_ < {size_modifier}) {{ return std::nullopt; }}"));
             self.append(format!("{id}_size_ = {id}_size_ - {size_modifier};"));
         }
 

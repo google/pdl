@@ -3443,6 +3443,7 @@ public:
         }
         uint8_t chunk0 = span.read_le<uint8_t, 1>();
         size_t array_size_ = (chunk0 >> 0) & 0xf;
+        if (array_size_ < +2) { return std::nullopt; }
         array_size_ = array_size_ - +2;
         if (span.size() < array_size_) {
             return std::nullopt;
@@ -8638,6 +8639,7 @@ public:
         }
         uint8_t chunk0 = span.read_le<uint8_t, 1>();
         size_t array_size_ = (chunk0 >> 0) & 0xf;
+        if (array_size_ < +2) { return std::nullopt; }
         array_size_ = array_size_ - +2;
         if (span.size() < array_size_) {
             return std::nullopt;
