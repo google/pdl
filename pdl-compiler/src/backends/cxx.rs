@@ -1957,6 +1957,7 @@ fn generate_packet_view(
 
     let parent_constraints =
         scope.iter_parents_and_self(decl).flat_map(|d| d.constraints()).collect::<Vec<_>>();
+
     for field in &all_fields {
         let fid = field.id();
         let constraint = fid.and_then(|fid| parent_constraints.iter().find(|c| c.id == fid));
@@ -2190,13 +2191,10 @@ fn generate_packet_view(
                 }
             }
         }
-        // Copy the size, count, and element size values of the parent array
+        // Copy the count, and element size values of the parent array
         // fields, which are used by the array accessors.
         for f in get_all_parent_fields(scope, decl) {
             let member = match &f.desc {
-                ast::FieldDesc::Size { field_id, .. } if field_id != "_payload_" => {
-                    format!("{field_id}_size_")
-                }
                 ast::FieldDesc::Count { field_id, .. } => format!("{field_id}_count_"),
                 ast::FieldDesc::ElementSize { field_id, .. } => format!("{field_id}_element_size_"),
                 _ => continue,
