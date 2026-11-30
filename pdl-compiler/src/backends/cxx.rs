@@ -67,11 +67,11 @@ pub fn generate(
 #include <algorithm>
 #include <array>
 #include <cstdint>
-#include <string>
+#include <numeric>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
-#include <numeric>
 
 #include <packet_runtime.h>
 "#,
@@ -139,6 +139,41 @@ pub fn generate(
 
     if let Some(namespace) = namespace {
         code.push_str(&format!("}}  // {namespace}\n"));
+    }
+
+    let namespace_qualifier =
+        if let Some(namespace) = namespace { format!("::{namespace}::") } else { String::new() };
+    let mut std_formatters = String::new();
+    for decl in &file.declarations {
+        if let ast::DeclDesc::Enum { id, .. } = &decl.desc {
+            std_formatters.push_str(&format!(
+                r#"
+template <>
+struct std::formatter<{namespace_qualifier}{id}> : std::formatter<std::string_view> {{
+    auto format(const {namespace_qualifier}{id}& v, auto& ctx) const {{
+        return std::formatter<std::string_view>::format({namespace_qualifier}{id}ToString(v), ctx);
+    }}
+}};"#
+            ));
+        }
+    }
+
+    if !std_formatters.is_empty() {
+        code.push_str(&format!(
+            r#"
+#if defined(__has_include)
+#  if __has_include(<version>)
+#    include <version>
+#  endif
+#endif
+
+#if defined(__cpp_lib_format) && (__cpp_lib_format >= 201907L) && __has_include(<format>)
+#  include <format>
+{std_formatters}
+
+#endif
+"#
+        ));
     }
 
     code

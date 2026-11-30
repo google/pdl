@@ -7,11 +7,11 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
-#include <string>
+#include <numeric>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
-#include <numeric>
 
 #include <packet_runtime.h>
 
@@ -9879,3 +9879,69 @@ public:
     Enum_Complete_WithRange_ e_{Enum_Complete_WithRange_::A};
 };
 }  // le_backend
+
+#if defined(__has_include)
+#  if __has_include(<version>)
+#    include <version>
+#  endif
+#endif
+
+#if defined(__cpp_lib_format) && (__cpp_lib_format >= 201907L) && __has_include(<format>)
+#  include <format>
+
+template <>
+struct std::formatter<::le_backend::Enum7> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum7& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum7ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum16> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum16& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum16ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Incomplete_Truncated_Closed_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Incomplete_Truncated_Closed_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Incomplete_Truncated_Closed_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Incomplete_Truncated_Open_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Incomplete_Truncated_Open_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Incomplete_Truncated_Open_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Incomplete_Truncated_Closed_WithRange_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Incomplete_Truncated_Closed_WithRange_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Incomplete_Truncated_Closed_WithRange_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Incomplete_Truncated_Open_WithRange_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Incomplete_Truncated_Open_WithRange_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Incomplete_Truncated_Open_WithRange_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Complete_Truncated_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Complete_Truncated_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Complete_Truncated_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Complete_Truncated_WithRange_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Complete_Truncated_WithRange_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Complete_Truncated_WithRange_ToString(v), ctx);
+    }
+};
+template <>
+struct std::formatter<::le_backend::Enum_Complete_WithRange_> : std::formatter<std::string_view> {
+    auto format(const ::le_backend::Enum_Complete_WithRange_& v, auto& ctx) const {
+        return std::formatter<std::string_view>::format(::le_backend::Enum_Complete_WithRange_ToString(v), ctx);
+    }
+};
+
+#endif
