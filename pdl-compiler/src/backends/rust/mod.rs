@@ -1406,8 +1406,6 @@ mod tests {
         };
     }
 
-    test_pdl!(packet_decl_empty, "packet Foo {}");
-
     test_pdl!(packet_decl_8bit_scalar, " packet Foo { x:  8 }");
     test_pdl!(packet_decl_24bit_scalar, "packet Foo { x: 24 }");
     test_pdl!(packet_decl_64bit_scalar, "packet Foo { x: 64 }");

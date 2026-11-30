@@ -82,6 +82,12 @@ impl std::ops::Add for Size {
     }
 }
 
+impl std::ops::AddAssign for Size {
+    fn add_assign(&mut self, rhs: Size) {
+        *self = *self + rhs;
+    }
+}
+
 impl std::ops::Mul for Size {
     type Output = Size;
     fn mul(self, rhs: Size) -> Self::Output {
@@ -387,11 +393,10 @@ impl Schema {
                 match &field.desc {
                     FieldDesc::Payload { .. } => payload_size = field_size,
                     _ => {
-                        decl_size = decl_size
-                            + match schema.padded_size.get(&field.key).unwrap() {
-                                Some(padding) => Size::Static(*padding),
-                                None => field_size,
-                            }
+                        decl_size += match schema.padded_size.get(&field.key).unwrap() {
+                            Some(padding) => Size::Static(*padding),
+                            None => field_size,
+                        }
                     }
                 }
             }
@@ -1716,14 +1721,23 @@ fn check_field_offsets(file: &File, scope: &Scope, schema: &Schema) -> Result<()
 /// Raises error diagnostics for the following cases:
 ///      - struct size is not an integral number of octets
 ///      - packet size is not an integral number of octets
+///      - struct size is zero
+///      - packet size is zero
 ///      - scalar array element size is not an integral number of octets
 fn check_decl_sizes(file: &File, schema: &Schema) -> Result<(), Diagnostics> {
     let mut diagnostics: Diagnostics = Default::default();
     for decl in &file.declarations {
         let mut static_size = 0;
+        let mut total_size = Size::Static(0);
 
         for field in decl.fields() {
             match &field.desc {
+                FieldDesc::Array { width: Some(width), .. } if *width == 0 => diagnostics.push(
+                    Diagnostic::error()
+                        .with_code(ErrorCode::InvalidFieldSize)
+                        .with_message("array element size can not be zero".to_owned())
+                        .with_labels(vec![field.loc.primary()]),
+                ),
                 FieldDesc::Array { width: Some(width), .. } if width % 8 != 0 => diagnostics.push(
                     Diagnostic::error()
                         .with_code(ErrorCode::InvalidFieldSize)
@@ -1735,6 +1749,7 @@ fn check_decl_sizes(file: &File, schema: &Schema) -> Result<(), Diagnostics> {
                 _ => (),
             }
             static_size += schema.field_size[&field.key].static_().unwrap_or(0);
+            total_size += schema.field_size[&field.key];
         }
 
         if static_size % 8 != 0 {
@@ -1745,6 +1760,20 @@ fn check_decl_sizes(file: &File, schema: &Schema) -> Result<(), Diagnostics> {
                         "{} size is not an integral number of octets",
                         decl.kind()
                     ))
+                    .with_labels(vec![decl.loc.primary()]),
+            )
+        }
+
+        if total_size == Size::Static(0)
+            && matches!(
+                decl.desc,
+                DeclDesc::Struct { parent_id: None, .. } | DeclDesc::Packet { parent_id: None, .. }
+            )
+        {
+            diagnostics.push(
+                Diagnostic::error()
+                    .with_code(ErrorCode::InvalidPacketSize)
+                    .with_message(format!("{} can not be empty", decl.kind()))
                     .with_labels(vec![decl.loc.primary()]),
             )
         }
@@ -3211,6 +3240,15 @@ mod test {
             r#"
         little_endian_packets
         packet A {
+        }
+        "#
+        );
+
+        raises!(
+            InvalidPacketSize,
+            r#"
+        little_endian_packets
+        packet A {
             a : 1,
         }
         "#
@@ -3258,6 +3296,15 @@ mod test {
             r#"
         little_endian_packets
         struct A {
+        }
+        "#
+        );
+
+        raises!(
+            InvalidPacketSize,
+            r#"
+        little_endian_packets
+        struct A {
             a : 1,
         }
         "#
@@ -3266,6 +3313,16 @@ mod test {
 
     #[test]
     fn test_e53() {
+        raises!(
+            InvalidFieldSize,
+            r#"
+        little_endian_packets
+        packet A {
+            a : 0[],
+        }
+        "#
+        );
+
         raises!(
             InvalidFieldSize,
             r#"
