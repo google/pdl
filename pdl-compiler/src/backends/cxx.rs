@@ -64,12 +64,13 @@ pub fn generate(
 
 #pragma once
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <optional>
 #include <utility>
 #include <vector>
-#include <array>
 #include <numeric>
 
 #include <packet_runtime.h>
@@ -1181,6 +1182,34 @@ impl<'a> Decoder<'a> {
             self.append(format!("{id}_size_ = {id}_size_ - {size_modifier};"));
         }
 
+        // Optimized decoders for bytes arrays.
+        match (&field.desc, array_size) {
+            (ast::FieldDesc::Array { width: Some(8), .. }, ArraySize::StaticCount(count)) => {
+                self.check_size(&format!("{count}"));
+                self.append(format!("auto {id}_span = span.take({count});"));
+                self.append(format!(
+                    "std::copy_n({id}_span.cbegin(), {count}, output.{id}_.begin());"
+                ));
+                return;
+            }
+            (ast::FieldDesc::Array { width: Some(8), .. }, ArraySize::DynamicCount) => {
+                self.check_size(&format!("{id}_count_"));
+                self.append(format!("output.{id}_ = span.take({id}_count_).bytes();"));
+                return;
+            }
+            (ast::FieldDesc::Array { width: Some(8), .. }, ArraySize::DynamicSize) => {
+                self.check_size(&format!("{id}_size_"));
+                self.append(format!("output.{id}_ = span.take({id}_size_).bytes();"));
+                return;
+            }
+            (ast::FieldDesc::Array { width: Some(8), .. }, ArraySize::Unknown) => {
+                self.append(format!("output.{id}_ = span.bytes();"));
+                self.append("span.clear();".to_owned());
+                return;
+            }
+            _ => (),
+        }
+
         use analyzer::{ArraySize, ElementSize};
         match (element_size, array_size) {
             (ElementSize::Static(element_size), ArraySize::StaticCount(count)) => {
@@ -2015,6 +2044,28 @@ fn generate_packet_view(
                 field_accessors.push(indent(
                     "pdl::packet::weak_slice GetPayload() const {\n    return payload_;\n}\n",
                     1,
+                ));
+            }
+            ast::FieldDesc::Array { id, width: Some(8), size: Some(size), .. } => {
+                let return_type = format!("std::array<uint8_t, {size}>");
+                let accessor_name = id.to_upper_camel_case();
+                let accessor_code = format!(
+                    r#"{return_type} out;
+std::copy_n({id}_.cbegin(), out.size(), out.begin());
+return out;"#
+                );
+                field_members.push(format!("pdl::packet::weak_slice {id}_;"));
+                field_accessors.push(format!(
+                    "    {return_type} Get{accessor_name}() const {{\n{code}\n    }}\n",
+                    code = indent(&accessor_code, 2)
+                ));
+            }
+            ast::FieldDesc::Array { id, width: Some(8), size: None, .. } => {
+                let accessor_name = id.to_upper_camel_case();
+                let return_type = "std::vector<uint8_t>";
+                field_members.push(format!("pdl::packet::weak_slice {id}_;"));
+                field_accessors.push(format!(
+                    "    {return_type} Get{accessor_name}() const {{\n        return {return_type}({id}_.cbegin(), {id}_.cend());\n    }}\n",
                 ));
             }
             ast::FieldDesc::Array { id, type_id, width, size, .. } => {
