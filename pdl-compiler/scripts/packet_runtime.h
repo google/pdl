@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <memory>
@@ -33,7 +34,7 @@ class slice {
   slice(std::shared_ptr<const std::vector<uint8_t>> packet, size_t offset,
         size_t size)
       : packet_(std::move(packet)), offset_(offset), size_(size) {
-    assert(offset_ < packet_->size());
+    assert(offset_ <= packet_->size());
     assert(size_ <= packet_->size());
     assert(offset_ + size_ <= packet_->size());
   }
