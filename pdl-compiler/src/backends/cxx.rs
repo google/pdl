@@ -1694,7 +1694,7 @@ impl<'a> Encoder<'a> {
 
         if self.values.is_empty() {
             self.append(&format!(
-                "pdl::packet::Builder::write_{byteorder}<{backing_type}, {size}>(output, 0);",
+                "pdl::packet::write_{byteorder}<{backing_type}, {size}>(output, 0);",
             ));
         } else {
             let packed_val = self
@@ -1710,7 +1710,7 @@ impl<'a> Encoder<'a> {
                 .collect::<Vec<_>>()
                 .join(" | ");
             self.append(&format!(
-                "pdl::packet::Builder::write_{byteorder}<{backing_type}, {size}>(output, {packed_val});",
+                "pdl::packet::write_{byteorder}<{backing_type}, {size}>(output, {packed_val});",
             ));
         }
 
@@ -1735,7 +1735,7 @@ impl<'a> Encoder<'a> {
                     self.append("}");
                 }
                 self.append(&format!(
-                    "pdl::packet::Builder::write_{byteorder}<{ty}, {}>(output, *{id}_);",
+                    "pdl::packet::write_{byteorder}<{ty}, {}>(output, *{id}_);",
                     width / 8,
                 ));
             }
@@ -1744,7 +1744,7 @@ impl<'a> Encoder<'a> {
                 if let ast::DeclDesc::Enum { width, .. } = &td.desc {
                     let ty = get_cxx_scalar_type(*width);
                     self.append(&format!(
-                        "pdl::packet::Builder::write_{byteorder}<{ty}, {}>(output, {ty}(*{id}_));",
+                        "pdl::packet::write_{byteorder}<{ty}, {}>(output, {ty}(*{id}_));",
                         width / 8,
                     ));
                 } else {
@@ -1983,7 +1983,7 @@ impl<'a> Encoder<'a> {
                         ast::DeclDesc::Enum { width, .. } => {
                             let ty = get_cxx_scalar_type(*width);
                             let size = width / 8;
-                            self.append(&format!("pdl::packet::Builder::write_{byteorder}<{ty}, {size}>(output, {ty}(element));"));
+                            self.append(&format!("pdl::packet::write_{byteorder}<{ty}, {size}>(output, {ty}(element));"));
                         }
                         _ => {
                             self.append("if (!element.Serialize(output)) {");
@@ -1995,7 +1995,9 @@ impl<'a> Encoder<'a> {
                     let element_width = width.unwrap();
                     let ty = get_cxx_scalar_type(element_width);
                     let size = element_width / 8;
-                    self.append(&format!("pdl::packet::Builder::write_{byteorder}<{ty}, {size}>(output, {ty}(element));"));
+                    self.append(&format!(
+                        "pdl::packet::write_{byteorder}<{ty}, {size}>(output, {ty}(element));"
+                    ));
                 }
 
                 self.unindent();

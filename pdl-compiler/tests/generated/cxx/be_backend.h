@@ -245,7 +245,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         return true;
     }
 
@@ -291,7 +291,7 @@ public:
         if (array_size > 0x3) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -396,12 +396,12 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         size_t ScalarParent_payload_size = payload_.size();
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -476,12 +476,12 @@ public:
         if (!IsValidEnum16(uint16_t(a_))) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(uint16_t(a_))));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(uint16_t(a_))));
         size_t EnumParent_payload_size = payload_.size();
         if (EnumParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(EnumParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(EnumParent_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -546,12 +546,12 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         size_t ScalarParent_payload_size = payload_.size();
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -622,7 +622,7 @@ public:
         if (c_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 7));
         return true;
     }
 
@@ -699,7 +699,7 @@ public:
         if (c_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(uint8_t(a_))) | (static_cast<uint64_t>(c_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(uint8_t(a_))) | (static_cast<uint64_t>(c_) << 7));
         return true;
     }
 
@@ -769,7 +769,7 @@ public:
         if (c_ > 0x7fffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 9));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 9));
         return true;
     }
 
@@ -849,7 +849,7 @@ public:
         if (a_ > 0x1fffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_size)) | (static_cast<uint64_t>(a_) << 3));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_size)) | (static_cast<uint64_t>(a_) << 3));
         output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
@@ -927,7 +927,7 @@ public:
         if (a_ > 0x1fffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_.size())) | (static_cast<uint64_t>(a_) << 3));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_.size())) | (static_cast<uint64_t>(a_) << 3));
         output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
@@ -994,7 +994,7 @@ public:
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(0x7)) | (static_cast<uint64_t>(b_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(0x7)) | (static_cast<uint64_t>(b_) << 7));
         return true;
     }
 
@@ -1059,7 +1059,7 @@ public:
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(Enum7::A)) | (static_cast<uint64_t>(b_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(Enum7::A)) | (static_cast<uint64_t>(b_) << 7));
         return true;
     }
 
@@ -1149,7 +1149,7 @@ public:
         if (c_ > 0x3) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(uint8_t(a_))) | (static_cast<uint16_t>(uint8_t(b_)) << 7) | (static_cast<uint16_t>(c_) << 14));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(uint8_t(a_))) | (static_cast<uint16_t>(uint8_t(b_)) << 7) | (static_cast<uint16_t>(c_) << 14));
         return true;
     }
 
@@ -1217,7 +1217,7 @@ public:
         if (Packet_Payload_Field_VariableSize_payload_size > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Payload_Field_VariableSize_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Payload_Field_VariableSize_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -1287,7 +1287,7 @@ public:
         if (Packet_Payload_Field_SizeModifier_payload_size > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Payload_Field_SizeModifier_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Payload_Field_SizeModifier_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -1353,7 +1353,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
@@ -1418,7 +1418,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -1486,7 +1486,7 @@ public:
         if (Packet_Body_Field_VariableSize_payload_size > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Body_Field_VariableSize_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Body_Field_VariableSize_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -1552,7 +1552,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
@@ -1617,7 +1617,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -1677,7 +1677,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
         return true;
     }
 
@@ -1735,7 +1735,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         return true;
     }
 
@@ -1938,7 +1938,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -2008,7 +2008,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -2136,7 +2136,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2214,9 +2214,9 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2291,9 +2291,9 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2361,7 +2361,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2434,7 +2434,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2518,9 +2518,9 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2601,9 +2601,9 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2677,7 +2677,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -2850,7 +2850,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -2943,7 +2943,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -3217,7 +3217,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -3314,7 +3314,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -3509,7 +3509,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -3596,10 +3596,10 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         size_t array_start = output.size();
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         if (output.size() - array_start > 16) {
             return false;
@@ -3702,7 +3702,7 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         size_t array_start = output.size();
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
@@ -3816,7 +3816,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -3935,7 +3935,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
         for (auto const& elt : array_) {
             if (elt.GetSize() != array_element_size) {
@@ -3945,7 +3945,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -4063,7 +4063,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
         for (auto const& elt : array_) {
             if (elt.GetSize() != array_element_size) {
@@ -4073,7 +4073,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -4182,7 +4182,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -4270,15 +4270,15 @@ public:
         if (c1 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
             if (*a_ > 0xffffff) {
                 return false;
             }
-            pdl::packet::Builder::write_be<uint32_t, 3>(output, *a_);
+            pdl::packet::write_be<uint32_t, 3>(output, *a_);
         }
         if (b_.has_value()) {
-            pdl::packet::Builder::write_be<uint32_t, 4>(output, *b_);
+            pdl::packet::write_be<uint32_t, 4>(output, *b_);
         }
         return true;
     }
@@ -4371,12 +4371,12 @@ public:
         if (c1 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(*a_));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(*a_));
         }
         if (b_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(*b_));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(*b_));
         }
         return true;
     }
@@ -4461,7 +4461,7 @@ public:
         if (c1 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
             if (!a_->Serialize(output)) {
                 return false;
@@ -4533,13 +4533,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(0)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(0)));
         size_t ScalarParent_payload_size = 1;
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -4600,13 +4600,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         size_t ScalarParent_payload_size = 2;
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
 
@@ -4667,13 +4667,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         size_t EnumParent_payload_size = 1;
         if (EnumParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(EnumParent_payload_size)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(EnumParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -4734,13 +4734,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::B)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::B)));
         size_t EnumParent_payload_size = 2;
         if (EnumParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(EnumParent_payload_size)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(EnumParent_payload_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
 
@@ -4801,13 +4801,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         size_t ScalarParent_payload_size = 1;
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -4868,13 +4868,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
         size_t ScalarParent_payload_size = 2;
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
 
@@ -4941,13 +4941,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
         size_t ScalarParent_payload_size = 1 + payload_.size();
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -5012,14 +5012,14 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
         size_t ScalarParent_payload_size = 3;
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
 
@@ -5083,17 +5083,17 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(5)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(5)));
         size_t ScalarParent_payload_size = 1 + payload_.size();
         if (ScalarParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
         size_t ScalarChild_D_payload_size = payload_.size();
         if (ScalarChild_D_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarChild_D_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarChild_D_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -5153,7 +5153,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         return true;
     }
 
@@ -5204,7 +5204,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         return true;
     }
 
@@ -5255,7 +5255,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         return true;
     }
 
@@ -5300,7 +5300,7 @@ public:
         if (c_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 7));
         return true;
     }
 
@@ -5353,7 +5353,7 @@ public:
         if (c_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(uint8_t(a_))) | (static_cast<uint64_t>(c_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(uint8_t(a_))) | (static_cast<uint64_t>(c_) << 7));
         return true;
     }
 
@@ -5458,7 +5458,7 @@ public:
         if (c_ > 0x7fffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 9));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 9));
         return true;
     }
 
@@ -5568,7 +5568,7 @@ public:
         if (a_ > 0x1fffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_size)) | (static_cast<uint64_t>(a_) << 3));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_size)) | (static_cast<uint64_t>(a_) << 3));
         output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
@@ -5678,7 +5678,7 @@ public:
         if (a_ > 0x1fffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_.size())) | (static_cast<uint64_t>(a_) << 3));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(b_.size())) | (static_cast<uint64_t>(a_) << 3));
         output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
@@ -5783,7 +5783,7 @@ public:
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(0x7)) | (static_cast<uint64_t>(b_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(0x7)) | (static_cast<uint64_t>(b_) << 7));
         return true;
     }
 
@@ -5886,7 +5886,7 @@ public:
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(Enum7::A)) | (static_cast<uint64_t>(b_) << 7));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(Enum7::A)) | (static_cast<uint64_t>(b_) << 7));
         return true;
     }
 
@@ -5984,7 +5984,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
         return true;
     }
 
@@ -6082,7 +6082,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         return true;
     }
 
@@ -6251,13 +6251,13 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         size_t Struct_Parent__payload_size = payload_.size();
         if (Struct_Parent__payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Parent__payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Parent__payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -6311,14 +6311,14 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         size_t Struct_Parent__payload_size = 2;
         if (Struct_Parent__payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Parent__payload_size)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Parent__payload_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
 
@@ -6521,7 +6521,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -6626,7 +6626,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -6820,7 +6820,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -6933,9 +6933,9 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7043,9 +7043,9 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7147,7 +7147,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7251,7 +7251,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7368,9 +7368,9 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7482,9 +7482,9 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7590,7 +7590,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -7813,7 +7813,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -7929,7 +7929,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -8260,7 +8260,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -8374,7 +8374,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -8600,7 +8600,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -8722,10 +8722,10 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         size_t array_start = output.size();
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         if (output.size() - array_start > 16) {
             return false;
@@ -8845,7 +8845,7 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         size_t array_start = output.size();
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
@@ -8975,15 +8975,15 @@ public:
         if (c1 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
             if (*a_ > 0xffffff) {
                 return false;
             }
-            pdl::packet::Builder::write_be<uint32_t, 3>(output, *a_);
+            pdl::packet::write_be<uint32_t, 3>(output, *a_);
         }
         if (b_.has_value()) {
-            pdl::packet::Builder::write_be<uint32_t, 4>(output, *b_);
+            pdl::packet::write_be<uint32_t, 4>(output, *b_);
         }
         return true;
     }
@@ -9111,12 +9111,12 @@ public:
         if (c1 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(*a_));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(*a_));
         }
         if (b_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(*b_));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(*b_));
         }
         return true;
     }
@@ -9236,7 +9236,7 @@ public:
         if (c1 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
             if (!a_->Serialize(output)) {
                 return false;
@@ -9402,7 +9402,7 @@ public:
         if (!IsValidEnum_Incomplete_Truncated_Closed_(uint8_t(e_))) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -9481,7 +9481,7 @@ public:
         if (uint8_t(e_) > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -9576,7 +9576,7 @@ public:
         if (!IsValidEnum_Incomplete_Truncated_Closed_WithRange_(uint8_t(e_))) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -9659,7 +9659,7 @@ public:
         if (uint8_t(e_) > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -9750,7 +9750,7 @@ public:
         if (uint8_t(e_) > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -9833,7 +9833,7 @@ public:
         if (uint8_t(e_) > 0x7) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -9910,7 +9910,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
@@ -10056,7 +10056,7 @@ public:
     }
 
     bool Serialize(std::vector<uint8_t>& output) const override {
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(0x42)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(0x42)));
         return true;
     }
 
@@ -10120,10 +10120,10 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, 0);
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, 0);
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, 0);
+        pdl::packet::write_be<uint16_t, 2>(output, 0);
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -10210,26 +10210,26 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         if (c_ > 0xffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(c_)));
-        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(d_)));
+        pdl::packet::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(c_)));
+        pdl::packet::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(d_)));
         if (e_ > 0xffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(e_)));
+        pdl::packet::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(e_)));
         if (f_ > 0xffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 6>(output, (static_cast<uint64_t>(f_)));
+        pdl::packet::write_be<uint64_t, 6>(output, (static_cast<uint64_t>(f_)));
         if (g_ > 0xffffffffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 7>(output, (static_cast<uint64_t>(g_)));
-        pdl::packet::Builder::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(h_)));
+        pdl::packet::write_be<uint64_t, 7>(output, (static_cast<uint64_t>(g_)));
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(h_)));
         return true;
     }
 
@@ -10314,14 +10314,14 @@ public:
         if (b_ > 0xfffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(a_)) | (static_cast<uint32_t>(b_) << 4));
+        pdl::packet::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(a_)) | (static_cast<uint32_t>(b_) << 4));
         if (c_ > 0x1) {
             return false;
         }
         if (d_ > 0x7fffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(c_)) | (static_cast<uint64_t>(d_) << 1));
+        pdl::packet::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(c_)) | (static_cast<uint64_t>(d_) << 1));
         return true;
     }
 
@@ -10392,7 +10392,7 @@ public:
         if (!IsValidEnum24(uint32_t(a_))) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(uint32_t(a_))));
+        pdl::packet::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(uint32_t(a_))));
         return true;
     }
 
@@ -10469,12 +10469,12 @@ public:
         if (!IsValidEnum_RangeFirst_NoTags_(uint8_t(a_))) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(a_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(a_))));
         if (!IsValidEnum_RangeFirst_WithTags_(uint8_t(b_))) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(b_))));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(c_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(b_))));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(c_))));
         return true;
     }
 
@@ -10547,7 +10547,7 @@ public:
         if (!a_.Serialize(output)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         return true;
     }
 
@@ -10595,7 +10595,7 @@ public:
         if (!a_.Serialize(output)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         return true;
     }
 
@@ -10724,9 +10724,9 @@ public:
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
         if (a_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(*a_));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(*a_));
         }
         return true;
     }
@@ -10808,12 +10808,12 @@ public:
         if (c0 != (b_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
         if (a_.has_value()) {
-            pdl::packet::Builder::write_be<uint8_t, 1>(output, *a_);
+            pdl::packet::write_be<uint8_t, 1>(output, *a_);
         }
         if (b_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, *b_);
+            pdl::packet::write_be<uint16_t, 2>(output, *b_);
         }
         return true;
     }
@@ -10888,9 +10888,9 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -10938,9 +10938,9 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
@@ -11067,7 +11067,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint32_t, 3>(output, uint32_t(element));
+            pdl::packet::write_be<uint32_t, 3>(output, uint32_t(element));
         }
         return true;
     }
@@ -11108,7 +11108,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint64_t, 8>(output, uint64_t(element));
+            pdl::packet::write_be<uint64_t, 8>(output, uint64_t(element));
         }
         return true;
     }
@@ -11242,7 +11242,7 @@ public:
         if (array_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -11320,7 +11320,7 @@ public:
         if (array_.size() > 4) { return false; }
         output.insert(output.end(), array_.cbegin(), array_.cend());
         output.insert(output.end(), 4 - array_.size(), 0);
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -11404,11 +11404,11 @@ public:
         if (array_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         if (array_.size() > 4) { return false; }
         output.insert(output.end(), array_.cbegin(), array_.cend());
         output.insert(output.end(), 4 - array_.size(), 0);
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -11499,7 +11499,7 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -11610,7 +11610,7 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -11678,7 +11678,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -11809,7 +11809,7 @@ public:
         if (array_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
         for (auto const& elt : array_) {
             if (elt.GetSize() != array_element_size) {
@@ -11819,7 +11819,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -11947,7 +11947,7 @@ public:
         if (array_.size() > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
         for (auto const& elt : array_) {
             if (elt.GetSize() != array_element_size) {
@@ -11957,7 +11957,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -12085,7 +12085,7 @@ public:
         if (array_element_size > 0xf) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -12248,7 +12248,7 @@ public:
         if (array_.size() > 0xffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(array_.size())));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(array_.size())));
         size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
         for (auto const& elt : array_) {
             if (elt.GetSize() != array_element_size) {
@@ -12258,7 +12258,7 @@ public:
         if (array_element_size > 0xffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(array_element_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -12362,7 +12362,7 @@ public:
         if (array_.size() > 0xffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
+        pdl::packet::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
         size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
         for (auto const& elt : array_) {
             if (elt.GetSize() != array_element_size) {
@@ -12372,7 +12372,7 @@ public:
         if (array_element_size > 0xffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_element_size)));
+        pdl::packet::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_element_size)));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -12426,7 +12426,7 @@ public:
         if (array_.size() > 0xffffffff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
+        pdl::packet::write_be<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
         for (auto const& element : array_) {
             if (!element.Serialize(output)) {
                 return false;
@@ -12567,7 +12567,7 @@ public:
         if (array_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
@@ -12639,9 +12639,9 @@ public:
         if (array_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -12721,9 +12721,9 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
@@ -12801,11 +12801,11 @@ public:
         if (array_.size() > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, uint16_t(element));
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -12873,12 +12873,12 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         size_t SizedParent_payload_size = payload_.size();
         if (SizedParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -12944,12 +12944,12 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         size_t SizedParent_payload_size = 1 * array_.size();
         if (SizedParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -13021,13 +13021,13 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         size_t SizedParent_payload_size = 2 + 1 * array_.size();
         if (SizedParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
@@ -13083,12 +13083,12 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
         size_t SizedParent_payload_size = 0;
         if (SizedParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
         return true;
     }
 
@@ -13177,7 +13177,7 @@ public:
         if (c_ > 0x1f) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)) | (static_cast<uint16_t>(uint8_t(b_)) << 4) | (static_cast<uint16_t>(c_) << 11));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)) | (static_cast<uint16_t>(uint8_t(b_)) << 4) | (static_cast<uint16_t>(c_) << 11));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -13252,8 +13252,8 @@ public:
         if (c_ > 0x1f) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(c_) << 11));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(c_) << 11));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
         return true;
     }
 
@@ -13312,8 +13312,8 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(3) << 11));
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(3) << 11));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
         return true;
     }
 
@@ -13381,7 +13381,7 @@ public:
         if (ModifierParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ModifierParent_payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ModifierParent_payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -13446,8 +13446,8 @@ public:
         if (ModifierParent_payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ModifierParent_payload_size)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ModifierParent_payload_size)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
@@ -13512,7 +13512,7 @@ public:
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
@@ -13576,8 +13576,8 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.reserve(GetSize());
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
@@ -13653,9 +13653,9 @@ public:
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
         if (a_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, *a_);
+            pdl::packet::write_be<uint16_t, 2>(output, *a_);
         }
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
@@ -13725,11 +13725,11 @@ public:
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(c0)));
         if (a_.has_value()) {
-            pdl::packet::Builder::write_be<uint16_t, 2>(output, *a_);
+            pdl::packet::write_be<uint16_t, 2>(output, *a_);
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
 
@@ -13773,7 +13773,7 @@ public:
         if (Struct_Payload_Field_VariableSize__payload_size > 0xff) {
             return false;
         }
-        pdl::packet::Builder::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Payload_Field_VariableSize__payload_size)));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Struct_Payload_Field_VariableSize__payload_size)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
@@ -13873,7 +13873,7 @@ public:
 
     bool Serialize(std::vector<uint8_t>& output) const override {
         output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::Builder::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
