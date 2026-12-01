@@ -340,7 +340,7 @@ def generate_packet_serializer_test(serializer_test_suite: str, packet: ast.Pack
                     {intermediate_declarations}
                     {child_packet_id}Builder packet = {built_packet};
                     std::vector<uint8_t> output;
-                    ASSERT_FALSE(packet.Serialize(output));
+                    ASSERT_FALSE(packet.Encode(output));
                 }}
                 """).format(serializer_test_suite=serializer_test_suite,
                             packet_id=packet.id,
@@ -359,9 +359,9 @@ def generate_packet_serializer_test(serializer_test_suite: str, packet: ast.Pack
                     {intermediate_declarations}
                     {child_packet_id}Builder packet = {built_packet};
                     std::vector<uint8_t> output;
-                    ASSERT_TRUE(packet.Serialize(output));
+                    ASSERT_TRUE(packet.Encode(output));
                     ASSERT_EQ(output, expected_output);
-                    ASSERT_EQ(packet.GetSize(), output.size());
+                    ASSERT_EQ(packet.EncodedSize(), output.size());
                 }}
                 """).format(serializer_test_suite=serializer_test_suite,
                             packet_id=packet.id,
