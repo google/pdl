@@ -146,6 +146,24 @@ class weak_slice {
   size_t size_{0};
 };
 
+/// Write a scalar value encoded in little-endian.
+template <typename T, size_t N = sizeof(T)>
+inline void write_le(std::vector<uint8_t>& output, T value) {
+  static_assert(N <= sizeof(T));
+  for (size_t n = 0; n < N; n++) {
+    output.push_back(value >> (8 * n));
+  }
+}
+
+/// Write a scalar value encoded in big-endian.
+template <typename T, size_t N = sizeof(T)>
+inline void write_be(std::vector<uint8_t>& output, T value) {
+  static_assert(N <= sizeof(T));
+  for (size_t n = 0; n < N; n++) {
+    output.push_back(value >> (8 * (N - 1 - n)));
+  }
+}
+
 /// Interface class for generated packet builders.
 class Builder {
  public:
@@ -158,24 +176,6 @@ class Builder {
   /// Method implemented by generated packet builders.
   /// Returns the size of the serialized packet in bytes.
   virtual size_t GetSize() const { return 0; }
-
-  /// Write a scalar value encoded in little-endian.
-  template <typename T, size_t N = sizeof(T)>
-  static void write_le(std::vector<uint8_t>& output, T value) {
-    static_assert(N <= sizeof(T));
-    for (size_t n = 0; n < N; n++) {
-      output.push_back(value >> (8 * n));
-    }
-  }
-
-  /// Write a scalar value encoded in big-endian.
-  template <typename T, size_t N = sizeof(T)>
-  static void write_be(std::vector<uint8_t>& output, T value) {
-    static_assert(N <= sizeof(T));
-    for (size_t n = 0; n < N; n++) {
-      output.push_back(value >> (8 * (N - 1 - n)));
-    }
-  }
 
   /// Helper method to serialize the packet to a byte vector.
   virtual std::vector<uint8_t> SerializeToBytes() const {
