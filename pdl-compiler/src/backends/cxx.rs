@@ -1643,9 +1643,9 @@ impl<'a> Encoder<'a> {
                         }
                         (analyzer::Size::Static(width), None) => packet_size += width,
                         (_, Some(_)) => {
-                            packet_size += format!("({id}_.has_value() ? {id}_->GetSize() : 0)")
+                            packet_size += format!("({id}_.has_value() ? {id}_->EncodedSize() : 0)")
                         }
-                        (_, None) => packet_size += format!("{id}_.GetSize()"),
+                        (_, None) => packet_size += format!("{id}_.EncodedSize()"),
                     }
                 }
                 ast::FieldDesc::Array { id, .. } => {
@@ -1662,7 +1662,7 @@ impl<'a> Encoder<'a> {
                         }
                         _ => {
                             packet_size += format!(
-                                "std::accumulate({id}_.begin(), {id}_.end(), size_t(0), [](size_t s, auto const& elt) {{ return s + elt.GetSize(); }})"
+                                "std::accumulate({id}_.begin(), {id}_.end(), size_t(0), [](size_t s, auto const& elt) {{ return s + elt.EncodedSize(); }})"
                             )
                         }
                     }
@@ -1748,7 +1748,7 @@ impl<'a> Encoder<'a> {
                         width / 8,
                     ));
                 } else {
-                    self.append(&format!("if (!{id}_->Serialize(output)) {{"));
+                    self.append(&format!("if (!{id}_->Encode(output)) {{"));
                     self.append("    return false;");
                     self.append("}");
                 }
@@ -1861,7 +1861,7 @@ impl<'a> Encoder<'a> {
                     analyzer::ElementSize::Dynamic | analyzer::ElementSize::Unknown => {
                         self.append(&format!("size_t {field_id}_size = 0;"));
                         self.append(&format!("for (auto const& elt : {field_id}_) {{"));
-                        self.append(&format!("    {field_id}_size += elt.GetSize();"));
+                        self.append(&format!("    {field_id}_size += elt.EncodedSize();"));
                         self.append("}");
                     }
                 }
@@ -1896,9 +1896,9 @@ impl<'a> Encoder<'a> {
                 // The element_size field can only apply to an array field.
                 // The code is generated under this assumption.
 
-                self.append(&format!("size_t {field_id}_element_size = {field_id}_.empty() ? 0 : {field_id}_[0].GetSize();"));
+                self.append(&format!("size_t {field_id}_element_size = {field_id}_.empty() ? 0 : {field_id}_[0].EncodedSize();"));
                 self.append(&format!("for (auto const& elt : {field_id}_) {{"));
-                self.append(&format!("    if (elt.GetSize() != {field_id}_element_size) {{"));
+                self.append(&format!("    if (elt.EncodedSize() != {field_id}_element_size) {{"));
                 self.append("        return false;");
                 self.append("    }");
                 self.append("}");
@@ -1986,7 +1986,7 @@ impl<'a> Encoder<'a> {
                             self.append(&format!("pdl::packet::write_{byteorder}<{ty}, {size}>(output, {ty}(element));"));
                         }
                         _ => {
-                            self.append("if (!element.Serialize(output)) {");
+                            self.append("if (!element.Encode(output)) {");
                             self.append("    return false;");
                             self.append("}");
                         }
@@ -2014,7 +2014,7 @@ impl<'a> Encoder<'a> {
                 }
             }
             ast::FieldDesc::Typedef { id, .. } => {
-                self.append(&format!("if (!{id}_.Serialize(output)) {{"));
+                self.append(&format!("if (!{id}_.Encode(output)) {{"));
                 self.append("    return false;");
                 self.append("}");
             }
@@ -2024,7 +2024,7 @@ impl<'a> Encoder<'a> {
                     // The payload is encoded as a builder field in this case.
                     self.append("output.insert(output.end(), payload_.begin(), payload_.end());");
                 } else {
-                    // Serialize the children fields in place of the parent payload.
+                    // Encode the children fields in place of the parent payload.
                     self.encode(children[0], &children[1..])
                 }
             }
@@ -2556,20 +2556,19 @@ fn generate_packet_builder(
 
     format!(
         r#"
-class {class_name} : public pdl::packet::Builder {{
+class {class_name} {{
 public:
-    ~{class_name}() override = default;
 {constructor}
     {class_name}({class_name} const&) = default;
     {class_name}({class_name}&&) = default;
     {class_name}& operator=({class_name} const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {{
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {{
+        output.reserve(output.size() + EncodedSize());
 {field_serializers}
     }}
 
-    size_t GetSize() const override {{
+    size_t EncodedSize() const {{
         return {encoded_size};
     }}
 
@@ -2692,9 +2691,8 @@ fn generate_struct_declaration(
 
     format!(
         r#"
-class {id} : public pdl::packet::Builder {{
+class {id} {{
 public:
-    ~{id}() override = default;
     {id}() = default;
     {id}({id} const&) = default;
     {id}({id}&&) = default;
@@ -2712,11 +2710,12 @@ public:
         return output;
     }}
 
-    bool Serialize(std::vector<uint8_t>& output) const override {{
+    bool Encode(std::vector<uint8_t>& output) const {{
+        output.reserve(output.size() + EncodedSize());
 {field_serializers}
     }}
 
-    size_t GetSize() const override {{
+    size_t EncodedSize() const {{
         return {encoded_size};
     }}
 

@@ -221,9 +221,8 @@ inline bool IsValidEnum16(uint16_t value) {
     }
 }
 
-class SizedStruct : public pdl::packet::Builder {
+class SizedStruct {
 public:
-    ~SizedStruct() override = default;
     SizedStruct() = default;
     SizedStruct(SizedStruct const&) = default;
     SizedStruct(SizedStruct&&) = default;
@@ -244,12 +243,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -258,9 +258,8 @@ public:
     uint8_t a_{0};
 };
 
-class UnsizedStruct : public pdl::packet::Builder {
+class UnsizedStruct {
 public:
-    ~UnsizedStruct() override = default;
     UnsizedStruct() = default;
     UnsizedStruct(UnsizedStruct const&) = default;
     UnsizedStruct(UnsizedStruct&&) = default;
@@ -286,7 +285,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0x3) {
             return false;
@@ -296,7 +296,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -305,9 +305,8 @@ public:
     std::vector<uint8_t> array_;
 };
 
-class UnknownSizeStruct : public pdl::packet::Builder {
+class UnknownSizeStruct {
 public:
-    ~UnknownSizeStruct() override = default;
     UnknownSizeStruct() = default;
     UnknownSizeStruct(UnknownSizeStruct const&) = default;
     UnknownSizeStruct(UnknownSizeStruct&&) = default;
@@ -326,12 +325,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 * array_.size();
     }
 
@@ -385,17 +385,16 @@ protected:
     friend class ScalarChild_DView;
 };
 
-class ScalarParentBuilder : public pdl::packet::Builder {
+class ScalarParentBuilder {
 public:
-    ~ScalarParentBuilder() override = default;
     ScalarParentBuilder() = default;
     explicit ScalarParentBuilder(uint8_t a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     ScalarParentBuilder(ScalarParentBuilder const&) = default;
     ScalarParentBuilder(ScalarParentBuilder&&) = default;
     ScalarParentBuilder& operator=(ScalarParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         size_t ScalarParent_payload_size = payload_.size();
         if (ScalarParent_payload_size > 0xff) {
@@ -406,7 +405,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -462,17 +461,16 @@ protected:
     friend class EnumChild_BView;
 };
 
-class EnumParentBuilder : public pdl::packet::Builder {
+class EnumParentBuilder {
 public:
-    ~EnumParentBuilder() override = default;
     EnumParentBuilder() = default;
     explicit EnumParentBuilder(Enum16 a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     EnumParentBuilder(EnumParentBuilder const&) = default;
     EnumParentBuilder(EnumParentBuilder&&) = default;
     EnumParentBuilder& operator=(EnumParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (!IsValidEnum16(uint16_t(a_))) {
             return false;
         }
@@ -486,7 +484,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3 + payload_.size();
     }
 
@@ -535,17 +533,16 @@ protected:
     friend class AliasedChild_BView;
 };
 
-class EmptyParentBuilder : public pdl::packet::Builder {
+class EmptyParentBuilder {
 public:
-    ~EmptyParentBuilder() override = default;
     EmptyParentBuilder() = default;
     explicit EmptyParentBuilder(uint8_t a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     EmptyParentBuilder(EmptyParentBuilder const&) = default;
     EmptyParentBuilder(EmptyParentBuilder&&) = default;
     EmptyParentBuilder& operator=(EmptyParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         size_t ScalarParent_payload_size = payload_.size();
         if (ScalarParent_payload_size > 0xff) {
@@ -556,7 +553,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -605,17 +602,16 @@ protected:
 
 };
 
-class Packet_Scalar_FieldBuilder : public pdl::packet::Builder {
+class Packet_Scalar_FieldBuilder {
 public:
-    ~Packet_Scalar_FieldBuilder() override = default;
     Packet_Scalar_FieldBuilder() = default;
     explicit Packet_Scalar_FieldBuilder(uint8_t a, uint64_t c) : a_(std::move(a)), c_(std::move(c)) {}
     Packet_Scalar_FieldBuilder(Packet_Scalar_FieldBuilder const&) = default;
     Packet_Scalar_FieldBuilder(Packet_Scalar_FieldBuilder&&) = default;
     Packet_Scalar_FieldBuilder& operator=(Packet_Scalar_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (a_ > 0x7f) {
             return false;
         }
@@ -626,7 +622,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -679,17 +675,16 @@ protected:
 
 };
 
-class Packet_Enum_FieldBuilder : public pdl::packet::Builder {
+class Packet_Enum_FieldBuilder {
 public:
-    ~Packet_Enum_FieldBuilder() override = default;
     Packet_Enum_FieldBuilder() = default;
     explicit Packet_Enum_FieldBuilder(Enum7 a, uint64_t c) : a_(std::move(a)), c_(std::move(c)) {}
     Packet_Enum_FieldBuilder(Packet_Enum_FieldBuilder const&) = default;
     Packet_Enum_FieldBuilder(Packet_Enum_FieldBuilder&&) = default;
     Packet_Enum_FieldBuilder& operator=(Packet_Enum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(a_) > 0x7f) {
             return false;
         }
@@ -703,7 +698,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -752,17 +747,16 @@ protected:
 
 };
 
-class Packet_Reserved_FieldBuilder : public pdl::packet::Builder {
+class Packet_Reserved_FieldBuilder {
 public:
-    ~Packet_Reserved_FieldBuilder() override = default;
     Packet_Reserved_FieldBuilder() = default;
     explicit Packet_Reserved_FieldBuilder(uint8_t a, uint64_t c) : a_(std::move(a)), c_(std::move(c)) {}
     Packet_Reserved_FieldBuilder(Packet_Reserved_FieldBuilder const&) = default;
     Packet_Reserved_FieldBuilder(Packet_Reserved_FieldBuilder&&) = default;
     Packet_Reserved_FieldBuilder& operator=(Packet_Reserved_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (a_ > 0x7f) {
             return false;
         }
@@ -773,7 +767,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -831,17 +825,16 @@ protected:
 
 };
 
-class Packet_Size_FieldBuilder : public pdl::packet::Builder {
+class Packet_Size_FieldBuilder {
 public:
-    ~Packet_Size_FieldBuilder() override = default;
     Packet_Size_FieldBuilder() = default;
     explicit Packet_Size_FieldBuilder(uint64_t a, std::vector<uint8_t> b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Size_FieldBuilder(Packet_Size_FieldBuilder const&) = default;
     Packet_Size_FieldBuilder(Packet_Size_FieldBuilder&&) = default;
     Packet_Size_FieldBuilder& operator=(Packet_Size_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t b_size = 1 * b_.size();
         if (b_size > 0x7) {
             return false;
@@ -854,7 +847,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8 + 1 * b_.size();
     }
 
@@ -910,17 +903,16 @@ protected:
 
 };
 
-class Packet_Count_FieldBuilder : public pdl::packet::Builder {
+class Packet_Count_FieldBuilder {
 public:
-    ~Packet_Count_FieldBuilder() override = default;
     Packet_Count_FieldBuilder() = default;
     explicit Packet_Count_FieldBuilder(uint64_t a, std::vector<uint8_t> b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Count_FieldBuilder(Packet_Count_FieldBuilder const&) = default;
     Packet_Count_FieldBuilder(Packet_Count_FieldBuilder&&) = default;
     Packet_Count_FieldBuilder& operator=(Packet_Count_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (b_.size() > 0x7) {
             return false;
         }
@@ -932,7 +924,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8 + 1 * b_.size();
     }
 
@@ -980,17 +972,16 @@ protected:
 
 };
 
-class Packet_FixedScalar_FieldBuilder : public pdl::packet::Builder {
+class Packet_FixedScalar_FieldBuilder {
 public:
-    ~Packet_FixedScalar_FieldBuilder() override = default;
     Packet_FixedScalar_FieldBuilder() = default;
     explicit Packet_FixedScalar_FieldBuilder(uint64_t b) : b_(std::move(b)) {}
     Packet_FixedScalar_FieldBuilder(Packet_FixedScalar_FieldBuilder const&) = default;
     Packet_FixedScalar_FieldBuilder(Packet_FixedScalar_FieldBuilder&&) = default;
     Packet_FixedScalar_FieldBuilder& operator=(Packet_FixedScalar_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
@@ -998,7 +989,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -1045,17 +1036,16 @@ protected:
 
 };
 
-class Packet_FixedEnum_FieldBuilder : public pdl::packet::Builder {
+class Packet_FixedEnum_FieldBuilder {
 public:
-    ~Packet_FixedEnum_FieldBuilder() override = default;
     Packet_FixedEnum_FieldBuilder() = default;
     explicit Packet_FixedEnum_FieldBuilder(uint64_t b) : b_(std::move(b)) {}
     Packet_FixedEnum_FieldBuilder(Packet_FixedEnum_FieldBuilder const&) = default;
     Packet_FixedEnum_FieldBuilder(Packet_FixedEnum_FieldBuilder&&) = default;
     Packet_FixedEnum_FieldBuilder& operator=(Packet_FixedEnum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
@@ -1063,7 +1053,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -1123,17 +1113,16 @@ protected:
 
 };
 
-class Packet_Enum_Field_PackedBuilder : public pdl::packet::Builder {
+class Packet_Enum_Field_PackedBuilder {
 public:
-    ~Packet_Enum_Field_PackedBuilder() override = default;
     Packet_Enum_Field_PackedBuilder() = default;
     explicit Packet_Enum_Field_PackedBuilder(Enum7 a, Enum7 b, uint8_t c) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)) {}
     Packet_Enum_Field_PackedBuilder(Packet_Enum_Field_PackedBuilder const&) = default;
     Packet_Enum_Field_PackedBuilder(Packet_Enum_Field_PackedBuilder&&) = default;
     Packet_Enum_Field_PackedBuilder& operator=(Packet_Enum_Field_PackedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(a_) > 0x7f) {
             return false;
         }
@@ -1153,7 +1142,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -1202,17 +1191,16 @@ protected:
 
 };
 
-class Packet_Payload_Field_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Payload_Field_VariableSizeBuilder {
 public:
-    ~Packet_Payload_Field_VariableSizeBuilder() override = default;
     Packet_Payload_Field_VariableSizeBuilder() = default;
     explicit Packet_Payload_Field_VariableSizeBuilder(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
     Packet_Payload_Field_VariableSizeBuilder(Packet_Payload_Field_VariableSizeBuilder const&) = default;
     Packet_Payload_Field_VariableSizeBuilder(Packet_Payload_Field_VariableSizeBuilder&&) = default;
     Packet_Payload_Field_VariableSizeBuilder& operator=(Packet_Payload_Field_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t Packet_Payload_Field_VariableSize_payload_size = payload_.size();
         if (Packet_Payload_Field_VariableSize_payload_size > 0x7) {
             return false;
@@ -1222,7 +1210,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + payload_.size();
     }
 
@@ -1271,17 +1259,16 @@ protected:
 
 };
 
-class Packet_Payload_Field_SizeModifierBuilder : public pdl::packet::Builder {
+class Packet_Payload_Field_SizeModifierBuilder {
 public:
-    ~Packet_Payload_Field_SizeModifierBuilder() override = default;
     Packet_Payload_Field_SizeModifierBuilder() = default;
     explicit Packet_Payload_Field_SizeModifierBuilder(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
     Packet_Payload_Field_SizeModifierBuilder(Packet_Payload_Field_SizeModifierBuilder const&) = default;
     Packet_Payload_Field_SizeModifierBuilder(Packet_Payload_Field_SizeModifierBuilder&&) = default;
     Packet_Payload_Field_SizeModifierBuilder& operator=(Packet_Payload_Field_SizeModifierBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t Packet_Payload_Field_SizeModifier_payload_size = payload_.size();
         Packet_Payload_Field_SizeModifier_payload_size = Packet_Payload_Field_SizeModifier_payload_size +2;
         if (Packet_Payload_Field_SizeModifier_payload_size > 0x7) {
@@ -1292,7 +1279,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + payload_.size();
     }
 
@@ -1341,23 +1328,22 @@ protected:
 
 };
 
-class Packet_Payload_Field_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Payload_Field_UnknownSizeBuilder {
 public:
-    ~Packet_Payload_Field_UnknownSizeBuilder() override = default;
     Packet_Payload_Field_UnknownSizeBuilder() = default;
     explicit Packet_Payload_Field_UnknownSizeBuilder(std::vector<uint8_t> payload, uint16_t a) : payload_(std::move(payload)), a_(std::move(a)) {}
     Packet_Payload_Field_UnknownSizeBuilder(Packet_Payload_Field_UnknownSizeBuilder const&) = default;
     Packet_Payload_Field_UnknownSizeBuilder(Packet_Payload_Field_UnknownSizeBuilder&&) = default;
     Packet_Payload_Field_UnknownSizeBuilder& operator=(Packet_Payload_Field_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -1407,23 +1393,22 @@ protected:
 
 };
 
-class Packet_Payload_Field_UnknownSize_TerminalBuilder : public pdl::packet::Builder {
+class Packet_Payload_Field_UnknownSize_TerminalBuilder {
 public:
-    ~Packet_Payload_Field_UnknownSize_TerminalBuilder() override = default;
     Packet_Payload_Field_UnknownSize_TerminalBuilder() = default;
     explicit Packet_Payload_Field_UnknownSize_TerminalBuilder(uint16_t a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     Packet_Payload_Field_UnknownSize_TerminalBuilder(Packet_Payload_Field_UnknownSize_TerminalBuilder const&) = default;
     Packet_Payload_Field_UnknownSize_TerminalBuilder(Packet_Payload_Field_UnknownSize_TerminalBuilder&&) = default;
     Packet_Payload_Field_UnknownSize_TerminalBuilder& operator=(Packet_Payload_Field_UnknownSize_TerminalBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -1471,17 +1456,16 @@ protected:
 
 };
 
-class Packet_Body_Field_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Body_Field_VariableSizeBuilder {
 public:
-    ~Packet_Body_Field_VariableSizeBuilder() override = default;
     Packet_Body_Field_VariableSizeBuilder() = default;
     explicit Packet_Body_Field_VariableSizeBuilder(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
     Packet_Body_Field_VariableSizeBuilder(Packet_Body_Field_VariableSizeBuilder const&) = default;
     Packet_Body_Field_VariableSizeBuilder(Packet_Body_Field_VariableSizeBuilder&&) = default;
     Packet_Body_Field_VariableSizeBuilder& operator=(Packet_Body_Field_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t Packet_Body_Field_VariableSize_payload_size = payload_.size();
         if (Packet_Body_Field_VariableSize_payload_size > 0x7) {
             return false;
@@ -1491,7 +1475,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + payload_.size();
     }
 
@@ -1540,23 +1524,22 @@ protected:
 
 };
 
-class Packet_Body_Field_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Body_Field_UnknownSizeBuilder {
 public:
-    ~Packet_Body_Field_UnknownSizeBuilder() override = default;
     Packet_Body_Field_UnknownSizeBuilder() = default;
     explicit Packet_Body_Field_UnknownSizeBuilder(std::vector<uint8_t> payload, uint16_t a) : payload_(std::move(payload)), a_(std::move(a)) {}
     Packet_Body_Field_UnknownSizeBuilder(Packet_Body_Field_UnknownSizeBuilder const&) = default;
     Packet_Body_Field_UnknownSizeBuilder(Packet_Body_Field_UnknownSizeBuilder&&) = default;
     Packet_Body_Field_UnknownSizeBuilder& operator=(Packet_Body_Field_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -1606,23 +1589,22 @@ protected:
 
 };
 
-class Packet_Body_Field_UnknownSize_TerminalBuilder : public pdl::packet::Builder {
+class Packet_Body_Field_UnknownSize_TerminalBuilder {
 public:
-    ~Packet_Body_Field_UnknownSize_TerminalBuilder() override = default;
     Packet_Body_Field_UnknownSize_TerminalBuilder() = default;
     explicit Packet_Body_Field_UnknownSize_TerminalBuilder(uint16_t a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     Packet_Body_Field_UnknownSize_TerminalBuilder(Packet_Body_Field_UnknownSize_TerminalBuilder const&) = default;
     Packet_Body_Field_UnknownSize_TerminalBuilder(Packet_Body_Field_UnknownSize_TerminalBuilder&&) = default;
     Packet_Body_Field_UnknownSize_TerminalBuilder& operator=(Packet_Body_Field_UnknownSize_TerminalBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -1667,21 +1649,20 @@ protected:
 
 };
 
-class Packet_ScalarGroup_FieldBuilder : public pdl::packet::Builder {
+class Packet_ScalarGroup_FieldBuilder {
 public:
-    ~Packet_ScalarGroup_FieldBuilder() override = default;
     Packet_ScalarGroup_FieldBuilder() = default;
     Packet_ScalarGroup_FieldBuilder(Packet_ScalarGroup_FieldBuilder const&) = default;
     Packet_ScalarGroup_FieldBuilder(Packet_ScalarGroup_FieldBuilder&&) = default;
     Packet_ScalarGroup_FieldBuilder& operator=(Packet_ScalarGroup_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -1725,21 +1706,20 @@ protected:
 
 };
 
-class Packet_EnumGroup_FieldBuilder : public pdl::packet::Builder {
+class Packet_EnumGroup_FieldBuilder {
 public:
-    ~Packet_EnumGroup_FieldBuilder() override = default;
     Packet_EnumGroup_FieldBuilder() = default;
     Packet_EnumGroup_FieldBuilder(Packet_EnumGroup_FieldBuilder const&) = default;
     Packet_EnumGroup_FieldBuilder(Packet_EnumGroup_FieldBuilder&&) = default;
     Packet_EnumGroup_FieldBuilder& operator=(Packet_EnumGroup_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -1787,28 +1767,27 @@ protected:
 
 };
 
-class Packet_Struct_FieldBuilder : public pdl::packet::Builder {
+class Packet_Struct_FieldBuilder {
 public:
-    ~Packet_Struct_FieldBuilder() override = default;
     Packet_Struct_FieldBuilder() = default;
     explicit Packet_Struct_FieldBuilder(SizedStruct a, UnsizedStruct b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Struct_FieldBuilder(Packet_Struct_FieldBuilder const&) = default;
     Packet_Struct_FieldBuilder(Packet_Struct_FieldBuilder&&) = default;
     Packet_Struct_FieldBuilder& operator=(Packet_Struct_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!a_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!a_.Encode(output)) {
             return false;
         }
-        if (!b_.Serialize(output)) {
+        if (!b_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + b_.GetSize();
+    size_t EncodedSize() const {
+        return 1 + b_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -1855,22 +1834,21 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_ConstantSizeBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_ConstantSizeBuilder() override = default;
     Packet_Array_Field_ByteElement_ConstantSizeBuilder() = default;
     explicit Packet_Array_Field_ByteElement_ConstantSizeBuilder(std::array<uint8_t, 4> array) : array_(std::move(array)) {}
     Packet_Array_Field_ByteElement_ConstantSizeBuilder(Packet_Array_Field_ByteElement_ConstantSizeBuilder const&) = default;
     Packet_Array_Field_ByteElement_ConstantSizeBuilder(Packet_Array_Field_ByteElement_ConstantSizeBuilder&&) = default;
     Packet_Array_Field_ByteElement_ConstantSizeBuilder& operator=(Packet_Array_Field_ByteElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -1923,17 +1901,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_VariableSizeBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_VariableSizeBuilder() override = default;
     Packet_Array_Field_ByteElement_VariableSizeBuilder() = default;
     explicit Packet_Array_Field_ByteElement_VariableSizeBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ByteElement_VariableSizeBuilder(Packet_Array_Field_ByteElement_VariableSizeBuilder const&) = default;
     Packet_Array_Field_ByteElement_VariableSizeBuilder(Packet_Array_Field_ByteElement_VariableSizeBuilder&&) = default;
     Packet_Array_Field_ByteElement_VariableSizeBuilder& operator=(Packet_Array_Field_ByteElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -1943,7 +1920,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -1994,17 +1971,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_VariableCountBuilder() override = default;
     Packet_Array_Field_ByteElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_ByteElement_VariableCountBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ByteElement_VariableCountBuilder(Packet_Array_Field_ByteElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_ByteElement_VariableCountBuilder(Packet_Array_Field_ByteElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_ByteElement_VariableCountBuilder& operator=(Packet_Array_Field_ByteElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
@@ -2013,7 +1989,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -2059,22 +2035,21 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_UnknownSizeBuilder() override = default;
     Packet_Array_Field_ByteElement_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_ByteElement_UnknownSizeBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ByteElement_UnknownSizeBuilder(Packet_Array_Field_ByteElement_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_ByteElement_UnknownSizeBuilder(Packet_Array_Field_ByteElement_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_ByteElement_UnknownSizeBuilder& operator=(Packet_Array_Field_ByteElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 * array_.size();
     }
 
@@ -2124,24 +2099,23 @@ protected:
 
 };
 
-class Packet_Array_Field_ScalarElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ScalarElement_ConstantSizeBuilder {
 public:
-    ~Packet_Array_Field_ScalarElement_ConstantSizeBuilder() override = default;
     Packet_Array_Field_ScalarElement_ConstantSizeBuilder() = default;
     explicit Packet_Array_Field_ScalarElement_ConstantSizeBuilder(std::array<uint16_t, 4> array) : array_(std::move(array)) {}
     Packet_Array_Field_ScalarElement_ConstantSizeBuilder(Packet_Array_Field_ScalarElement_ConstantSizeBuilder const&) = default;
     Packet_Array_Field_ScalarElement_ConstantSizeBuilder(Packet_Array_Field_ScalarElement_ConstantSizeBuilder&&) = default;
     Packet_Array_Field_ScalarElement_ConstantSizeBuilder& operator=(Packet_Array_Field_ScalarElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -2199,17 +2173,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ScalarElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ScalarElement_VariableSizeBuilder {
 public:
-    ~Packet_Array_Field_ScalarElement_VariableSizeBuilder() override = default;
     Packet_Array_Field_ScalarElement_VariableSizeBuilder() = default;
     explicit Packet_Array_Field_ScalarElement_VariableSizeBuilder(std::vector<uint16_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ScalarElement_VariableSizeBuilder(Packet_Array_Field_ScalarElement_VariableSizeBuilder const&) = default;
     Packet_Array_Field_ScalarElement_VariableSizeBuilder(Packet_Array_Field_ScalarElement_VariableSizeBuilder&&) = default;
     Packet_Array_Field_ScalarElement_VariableSizeBuilder& operator=(Packet_Array_Field_ScalarElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -2221,7 +2194,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -2277,17 +2250,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ScalarElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ScalarElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_ScalarElement_VariableCountBuilder() override = default;
     Packet_Array_Field_ScalarElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_ScalarElement_VariableCountBuilder(std::vector<uint16_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ScalarElement_VariableCountBuilder(Packet_Array_Field_ScalarElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_ScalarElement_VariableCountBuilder(Packet_Array_Field_ScalarElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_ScalarElement_VariableCountBuilder& operator=(Packet_Array_Field_ScalarElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
@@ -2298,7 +2270,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -2349,24 +2321,23 @@ protected:
 
 };
 
-class Packet_Array_Field_ScalarElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ScalarElement_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_ScalarElement_UnknownSizeBuilder() override = default;
     Packet_Array_Field_ScalarElement_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_ScalarElement_UnknownSizeBuilder(std::vector<uint16_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ScalarElement_UnknownSizeBuilder(Packet_Array_Field_ScalarElement_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_ScalarElement_UnknownSizeBuilder(Packet_Array_Field_ScalarElement_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_ScalarElement_UnknownSizeBuilder& operator=(Packet_Array_Field_ScalarElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 * array_.size();
     }
 
@@ -2422,24 +2393,23 @@ protected:
 
 };
 
-class Packet_Array_Field_EnumElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_EnumElement_ConstantSizeBuilder {
 public:
-    ~Packet_Array_Field_EnumElement_ConstantSizeBuilder() override = default;
     Packet_Array_Field_EnumElement_ConstantSizeBuilder() = default;
     explicit Packet_Array_Field_EnumElement_ConstantSizeBuilder(std::array<Enum16, 4> array) : array_(std::move(array)) {}
     Packet_Array_Field_EnumElement_ConstantSizeBuilder(Packet_Array_Field_EnumElement_ConstantSizeBuilder const&) = default;
     Packet_Array_Field_EnumElement_ConstantSizeBuilder(Packet_Array_Field_EnumElement_ConstantSizeBuilder&&) = default;
     Packet_Array_Field_EnumElement_ConstantSizeBuilder& operator=(Packet_Array_Field_EnumElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -2503,17 +2473,16 @@ protected:
 
 };
 
-class Packet_Array_Field_EnumElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_EnumElement_VariableSizeBuilder {
 public:
-    ~Packet_Array_Field_EnumElement_VariableSizeBuilder() override = default;
     Packet_Array_Field_EnumElement_VariableSizeBuilder() = default;
     explicit Packet_Array_Field_EnumElement_VariableSizeBuilder(std::vector<Enum16> array) : array_(std::move(array)) {}
     Packet_Array_Field_EnumElement_VariableSizeBuilder(Packet_Array_Field_EnumElement_VariableSizeBuilder const&) = default;
     Packet_Array_Field_EnumElement_VariableSizeBuilder(Packet_Array_Field_EnumElement_VariableSizeBuilder&&) = default;
     Packet_Array_Field_EnumElement_VariableSizeBuilder& operator=(Packet_Array_Field_EnumElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -2525,7 +2494,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -2587,17 +2556,16 @@ protected:
 
 };
 
-class Packet_Array_Field_EnumElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_EnumElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_EnumElement_VariableCountBuilder() override = default;
     Packet_Array_Field_EnumElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_EnumElement_VariableCountBuilder(std::vector<Enum16> array) : array_(std::move(array)) {}
     Packet_Array_Field_EnumElement_VariableCountBuilder(Packet_Array_Field_EnumElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_EnumElement_VariableCountBuilder(Packet_Array_Field_EnumElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_EnumElement_VariableCountBuilder& operator=(Packet_Array_Field_EnumElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
@@ -2608,7 +2576,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -2665,24 +2633,23 @@ protected:
 
 };
 
-class Packet_Array_Field_EnumElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_EnumElement_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_EnumElement_UnknownSizeBuilder() override = default;
     Packet_Array_Field_EnumElement_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_EnumElement_UnknownSizeBuilder(std::vector<Enum16> array) : array_(std::move(array)) {}
     Packet_Array_Field_EnumElement_UnknownSizeBuilder(Packet_Array_Field_EnumElement_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_EnumElement_UnknownSizeBuilder(Packet_Array_Field_EnumElement_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_EnumElement_UnknownSizeBuilder& operator=(Packet_Array_Field_EnumElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 * array_.size();
     }
 
@@ -2744,26 +2711,25 @@ protected:
 
 };
 
-class Packet_Array_Field_SizedElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_SizedElement_ConstantSizeBuilder {
 public:
-    ~Packet_Array_Field_SizedElement_ConstantSizeBuilder() override = default;
     Packet_Array_Field_SizedElement_ConstantSizeBuilder() = default;
     explicit Packet_Array_Field_SizedElement_ConstantSizeBuilder(std::array<SizedStruct, 4> array) : array_(std::move(array)) {}
     Packet_Array_Field_SizedElement_ConstantSizeBuilder(Packet_Array_Field_SizedElement_ConstantSizeBuilder const&) = default;
     Packet_Array_Field_SizedElement_ConstantSizeBuilder(Packet_Array_Field_SizedElement_ConstantSizeBuilder&&) = default;
     Packet_Array_Field_SizedElement_ConstantSizeBuilder& operator=(Packet_Array_Field_SizedElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -2835,31 +2801,30 @@ protected:
 
 };
 
-class Packet_Array_Field_SizedElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_SizedElement_VariableSizeBuilder {
 public:
-    ~Packet_Array_Field_SizedElement_VariableSizeBuilder() override = default;
     Packet_Array_Field_SizedElement_VariableSizeBuilder() = default;
     explicit Packet_Array_Field_SizedElement_VariableSizeBuilder(std::vector<SizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_SizedElement_VariableSizeBuilder(Packet_Array_Field_SizedElement_VariableSizeBuilder const&) = default;
     Packet_Array_Field_SizedElement_VariableSizeBuilder(Packet_Array_Field_SizedElement_VariableSizeBuilder&&) = default;
     Packet_Array_Field_SizedElement_VariableSizeBuilder& operator=(Packet_Array_Field_SizedElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -2929,30 +2894,29 @@ protected:
 
 };
 
-class Packet_Array_Field_SizedElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_SizedElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_SizedElement_VariableCountBuilder() override = default;
     Packet_Array_Field_SizedElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_SizedElement_VariableCountBuilder(std::vector<SizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_SizedElement_VariableCountBuilder(Packet_Array_Field_SizedElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_SizedElement_VariableCountBuilder(Packet_Array_Field_SizedElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_SizedElement_VariableCountBuilder& operator=(Packet_Array_Field_SizedElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -3017,26 +2981,25 @@ protected:
 
 };
 
-class Packet_Array_Field_SizedElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_SizedElement_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_SizedElement_UnknownSizeBuilder() override = default;
     Packet_Array_Field_SizedElement_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_SizedElement_UnknownSizeBuilder(std::vector<SizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_SizedElement_UnknownSizeBuilder(Packet_Array_Field_SizedElement_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_SizedElement_UnknownSizeBuilder(Packet_Array_Field_SizedElement_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_SizedElement_UnknownSizeBuilder& operator=(Packet_Array_Field_SizedElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 * array_.size();
     }
 
@@ -3102,27 +3065,26 @@ protected:
 
 };
 
-class Packet_Array_Field_UnsizedElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_UnsizedElement_ConstantSizeBuilder {
 public:
-    ~Packet_Array_Field_UnsizedElement_ConstantSizeBuilder() override = default;
     Packet_Array_Field_UnsizedElement_ConstantSizeBuilder() = default;
     explicit Packet_Array_Field_UnsizedElement_ConstantSizeBuilder(std::array<UnsizedStruct, 4> array) : array_(std::move(array)) {}
     Packet_Array_Field_UnsizedElement_ConstantSizeBuilder(Packet_Array_Field_UnsizedElement_ConstantSizeBuilder const&) = default;
     Packet_Array_Field_UnsizedElement_ConstantSizeBuilder(Packet_Array_Field_UnsizedElement_ConstantSizeBuilder&&) = default;
     Packet_Array_Field_UnsizedElement_ConstantSizeBuilder& operator=(Packet_Array_Field_UnsizedElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -3199,35 +3161,34 @@ protected:
 
 };
 
-class Packet_Array_Field_UnsizedElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_UnsizedElement_VariableSizeBuilder {
 public:
-    ~Packet_Array_Field_UnsizedElement_VariableSizeBuilder() override = default;
     Packet_Array_Field_UnsizedElement_VariableSizeBuilder() = default;
     explicit Packet_Array_Field_UnsizedElement_VariableSizeBuilder(std::vector<UnsizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_UnsizedElement_VariableSizeBuilder(Packet_Array_Field_UnsizedElement_VariableSizeBuilder const&) = default;
     Packet_Array_Field_UnsizedElement_VariableSizeBuilder(Packet_Array_Field_UnsizedElement_VariableSizeBuilder&&) = default;
     Packet_Array_Field_UnsizedElement_VariableSizeBuilder& operator=(Packet_Array_Field_UnsizedElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 0;
         for (auto const& elt : array_) {
-            array_size += elt.GetSize();
+            array_size += elt.EncodedSize();
         }
         if (array_size > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -3300,31 +3261,30 @@ protected:
 
 };
 
-class Packet_Array_Field_UnsizedElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_UnsizedElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_UnsizedElement_VariableCountBuilder() override = default;
     Packet_Array_Field_UnsizedElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_UnsizedElement_VariableCountBuilder(std::vector<UnsizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_UnsizedElement_VariableCountBuilder(Packet_Array_Field_UnsizedElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_UnsizedElement_VariableCountBuilder(Packet_Array_Field_UnsizedElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_UnsizedElement_VariableCountBuilder& operator=(Packet_Array_Field_UnsizedElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -3391,27 +3351,26 @@ protected:
 
 };
 
-class Packet_Array_Field_UnsizedElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_UnsizedElement_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_UnsizedElement_UnknownSizeBuilder() override = default;
     Packet_Array_Field_UnsizedElement_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_UnsizedElement_UnknownSizeBuilder(std::vector<UnsizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_UnsizedElement_UnknownSizeBuilder(Packet_Array_Field_UnsizedElement_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_UnsizedElement_UnknownSizeBuilder(Packet_Array_Field_UnsizedElement_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_UnsizedElement_UnknownSizeBuilder& operator=(Packet_Array_Field_UnsizedElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -3490,20 +3449,19 @@ protected:
 
 };
 
-class Packet_Array_Field_UnsizedElement_SizeModifierBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_UnsizedElement_SizeModifierBuilder {
 public:
-    ~Packet_Array_Field_UnsizedElement_SizeModifierBuilder() override = default;
     Packet_Array_Field_UnsizedElement_SizeModifierBuilder() = default;
     explicit Packet_Array_Field_UnsizedElement_SizeModifierBuilder(std::vector<UnsizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_UnsizedElement_SizeModifierBuilder(Packet_Array_Field_UnsizedElement_SizeModifierBuilder const&) = default;
     Packet_Array_Field_UnsizedElement_SizeModifierBuilder(Packet_Array_Field_UnsizedElement_SizeModifierBuilder&&) = default;
     Packet_Array_Field_UnsizedElement_SizeModifierBuilder& operator=(Packet_Array_Field_UnsizedElement_SizeModifierBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 0;
         for (auto const& elt : array_) {
-            array_size += elt.GetSize();
+            array_size += elt.EncodedSize();
         }
         array_size = array_size +2;
         if (array_size > 0xf) {
@@ -3511,15 +3469,15 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -3581,17 +3539,16 @@ protected:
 
 };
 
-class Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder {
 public:
-    ~Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder() override = default;
     Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder() = default;
     explicit Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder(std::vector<uint16_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder(Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder const&) = default;
     Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder(Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder&&) = default;
     Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder& operator=(Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -3610,7 +3567,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 17;
     }
 
@@ -3688,24 +3645,23 @@ protected:
 
 };
 
-class Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder {
 public:
-    ~Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder() override = default;
     Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder() = default;
     explicit Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder(std::vector<UnsizedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder(Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder const&) = default;
     Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder(Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder&&) = default;
     Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder& operator=(Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         size_t array_start = output.size();
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
@@ -3718,7 +3674,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 17;
     }
 
@@ -3796,20 +3752,19 @@ protected:
 
 };
 
-class Packet_Array_Field_VariableElementSize_ConstantSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_VariableElementSize_ConstantSizeBuilder {
 public:
-    ~Packet_Array_Field_VariableElementSize_ConstantSizeBuilder() override = default;
     Packet_Array_Field_VariableElementSize_ConstantSizeBuilder() = default;
     explicit Packet_Array_Field_VariableElementSize_ConstantSizeBuilder(std::array<UnknownSizeStruct, 4> array) : array_(std::move(array)) {}
     Packet_Array_Field_VariableElementSize_ConstantSizeBuilder(Packet_Array_Field_VariableElementSize_ConstantSizeBuilder const&) = default;
     Packet_Array_Field_VariableElementSize_ConstantSizeBuilder(Packet_Array_Field_VariableElementSize_ConstantSizeBuilder&&) = default;
     Packet_Array_Field_VariableElementSize_ConstantSizeBuilder& operator=(Packet_Array_Field_VariableElementSize_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -3818,15 +3773,15 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -3917,28 +3872,27 @@ protected:
 
 };
 
-class Packet_Array_Field_VariableElementSize_VariableSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_VariableElementSize_VariableSizeBuilder {
 public:
-    ~Packet_Array_Field_VariableElementSize_VariableSizeBuilder() override = default;
     Packet_Array_Field_VariableElementSize_VariableSizeBuilder() = default;
     explicit Packet_Array_Field_VariableElementSize_VariableSizeBuilder(std::vector<UnknownSizeStruct> array, std::vector<uint8_t> tail) : array_(std::move(array)), tail_(std::move(tail)) {}
     Packet_Array_Field_VariableElementSize_VariableSizeBuilder(Packet_Array_Field_VariableElementSize_VariableSizeBuilder const&) = default;
     Packet_Array_Field_VariableElementSize_VariableSizeBuilder(Packet_Array_Field_VariableElementSize_VariableSizeBuilder&&) = default;
     Packet_Array_Field_VariableElementSize_VariableSizeBuilder& operator=(Packet_Array_Field_VariableElementSize_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 0;
         for (auto const& elt : array_) {
-            array_size += elt.GetSize();
+            array_size += elt.EncodedSize();
         }
         if (array_size > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -3947,7 +3901,7 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
@@ -3955,8 +3909,8 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
-        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); }) + 1 * tail_.size();
+    size_t EncodedSize() const {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
     }
 
     std::string ToString() const { return ""; }
@@ -4049,24 +4003,23 @@ protected:
 
 };
 
-class Packet_Array_Field_VariableElementSize_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_VariableElementSize_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_VariableElementSize_VariableCountBuilder() override = default;
     Packet_Array_Field_VariableElementSize_VariableCountBuilder() = default;
     explicit Packet_Array_Field_VariableElementSize_VariableCountBuilder(std::vector<UnknownSizeStruct> array, std::vector<uint8_t> tail) : array_(std::move(array)), tail_(std::move(tail)) {}
     Packet_Array_Field_VariableElementSize_VariableCountBuilder(Packet_Array_Field_VariableElementSize_VariableCountBuilder const&) = default;
     Packet_Array_Field_VariableElementSize_VariableCountBuilder(Packet_Array_Field_VariableElementSize_VariableCountBuilder&&) = default;
     Packet_Array_Field_VariableElementSize_VariableCountBuilder& operator=(Packet_Array_Field_VariableElementSize_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -4075,7 +4028,7 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
@@ -4083,8 +4036,8 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
-        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); }) + 1 * tail_.size();
+    size_t EncodedSize() const {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
     }
 
     std::string ToString() const { return ""; }
@@ -4162,20 +4115,19 @@ protected:
 
 };
 
-class Packet_Array_Field_VariableElementSize_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_VariableElementSize_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_VariableElementSize_UnknownSizeBuilder() override = default;
     Packet_Array_Field_VariableElementSize_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_VariableElementSize_UnknownSizeBuilder(std::vector<UnknownSizeStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_VariableElementSize_UnknownSizeBuilder(Packet_Array_Field_VariableElementSize_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_VariableElementSize_UnknownSizeBuilder(Packet_Array_Field_VariableElementSize_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_VariableElementSize_UnknownSizeBuilder& operator=(Packet_Array_Field_VariableElementSize_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -4184,15 +4136,15 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -4251,17 +4203,16 @@ protected:
 
 };
 
-class Packet_Optional_Scalar_FieldBuilder : public pdl::packet::Builder {
+class Packet_Optional_Scalar_FieldBuilder {
 public:
-    ~Packet_Optional_Scalar_FieldBuilder() override = default;
     Packet_Optional_Scalar_FieldBuilder() = default;
     explicit Packet_Optional_Scalar_FieldBuilder(std::optional<uint32_t> a, std::optional<uint32_t> b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Optional_Scalar_FieldBuilder(Packet_Optional_Scalar_FieldBuilder const&) = default;
     Packet_Optional_Scalar_FieldBuilder(Packet_Optional_Scalar_FieldBuilder&&) = default;
     Packet_Optional_Scalar_FieldBuilder& operator=(Packet_Optional_Scalar_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -4283,7 +4234,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 3 : 0) + (b_.has_value() ? 4 : 0);
     }
 
@@ -4352,17 +4303,16 @@ protected:
 
 };
 
-class Packet_Optional_Enum_FieldBuilder : public pdl::packet::Builder {
+class Packet_Optional_Enum_FieldBuilder {
 public:
-    ~Packet_Optional_Enum_FieldBuilder() override = default;
     Packet_Optional_Enum_FieldBuilder() = default;
     explicit Packet_Optional_Enum_FieldBuilder(std::optional<Enum16> a, std::optional<Enum16> b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Optional_Enum_FieldBuilder(Packet_Optional_Enum_FieldBuilder const&) = default;
     Packet_Optional_Enum_FieldBuilder(Packet_Optional_Enum_FieldBuilder&&) = default;
     Packet_Optional_Enum_FieldBuilder& operator=(Packet_Optional_Enum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -4381,7 +4331,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 2 : 0) + (b_.has_value() ? 2 : 0);
     }
 
@@ -4442,17 +4392,16 @@ protected:
 
 };
 
-class Packet_Optional_Struct_FieldBuilder : public pdl::packet::Builder {
+class Packet_Optional_Struct_FieldBuilder {
 public:
-    ~Packet_Optional_Struct_FieldBuilder() override = default;
     Packet_Optional_Struct_FieldBuilder() = default;
     explicit Packet_Optional_Struct_FieldBuilder(std::optional<SizedStruct> a, std::optional<UnsizedStruct> b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Optional_Struct_FieldBuilder(Packet_Optional_Struct_FieldBuilder const&) = default;
     Packet_Optional_Struct_FieldBuilder(Packet_Optional_Struct_FieldBuilder&&) = default;
     Packet_Optional_Struct_FieldBuilder& operator=(Packet_Optional_Struct_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -4463,20 +4412,20 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
-            if (!a_->Serialize(output)) {
+            if (!a_->Encode(output)) {
                 return false;
             }
         }
         if (b_.has_value()) {
-            if (!b_->Serialize(output)) {
+            if (!b_->Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? b_->GetSize() : 0);
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? b_->EncodedSize() : 0);
     }
 
     std::string ToString() const { return ""; }
@@ -4522,17 +4471,16 @@ protected:
 
 };
 
-class ScalarChild_ABuilder : public pdl::packet::Builder {
+class ScalarChild_ABuilder {
 public:
-    ~ScalarChild_ABuilder() override = default;
     ScalarChild_ABuilder() = default;
     explicit ScalarChild_ABuilder(uint8_t b) : b_(std::move(b)) {}
     ScalarChild_ABuilder(ScalarChild_ABuilder const&) = default;
     ScalarChild_ABuilder(ScalarChild_ABuilder&&) = default;
     ScalarChild_ABuilder& operator=(ScalarChild_ABuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(0)));
         size_t ScalarParent_payload_size = 1;
         if (ScalarParent_payload_size > 0xff) {
@@ -4543,7 +4491,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -4589,17 +4537,16 @@ protected:
 
 };
 
-class ScalarChild_BBuilder : public pdl::packet::Builder {
+class ScalarChild_BBuilder {
 public:
-    ~ScalarChild_BBuilder() override = default;
     ScalarChild_BBuilder() = default;
     explicit ScalarChild_BBuilder(uint16_t c) : c_(std::move(c)) {}
     ScalarChild_BBuilder(ScalarChild_BBuilder const&) = default;
     ScalarChild_BBuilder(ScalarChild_BBuilder&&) = default;
     ScalarChild_BBuilder& operator=(ScalarChild_BBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         size_t ScalarParent_payload_size = 2;
         if (ScalarParent_payload_size > 0xff) {
@@ -4610,7 +4557,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -4656,17 +4603,16 @@ protected:
 
 };
 
-class EnumChild_ABuilder : public pdl::packet::Builder {
+class EnumChild_ABuilder {
 public:
-    ~EnumChild_ABuilder() override = default;
     EnumChild_ABuilder() = default;
     explicit EnumChild_ABuilder(uint8_t b) : b_(std::move(b)) {}
     EnumChild_ABuilder(EnumChild_ABuilder const&) = default;
     EnumChild_ABuilder(EnumChild_ABuilder&&) = default;
     EnumChild_ABuilder& operator=(EnumChild_ABuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         size_t EnumParent_payload_size = 1;
         if (EnumParent_payload_size > 0xff) {
@@ -4677,7 +4623,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -4723,17 +4669,16 @@ protected:
 
 };
 
-class EnumChild_BBuilder : public pdl::packet::Builder {
+class EnumChild_BBuilder {
 public:
-    ~EnumChild_BBuilder() override = default;
     EnumChild_BBuilder() = default;
     explicit EnumChild_BBuilder(uint16_t c) : c_(std::move(c)) {}
     EnumChild_BBuilder(EnumChild_BBuilder const&) = default;
     EnumChild_BBuilder(EnumChild_BBuilder&&) = default;
     EnumChild_BBuilder& operator=(EnumChild_BBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::B)));
         size_t EnumParent_payload_size = 2;
         if (EnumParent_payload_size > 0xff) {
@@ -4744,7 +4689,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 5;
     }
 
@@ -4790,17 +4735,16 @@ protected:
 
 };
 
-class AliasedChild_ABuilder : public pdl::packet::Builder {
+class AliasedChild_ABuilder {
 public:
-    ~AliasedChild_ABuilder() override = default;
     AliasedChild_ABuilder() = default;
     explicit AliasedChild_ABuilder(uint8_t b) : b_(std::move(b)) {}
     AliasedChild_ABuilder(AliasedChild_ABuilder const&) = default;
     AliasedChild_ABuilder(AliasedChild_ABuilder&&) = default;
     AliasedChild_ABuilder& operator=(AliasedChild_ABuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         size_t ScalarParent_payload_size = 1;
         if (ScalarParent_payload_size > 0xff) {
@@ -4811,7 +4755,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -4857,17 +4801,16 @@ protected:
 
 };
 
-class AliasedChild_BBuilder : public pdl::packet::Builder {
+class AliasedChild_BBuilder {
 public:
-    ~AliasedChild_BBuilder() override = default;
     AliasedChild_BBuilder() = default;
     explicit AliasedChild_BBuilder(uint16_t c) : c_(std::move(c)) {}
     AliasedChild_BBuilder(AliasedChild_BBuilder const&) = default;
     AliasedChild_BBuilder(AliasedChild_BBuilder&&) = default;
     AliasedChild_BBuilder& operator=(AliasedChild_BBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
         size_t ScalarParent_payload_size = 2;
         if (ScalarParent_payload_size > 0xff) {
@@ -4878,7 +4821,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -4930,17 +4873,16 @@ protected:
     friend class ScalarGrandChild_CView;
 };
 
-class ScalarChild_CBuilder : public pdl::packet::Builder {
+class ScalarChild_CBuilder {
 public:
-    ~ScalarChild_CBuilder() override = default;
     ScalarChild_CBuilder() = default;
     explicit ScalarChild_CBuilder(uint8_t b, std::vector<uint8_t> payload) : b_(std::move(b)), payload_(std::move(payload)) {}
     ScalarChild_CBuilder(ScalarChild_CBuilder const&) = default;
     ScalarChild_CBuilder(ScalarChild_CBuilder&&) = default;
     ScalarChild_CBuilder& operator=(ScalarChild_CBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
         size_t ScalarParent_payload_size = 1 + payload_.size();
         if (ScalarParent_payload_size > 0xff) {
@@ -4952,7 +4894,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3 + payload_.size();
     }
 
@@ -5001,17 +4943,16 @@ protected:
 
 };
 
-class ScalarGrandChild_CBuilder : public pdl::packet::Builder {
+class ScalarGrandChild_CBuilder {
 public:
-    ~ScalarGrandChild_CBuilder() override = default;
     ScalarGrandChild_CBuilder() = default;
     explicit ScalarGrandChild_CBuilder(uint16_t c) : c_(std::move(c)) {}
     ScalarGrandChild_CBuilder(ScalarGrandChild_CBuilder const&) = default;
     ScalarGrandChild_CBuilder(ScalarGrandChild_CBuilder&&) = default;
     ScalarGrandChild_CBuilder& operator=(ScalarGrandChild_CBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
         size_t ScalarParent_payload_size = 3;
         if (ScalarParent_payload_size > 0xff) {
@@ -5023,7 +4964,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 5;
     }
 
@@ -5072,17 +5013,16 @@ protected:
 
 };
 
-class ScalarChild_DBuilder : public pdl::packet::Builder {
+class ScalarChild_DBuilder {
 public:
-    ~ScalarChild_DBuilder() override = default;
     ScalarChild_DBuilder() = default;
     explicit ScalarChild_DBuilder(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
     ScalarChild_DBuilder(ScalarChild_DBuilder const&) = default;
     ScalarChild_DBuilder(ScalarChild_DBuilder&&) = default;
     ScalarChild_DBuilder& operator=(ScalarChild_DBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(5)));
         size_t ScalarParent_payload_size = 1 + payload_.size();
         if (ScalarParent_payload_size > 0xff) {
@@ -5098,7 +5038,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3 + payload_.size();
     }
 
@@ -5142,22 +5082,21 @@ protected:
     friend class ConstrainedChild_BView;
 };
 
-class ConstrainedParentBuilder : public pdl::packet::Builder {
+class ConstrainedParentBuilder {
 public:
-    ~ConstrainedParentBuilder() override = default;
     ConstrainedParentBuilder() = default;
     explicit ConstrainedParentBuilder(uint8_t a) : a_(std::move(a)) {}
     ConstrainedParentBuilder(ConstrainedParentBuilder const&) = default;
     ConstrainedParentBuilder(ConstrainedParentBuilder&&) = default;
     ConstrainedParentBuilder& operator=(ConstrainedParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -5194,21 +5133,20 @@ protected:
 
 };
 
-class ConstrainedChild_ABuilder : public pdl::packet::Builder {
+class ConstrainedChild_ABuilder {
 public:
-    ~ConstrainedChild_ABuilder() override = default;
     ConstrainedChild_ABuilder() = default;
     ConstrainedChild_ABuilder(ConstrainedChild_ABuilder const&) = default;
     ConstrainedChild_ABuilder(ConstrainedChild_ABuilder&&) = default;
     ConstrainedChild_ABuilder& operator=(ConstrainedChild_ABuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -5245,21 +5183,20 @@ protected:
 
 };
 
-class ConstrainedChild_BBuilder : public pdl::packet::Builder {
+class ConstrainedChild_BBuilder {
 public:
-    ~ConstrainedChild_BBuilder() override = default;
     ConstrainedChild_BBuilder() = default;
     ConstrainedChild_BBuilder(ConstrainedChild_BBuilder const&) = default;
     ConstrainedChild_BBuilder(ConstrainedChild_BBuilder&&) = default;
     ConstrainedChild_BBuilder& operator=(ConstrainedChild_BBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -5268,9 +5205,8 @@ public:
 
 };
 
-class Struct_Scalar_Field : public pdl::packet::Builder {
+class Struct_Scalar_Field {
 public:
-    ~Struct_Scalar_Field() override = default;
     Struct_Scalar_Field() = default;
     Struct_Scalar_Field(Struct_Scalar_Field const&) = default;
     Struct_Scalar_Field(Struct_Scalar_Field&&) = default;
@@ -5293,7 +5229,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (a_ > 0x7f) {
             return false;
         }
@@ -5304,7 +5241,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5314,9 +5251,8 @@ public:
     uint64_t c_{0};
 };
 
-class Struct_Enum_Field_ : public pdl::packet::Builder {
+class Struct_Enum_Field_ {
 public:
-    ~Struct_Enum_Field_() override = default;
     Struct_Enum_Field_() = default;
     Struct_Enum_Field_(Struct_Enum_Field_ const&) = default;
     Struct_Enum_Field_(Struct_Enum_Field_&&) = default;
@@ -5343,7 +5279,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(a_) > 0x7f) {
             return false;
         }
@@ -5357,7 +5294,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5400,24 +5337,23 @@ protected:
 
 };
 
-class Struct_Enum_FieldBuilder : public pdl::packet::Builder {
+class Struct_Enum_FieldBuilder {
 public:
-    ~Struct_Enum_FieldBuilder() override = default;
     Struct_Enum_FieldBuilder() = default;
     explicit Struct_Enum_FieldBuilder(Struct_Enum_Field_ s) : s_(std::move(s)) {}
     Struct_Enum_FieldBuilder(Struct_Enum_FieldBuilder const&) = default;
     Struct_Enum_FieldBuilder(Struct_Enum_FieldBuilder&&) = default;
     Struct_Enum_FieldBuilder& operator=(Struct_Enum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5426,9 +5362,8 @@ public:
     Struct_Enum_Field_ s_;
 };
 
-class Struct_Reserved_Field_ : public pdl::packet::Builder {
+class Struct_Reserved_Field_ {
 public:
-    ~Struct_Reserved_Field_() override = default;
     Struct_Reserved_Field_() = default;
     Struct_Reserved_Field_(Struct_Reserved_Field_ const&) = default;
     Struct_Reserved_Field_(Struct_Reserved_Field_&&) = default;
@@ -5451,7 +5386,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (a_ > 0x7f) {
             return false;
         }
@@ -5462,7 +5398,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5505,24 +5441,23 @@ protected:
 
 };
 
-class Struct_Reserved_FieldBuilder : public pdl::packet::Builder {
+class Struct_Reserved_FieldBuilder {
 public:
-    ~Struct_Reserved_FieldBuilder() override = default;
     Struct_Reserved_FieldBuilder() = default;
     explicit Struct_Reserved_FieldBuilder(Struct_Reserved_Field_ s) : s_(std::move(s)) {}
     Struct_Reserved_FieldBuilder(Struct_Reserved_FieldBuilder const&) = default;
     Struct_Reserved_FieldBuilder(Struct_Reserved_FieldBuilder&&) = default;
     Struct_Reserved_FieldBuilder& operator=(Struct_Reserved_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5531,9 +5466,8 @@ public:
     Struct_Reserved_Field_ s_;
 };
 
-class Struct_Size_Field_ : public pdl::packet::Builder {
+class Struct_Size_Field_ {
 public:
-    ~Struct_Size_Field_() override = default;
     Struct_Size_Field_() = default;
     Struct_Size_Field_(Struct_Size_Field_ const&) = default;
     Struct_Size_Field_(Struct_Size_Field_&&) = default;
@@ -5560,7 +5494,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t b_size = 1 * b_.size();
         if (b_size > 0x7) {
             return false;
@@ -5573,7 +5508,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8 + 1 * b_.size();
     }
 
@@ -5616,25 +5551,24 @@ protected:
 
 };
 
-class Struct_Size_FieldBuilder : public pdl::packet::Builder {
+class Struct_Size_FieldBuilder {
 public:
-    ~Struct_Size_FieldBuilder() override = default;
     Struct_Size_FieldBuilder() = default;
     explicit Struct_Size_FieldBuilder(Struct_Size_Field_ s) : s_(std::move(s)) {}
     Struct_Size_FieldBuilder(Struct_Size_FieldBuilder const&) = default;
     Struct_Size_FieldBuilder(Struct_Size_FieldBuilder&&) = default;
     Struct_Size_FieldBuilder& operator=(Struct_Size_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -5642,9 +5576,8 @@ public:
     Struct_Size_Field_ s_;
 };
 
-class Struct_Count_Field_ : public pdl::packet::Builder {
+class Struct_Count_Field_ {
 public:
-    ~Struct_Count_Field_() override = default;
     Struct_Count_Field_() = default;
     Struct_Count_Field_(Struct_Count_Field_ const&) = default;
     Struct_Count_Field_(Struct_Count_Field_&&) = default;
@@ -5671,7 +5604,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (b_.size() > 0x7) {
             return false;
         }
@@ -5683,7 +5617,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8 + 1 * b_.size();
     }
 
@@ -5726,25 +5660,24 @@ protected:
 
 };
 
-class Struct_Count_FieldBuilder : public pdl::packet::Builder {
+class Struct_Count_FieldBuilder {
 public:
-    ~Struct_Count_FieldBuilder() override = default;
     Struct_Count_FieldBuilder() = default;
     explicit Struct_Count_FieldBuilder(Struct_Count_Field_ s) : s_(std::move(s)) {}
     Struct_Count_FieldBuilder(Struct_Count_FieldBuilder const&) = default;
     Struct_Count_FieldBuilder(Struct_Count_FieldBuilder&&) = default;
     Struct_Count_FieldBuilder& operator=(Struct_Count_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -5752,9 +5685,8 @@ public:
     Struct_Count_Field_ s_;
 };
 
-class Struct_FixedScalar_Field_ : public pdl::packet::Builder {
+class Struct_FixedScalar_Field_ {
 public:
-    ~Struct_FixedScalar_Field_() override = default;
     Struct_FixedScalar_Field_() = default;
     Struct_FixedScalar_Field_(Struct_FixedScalar_Field_ const&) = default;
     Struct_FixedScalar_Field_(Struct_FixedScalar_Field_&&) = default;
@@ -5779,7 +5711,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
@@ -5787,7 +5720,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5829,24 +5762,23 @@ protected:
 
 };
 
-class Struct_FixedScalar_FieldBuilder : public pdl::packet::Builder {
+class Struct_FixedScalar_FieldBuilder {
 public:
-    ~Struct_FixedScalar_FieldBuilder() override = default;
     Struct_FixedScalar_FieldBuilder() = default;
     explicit Struct_FixedScalar_FieldBuilder(Struct_FixedScalar_Field_ s) : s_(std::move(s)) {}
     Struct_FixedScalar_FieldBuilder(Struct_FixedScalar_FieldBuilder const&) = default;
     Struct_FixedScalar_FieldBuilder(Struct_FixedScalar_FieldBuilder&&) = default;
     Struct_FixedScalar_FieldBuilder& operator=(Struct_FixedScalar_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5855,9 +5787,8 @@ public:
     Struct_FixedScalar_Field_ s_;
 };
 
-class Struct_FixedEnum_Field_ : public pdl::packet::Builder {
+class Struct_FixedEnum_Field_ {
 public:
-    ~Struct_FixedEnum_Field_() override = default;
     Struct_FixedEnum_Field_() = default;
     Struct_FixedEnum_Field_(Struct_FixedEnum_Field_ const&) = default;
     Struct_FixedEnum_Field_(Struct_FixedEnum_Field_&&) = default;
@@ -5882,7 +5813,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (b_ > 0x1ffffffffffffff) {
             return false;
         }
@@ -5890,7 +5822,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5932,24 +5864,23 @@ protected:
 
 };
 
-class Struct_FixedEnum_FieldBuilder : public pdl::packet::Builder {
+class Struct_FixedEnum_FieldBuilder {
 public:
-    ~Struct_FixedEnum_FieldBuilder() override = default;
     Struct_FixedEnum_FieldBuilder() = default;
     explicit Struct_FixedEnum_FieldBuilder(Struct_FixedEnum_Field_ s) : s_(std::move(s)) {}
     Struct_FixedEnum_FieldBuilder(Struct_FixedEnum_FieldBuilder const&) = default;
     Struct_FixedEnum_FieldBuilder(Struct_FixedEnum_FieldBuilder&&) = default;
     Struct_FixedEnum_FieldBuilder& operator=(Struct_FixedEnum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -5958,9 +5889,8 @@ public:
     Struct_FixedEnum_Field_ s_;
 };
 
-class Struct_ScalarGroup_Field_ : public pdl::packet::Builder {
+class Struct_ScalarGroup_Field_ {
 public:
-    ~Struct_ScalarGroup_Field_() override = default;
     Struct_ScalarGroup_Field_() = default;
     Struct_ScalarGroup_Field_(Struct_ScalarGroup_Field_ const&) = default;
     Struct_ScalarGroup_Field_(Struct_ScalarGroup_Field_&&) = default;
@@ -5983,12 +5913,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -6030,24 +5961,23 @@ protected:
 
 };
 
-class Struct_ScalarGroup_FieldBuilder : public pdl::packet::Builder {
+class Struct_ScalarGroup_FieldBuilder {
 public:
-    ~Struct_ScalarGroup_FieldBuilder() override = default;
     Struct_ScalarGroup_FieldBuilder() = default;
     explicit Struct_ScalarGroup_FieldBuilder(Struct_ScalarGroup_Field_ s) : s_(std::move(s)) {}
     Struct_ScalarGroup_FieldBuilder(Struct_ScalarGroup_FieldBuilder const&) = default;
     Struct_ScalarGroup_FieldBuilder(Struct_ScalarGroup_FieldBuilder&&) = default;
     Struct_ScalarGroup_FieldBuilder& operator=(Struct_ScalarGroup_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -6056,9 +5986,8 @@ public:
     Struct_ScalarGroup_Field_ s_;
 };
 
-class Struct_EnumGroup_Field_ : public pdl::packet::Builder {
+class Struct_EnumGroup_Field_ {
 public:
-    ~Struct_EnumGroup_Field_() override = default;
     Struct_EnumGroup_Field_() = default;
     Struct_EnumGroup_Field_(Struct_EnumGroup_Field_ const&) = default;
     Struct_EnumGroup_Field_(Struct_EnumGroup_Field_&&) = default;
@@ -6081,12 +6010,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -6128,24 +6058,23 @@ protected:
 
 };
 
-class Struct_EnumGroup_FieldBuilder : public pdl::packet::Builder {
+class Struct_EnumGroup_FieldBuilder {
 public:
-    ~Struct_EnumGroup_FieldBuilder() override = default;
     Struct_EnumGroup_FieldBuilder() = default;
     explicit Struct_EnumGroup_FieldBuilder(Struct_EnumGroup_Field_ s) : s_(std::move(s)) {}
     Struct_EnumGroup_FieldBuilder(Struct_EnumGroup_FieldBuilder const&) = default;
     Struct_EnumGroup_FieldBuilder(Struct_EnumGroup_FieldBuilder&&) = default;
     Struct_EnumGroup_FieldBuilder& operator=(Struct_EnumGroup_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -6193,28 +6122,27 @@ protected:
 
 };
 
-class Struct_Struct_FieldBuilder : public pdl::packet::Builder {
+class Struct_Struct_FieldBuilder {
 public:
-    ~Struct_Struct_FieldBuilder() override = default;
     Struct_Struct_FieldBuilder() = default;
     explicit Struct_Struct_FieldBuilder(SizedStruct a, UnsizedStruct b) : a_(std::move(a)), b_(std::move(b)) {}
     Struct_Struct_FieldBuilder(Struct_Struct_FieldBuilder const&) = default;
     Struct_Struct_FieldBuilder(Struct_Struct_FieldBuilder&&) = default;
     Struct_Struct_FieldBuilder& operator=(Struct_Struct_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!a_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!a_.Encode(output)) {
             return false;
         }
-        if (!b_.Serialize(output)) {
+        if (!b_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + b_.GetSize();
+    size_t EncodedSize() const {
+        return 1 + b_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -6223,9 +6151,8 @@ public:
     UnsizedStruct b_;
 };
 
-class Struct_Parent_ : public pdl::packet::Builder {
+class Struct_Parent_ {
 public:
-    ~Struct_Parent_() override = default;
     Struct_Parent_() = default;
     Struct_Parent_(Struct_Parent_ const&) = default;
     Struct_Parent_(Struct_Parent_&&) = default;
@@ -6250,7 +6177,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         size_t Struct_Parent__payload_size = payload_.size();
@@ -6262,7 +6190,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3 + payload_.size();
     }
 
@@ -6273,9 +6201,8 @@ public:
     std::vector<uint8_t> payload_;
 };
 
-class Struct_Child_ : public pdl::packet::Builder {
+class Struct_Child_ {
 public:
-    ~Struct_Child_() override = default;
     Struct_Child_() = default;
     Struct_Child_(Struct_Child_ const&) = default;
     Struct_Child_(Struct_Child_&&) = default;
@@ -6310,7 +6237,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         size_t Struct_Parent__payload_size = 2;
@@ -6322,7 +6250,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 5;
     }
 
@@ -6365,24 +6293,23 @@ protected:
 
 };
 
-class Struct_Child_FieldBuilder : public pdl::packet::Builder {
+class Struct_Child_FieldBuilder {
 public:
-    ~Struct_Child_FieldBuilder() override = default;
     Struct_Child_FieldBuilder() = default;
     explicit Struct_Child_FieldBuilder(Struct_Child_ s) : s_(std::move(s)) {}
     Struct_Child_FieldBuilder(Struct_Child_FieldBuilder const&) = default;
     Struct_Child_FieldBuilder(Struct_Child_FieldBuilder&&) = default;
     Struct_Child_FieldBuilder& operator=(Struct_Child_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 5;
     }
 
@@ -6391,9 +6318,8 @@ public:
     Struct_Child_ s_;
 };
 
-class Struct_Array_Field_ByteElement_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_ConstantSize_ {
 public:
-    ~Struct_Array_Field_ByteElement_ConstantSize_() override = default;
     Struct_Array_Field_ByteElement_ConstantSize_() = default;
     Struct_Array_Field_ByteElement_ConstantSize_(Struct_Array_Field_ByteElement_ConstantSize_ const&) = default;
     Struct_Array_Field_ByteElement_ConstantSize_(Struct_Array_Field_ByteElement_ConstantSize_&&) = default;
@@ -6415,12 +6341,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -6462,24 +6389,23 @@ protected:
 
 };
 
-class Struct_Array_Field_ByteElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_ByteElement_ConstantSizeBuilder() override = default;
     Struct_Array_Field_ByteElement_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_ByteElement_ConstantSizeBuilder(Struct_Array_Field_ByteElement_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ByteElement_ConstantSizeBuilder(Struct_Array_Field_ByteElement_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_ByteElement_ConstantSizeBuilder(Struct_Array_Field_ByteElement_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_ByteElement_ConstantSizeBuilder& operator=(Struct_Array_Field_ByteElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -6488,9 +6414,8 @@ public:
     Struct_Array_Field_ByteElement_ConstantSize_ s_;
 };
 
-class Struct_Array_Field_ByteElement_VariableSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_VariableSize_ {
 public:
-    ~Struct_Array_Field_ByteElement_VariableSize_() override = default;
     Struct_Array_Field_ByteElement_VariableSize_() = default;
     Struct_Array_Field_ByteElement_VariableSize_(Struct_Array_Field_ByteElement_VariableSize_ const&) = default;
     Struct_Array_Field_ByteElement_VariableSize_(Struct_Array_Field_ByteElement_VariableSize_&&) = default;
@@ -6516,7 +6441,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -6526,7 +6452,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -6568,25 +6494,24 @@ protected:
 
 };
 
-class Struct_Array_Field_ByteElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_VariableSizeBuilder {
 public:
-    ~Struct_Array_Field_ByteElement_VariableSizeBuilder() override = default;
     Struct_Array_Field_ByteElement_VariableSizeBuilder() = default;
     explicit Struct_Array_Field_ByteElement_VariableSizeBuilder(Struct_Array_Field_ByteElement_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ByteElement_VariableSizeBuilder(Struct_Array_Field_ByteElement_VariableSizeBuilder const&) = default;
     Struct_Array_Field_ByteElement_VariableSizeBuilder(Struct_Array_Field_ByteElement_VariableSizeBuilder&&) = default;
     Struct_Array_Field_ByteElement_VariableSizeBuilder& operator=(Struct_Array_Field_ByteElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -6594,9 +6519,8 @@ public:
     Struct_Array_Field_ByteElement_VariableSize_ s_;
 };
 
-class Struct_Array_Field_ByteElement_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_VariableCount_ {
 public:
-    ~Struct_Array_Field_ByteElement_VariableCount_() override = default;
     Struct_Array_Field_ByteElement_VariableCount_() = default;
     Struct_Array_Field_ByteElement_VariableCount_(Struct_Array_Field_ByteElement_VariableCount_ const&) = default;
     Struct_Array_Field_ByteElement_VariableCount_(Struct_Array_Field_ByteElement_VariableCount_&&) = default;
@@ -6622,7 +6546,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
@@ -6631,7 +6556,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -6673,25 +6598,24 @@ protected:
 
 };
 
-class Struct_Array_Field_ByteElement_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_ByteElement_VariableCountBuilder() override = default;
     Struct_Array_Field_ByteElement_VariableCountBuilder() = default;
     explicit Struct_Array_Field_ByteElement_VariableCountBuilder(Struct_Array_Field_ByteElement_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ByteElement_VariableCountBuilder(Struct_Array_Field_ByteElement_VariableCountBuilder const&) = default;
     Struct_Array_Field_ByteElement_VariableCountBuilder(Struct_Array_Field_ByteElement_VariableCountBuilder&&) = default;
     Struct_Array_Field_ByteElement_VariableCountBuilder& operator=(Struct_Array_Field_ByteElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -6699,9 +6623,8 @@ public:
     Struct_Array_Field_ByteElement_VariableCount_ s_;
 };
 
-class Struct_Array_Field_ByteElement_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_UnknownSize_ {
 public:
-    ~Struct_Array_Field_ByteElement_UnknownSize_() override = default;
     Struct_Array_Field_ByteElement_UnknownSize_() = default;
     Struct_Array_Field_ByteElement_UnknownSize_(Struct_Array_Field_ByteElement_UnknownSize_ const&) = default;
     Struct_Array_Field_ByteElement_UnknownSize_(Struct_Array_Field_ByteElement_UnknownSize_&&) = default;
@@ -6720,12 +6643,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 * array_.size();
     }
 
@@ -6767,25 +6691,24 @@ protected:
 
 };
 
-class Struct_Array_Field_ByteElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ByteElement_UnknownSizeBuilder {
 public:
-    ~Struct_Array_Field_ByteElement_UnknownSizeBuilder() override = default;
     Struct_Array_Field_ByteElement_UnknownSizeBuilder() = default;
     explicit Struct_Array_Field_ByteElement_UnknownSizeBuilder(Struct_Array_Field_ByteElement_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ByteElement_UnknownSizeBuilder(Struct_Array_Field_ByteElement_UnknownSizeBuilder const&) = default;
     Struct_Array_Field_ByteElement_UnknownSizeBuilder(Struct_Array_Field_ByteElement_UnknownSizeBuilder&&) = default;
     Struct_Array_Field_ByteElement_UnknownSizeBuilder& operator=(Struct_Array_Field_ByteElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -6793,9 +6716,8 @@ public:
     Struct_Array_Field_ByteElement_UnknownSize_ s_;
 };
 
-class Struct_Array_Field_ScalarElement_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_ConstantSize_ {
 public:
-    ~Struct_Array_Field_ScalarElement_ConstantSize_() override = default;
     Struct_Array_Field_ScalarElement_ConstantSize_() = default;
     Struct_Array_Field_ScalarElement_ConstantSize_(Struct_Array_Field_ScalarElement_ConstantSize_ const&) = default;
     Struct_Array_Field_ScalarElement_ConstantSize_(Struct_Array_Field_ScalarElement_ConstantSize_&&) = default;
@@ -6818,14 +6740,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -6867,24 +6790,23 @@ protected:
 
 };
 
-class Struct_Array_Field_ScalarElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_ScalarElement_ConstantSizeBuilder() override = default;
     Struct_Array_Field_ScalarElement_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_ScalarElement_ConstantSizeBuilder(Struct_Array_Field_ScalarElement_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ScalarElement_ConstantSizeBuilder(Struct_Array_Field_ScalarElement_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_ScalarElement_ConstantSizeBuilder(Struct_Array_Field_ScalarElement_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_ScalarElement_ConstantSizeBuilder& operator=(Struct_Array_Field_ScalarElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -6893,9 +6815,8 @@ public:
     Struct_Array_Field_ScalarElement_ConstantSize_ s_;
 };
 
-class Struct_Array_Field_ScalarElement_VariableSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_VariableSize_ {
 public:
-    ~Struct_Array_Field_ScalarElement_VariableSize_() override = default;
     Struct_Array_Field_ScalarElement_VariableSize_() = default;
     Struct_Array_Field_ScalarElement_VariableSize_(Struct_Array_Field_ScalarElement_VariableSize_ const&) = default;
     Struct_Array_Field_ScalarElement_VariableSize_(Struct_Array_Field_ScalarElement_VariableSize_&&) = default;
@@ -6928,7 +6849,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -6940,7 +6862,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -6982,25 +6904,24 @@ protected:
 
 };
 
-class Struct_Array_Field_ScalarElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_VariableSizeBuilder {
 public:
-    ~Struct_Array_Field_ScalarElement_VariableSizeBuilder() override = default;
     Struct_Array_Field_ScalarElement_VariableSizeBuilder() = default;
     explicit Struct_Array_Field_ScalarElement_VariableSizeBuilder(Struct_Array_Field_ScalarElement_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ScalarElement_VariableSizeBuilder(Struct_Array_Field_ScalarElement_VariableSizeBuilder const&) = default;
     Struct_Array_Field_ScalarElement_VariableSizeBuilder(Struct_Array_Field_ScalarElement_VariableSizeBuilder&&) = default;
     Struct_Array_Field_ScalarElement_VariableSizeBuilder& operator=(Struct_Array_Field_ScalarElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7008,9 +6929,8 @@ public:
     Struct_Array_Field_ScalarElement_VariableSize_ s_;
 };
 
-class Struct_Array_Field_ScalarElement_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_VariableCount_ {
 public:
-    ~Struct_Array_Field_ScalarElement_VariableCount_() override = default;
     Struct_Array_Field_ScalarElement_VariableCount_() = default;
     Struct_Array_Field_ScalarElement_VariableCount_(Struct_Array_Field_ScalarElement_VariableCount_ const&) = default;
     Struct_Array_Field_ScalarElement_VariableCount_(Struct_Array_Field_ScalarElement_VariableCount_&&) = default;
@@ -7039,7 +6959,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
@@ -7050,7 +6971,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -7092,25 +7013,24 @@ protected:
 
 };
 
-class Struct_Array_Field_ScalarElement_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_ScalarElement_VariableCountBuilder() override = default;
     Struct_Array_Field_ScalarElement_VariableCountBuilder() = default;
     explicit Struct_Array_Field_ScalarElement_VariableCountBuilder(Struct_Array_Field_ScalarElement_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ScalarElement_VariableCountBuilder(Struct_Array_Field_ScalarElement_VariableCountBuilder const&) = default;
     Struct_Array_Field_ScalarElement_VariableCountBuilder(Struct_Array_Field_ScalarElement_VariableCountBuilder&&) = default;
     Struct_Array_Field_ScalarElement_VariableCountBuilder& operator=(Struct_Array_Field_ScalarElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7118,9 +7038,8 @@ public:
     Struct_Array_Field_ScalarElement_VariableCount_ s_;
 };
 
-class Struct_Array_Field_ScalarElement_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_UnknownSize_ {
 public:
-    ~Struct_Array_Field_ScalarElement_UnknownSize_() override = default;
     Struct_Array_Field_ScalarElement_UnknownSize_() = default;
     Struct_Array_Field_ScalarElement_UnknownSize_(Struct_Array_Field_ScalarElement_UnknownSize_ const&) = default;
     Struct_Array_Field_ScalarElement_UnknownSize_(Struct_Array_Field_ScalarElement_UnknownSize_&&) = default;
@@ -7145,14 +7064,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 * array_.size();
     }
 
@@ -7194,25 +7114,24 @@ protected:
 
 };
 
-class Struct_Array_Field_ScalarElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_ScalarElement_UnknownSizeBuilder {
 public:
-    ~Struct_Array_Field_ScalarElement_UnknownSizeBuilder() override = default;
     Struct_Array_Field_ScalarElement_UnknownSizeBuilder() = default;
     explicit Struct_Array_Field_ScalarElement_UnknownSizeBuilder(Struct_Array_Field_ScalarElement_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_ScalarElement_UnknownSizeBuilder(Struct_Array_Field_ScalarElement_UnknownSizeBuilder const&) = default;
     Struct_Array_Field_ScalarElement_UnknownSizeBuilder(Struct_Array_Field_ScalarElement_UnknownSizeBuilder&&) = default;
     Struct_Array_Field_ScalarElement_UnknownSizeBuilder& operator=(Struct_Array_Field_ScalarElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7220,9 +7139,8 @@ public:
     Struct_Array_Field_ScalarElement_UnknownSize_ s_;
 };
 
-class Struct_Array_Field_EnumElement_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_ConstantSize_ {
 public:
-    ~Struct_Array_Field_EnumElement_ConstantSize_() override = default;
     Struct_Array_Field_EnumElement_ConstantSize_() = default;
     Struct_Array_Field_EnumElement_ConstantSize_(Struct_Array_Field_EnumElement_ConstantSize_ const&) = default;
     Struct_Array_Field_EnumElement_ConstantSize_(Struct_Array_Field_EnumElement_ConstantSize_&&) = default;
@@ -7249,14 +7167,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -7298,24 +7217,23 @@ protected:
 
 };
 
-class Struct_Array_Field_EnumElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_EnumElement_ConstantSizeBuilder() override = default;
     Struct_Array_Field_EnumElement_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_EnumElement_ConstantSizeBuilder(Struct_Array_Field_EnumElement_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_EnumElement_ConstantSizeBuilder(Struct_Array_Field_EnumElement_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_EnumElement_ConstantSizeBuilder(Struct_Array_Field_EnumElement_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_EnumElement_ConstantSizeBuilder& operator=(Struct_Array_Field_EnumElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -7324,9 +7242,8 @@ public:
     Struct_Array_Field_EnumElement_ConstantSize_ s_;
 };
 
-class Struct_Array_Field_EnumElement_VariableSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_VariableSize_ {
 public:
-    ~Struct_Array_Field_EnumElement_VariableSize_() override = default;
     Struct_Array_Field_EnumElement_VariableSize_() = default;
     Struct_Array_Field_EnumElement_VariableSize_(Struct_Array_Field_EnumElement_VariableSize_ const&) = default;
     Struct_Array_Field_EnumElement_VariableSize_(Struct_Array_Field_EnumElement_VariableSize_&&) = default;
@@ -7363,7 +7280,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -7375,7 +7293,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -7417,25 +7335,24 @@ protected:
 
 };
 
-class Struct_Array_Field_EnumElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_VariableSizeBuilder {
 public:
-    ~Struct_Array_Field_EnumElement_VariableSizeBuilder() override = default;
     Struct_Array_Field_EnumElement_VariableSizeBuilder() = default;
     explicit Struct_Array_Field_EnumElement_VariableSizeBuilder(Struct_Array_Field_EnumElement_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_EnumElement_VariableSizeBuilder(Struct_Array_Field_EnumElement_VariableSizeBuilder const&) = default;
     Struct_Array_Field_EnumElement_VariableSizeBuilder(Struct_Array_Field_EnumElement_VariableSizeBuilder&&) = default;
     Struct_Array_Field_EnumElement_VariableSizeBuilder& operator=(Struct_Array_Field_EnumElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7443,9 +7360,8 @@ public:
     Struct_Array_Field_EnumElement_VariableSize_ s_;
 };
 
-class Struct_Array_Field_EnumElement_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_VariableCount_ {
 public:
-    ~Struct_Array_Field_EnumElement_VariableCount_() override = default;
     Struct_Array_Field_EnumElement_VariableCount_() = default;
     Struct_Array_Field_EnumElement_VariableCount_(Struct_Array_Field_EnumElement_VariableCount_ const&) = default;
     Struct_Array_Field_EnumElement_VariableCount_(Struct_Array_Field_EnumElement_VariableCount_&&) = default;
@@ -7478,7 +7394,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
@@ -7489,7 +7406,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -7531,25 +7448,24 @@ protected:
 
 };
 
-class Struct_Array_Field_EnumElement_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_EnumElement_VariableCountBuilder() override = default;
     Struct_Array_Field_EnumElement_VariableCountBuilder() = default;
     explicit Struct_Array_Field_EnumElement_VariableCountBuilder(Struct_Array_Field_EnumElement_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_EnumElement_VariableCountBuilder(Struct_Array_Field_EnumElement_VariableCountBuilder const&) = default;
     Struct_Array_Field_EnumElement_VariableCountBuilder(Struct_Array_Field_EnumElement_VariableCountBuilder&&) = default;
     Struct_Array_Field_EnumElement_VariableCountBuilder& operator=(Struct_Array_Field_EnumElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7557,9 +7473,8 @@ public:
     Struct_Array_Field_EnumElement_VariableCount_ s_;
 };
 
-class Struct_Array_Field_EnumElement_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_UnknownSize_ {
 public:
-    ~Struct_Array_Field_EnumElement_UnknownSize_() override = default;
     Struct_Array_Field_EnumElement_UnknownSize_() = default;
     Struct_Array_Field_EnumElement_UnknownSize_(Struct_Array_Field_EnumElement_UnknownSize_ const&) = default;
     Struct_Array_Field_EnumElement_UnknownSize_(Struct_Array_Field_EnumElement_UnknownSize_&&) = default;
@@ -7588,14 +7503,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint16_t, 2>(output, uint16_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 * array_.size();
     }
 
@@ -7637,25 +7553,24 @@ protected:
 
 };
 
-class Struct_Array_Field_EnumElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_EnumElement_UnknownSizeBuilder {
 public:
-    ~Struct_Array_Field_EnumElement_UnknownSizeBuilder() override = default;
     Struct_Array_Field_EnumElement_UnknownSizeBuilder() = default;
     explicit Struct_Array_Field_EnumElement_UnknownSizeBuilder(Struct_Array_Field_EnumElement_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_EnumElement_UnknownSizeBuilder(Struct_Array_Field_EnumElement_UnknownSizeBuilder const&) = default;
     Struct_Array_Field_EnumElement_UnknownSizeBuilder(Struct_Array_Field_EnumElement_UnknownSizeBuilder&&) = default;
     Struct_Array_Field_EnumElement_UnknownSizeBuilder& operator=(Struct_Array_Field_EnumElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7663,9 +7578,8 @@ public:
     Struct_Array_Field_EnumElement_UnknownSize_ s_;
 };
 
-class Struct_Array_Field_SizedElement_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_ConstantSize_ {
 public:
-    ~Struct_Array_Field_SizedElement_ConstantSize_() override = default;
     Struct_Array_Field_SizedElement_ConstantSize_() = default;
     Struct_Array_Field_SizedElement_ConstantSize_(Struct_Array_Field_SizedElement_ConstantSize_ const&) = default;
     Struct_Array_Field_SizedElement_ConstantSize_(Struct_Array_Field_SizedElement_ConstantSize_&&) = default;
@@ -7692,16 +7606,17 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -7743,24 +7658,23 @@ protected:
 
 };
 
-class Struct_Array_Field_SizedElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_SizedElement_ConstantSizeBuilder() override = default;
     Struct_Array_Field_SizedElement_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_SizedElement_ConstantSizeBuilder(Struct_Array_Field_SizedElement_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_SizedElement_ConstantSizeBuilder(Struct_Array_Field_SizedElement_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_SizedElement_ConstantSizeBuilder(Struct_Array_Field_SizedElement_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_SizedElement_ConstantSizeBuilder& operator=(Struct_Array_Field_SizedElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4;
     }
 
@@ -7769,9 +7683,8 @@ public:
     Struct_Array_Field_SizedElement_ConstantSize_ s_;
 };
 
-class Struct_Array_Field_SizedElement_VariableSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_VariableSize_ {
 public:
-    ~Struct_Array_Field_SizedElement_VariableSize_() override = default;
     Struct_Array_Field_SizedElement_VariableSize_() = default;
     Struct_Array_Field_SizedElement_VariableSize_(Struct_Array_Field_SizedElement_VariableSize_ const&) = default;
     Struct_Array_Field_SizedElement_VariableSize_(Struct_Array_Field_SizedElement_VariableSize_&&) = default;
@@ -7808,21 +7721,22 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -7864,25 +7778,24 @@ protected:
 
 };
 
-class Struct_Array_Field_SizedElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_VariableSizeBuilder {
 public:
-    ~Struct_Array_Field_SizedElement_VariableSizeBuilder() override = default;
     Struct_Array_Field_SizedElement_VariableSizeBuilder() = default;
     explicit Struct_Array_Field_SizedElement_VariableSizeBuilder(Struct_Array_Field_SizedElement_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_SizedElement_VariableSizeBuilder(Struct_Array_Field_SizedElement_VariableSizeBuilder const&) = default;
     Struct_Array_Field_SizedElement_VariableSizeBuilder(Struct_Array_Field_SizedElement_VariableSizeBuilder&&) = default;
     Struct_Array_Field_SizedElement_VariableSizeBuilder& operator=(Struct_Array_Field_SizedElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -7890,9 +7803,8 @@ public:
     Struct_Array_Field_SizedElement_VariableSize_ s_;
 };
 
-class Struct_Array_Field_SizedElement_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_VariableCount_ {
 public:
-    ~Struct_Array_Field_SizedElement_VariableCount_() override = default;
     Struct_Array_Field_SizedElement_VariableCount_() = default;
     Struct_Array_Field_SizedElement_VariableCount_(Struct_Array_Field_SizedElement_VariableCount_ const&) = default;
     Struct_Array_Field_SizedElement_VariableCount_(Struct_Array_Field_SizedElement_VariableCount_&&) = default;
@@ -7925,20 +7837,21 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -7980,25 +7893,24 @@ protected:
 
 };
 
-class Struct_Array_Field_SizedElement_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_SizedElement_VariableCountBuilder() override = default;
     Struct_Array_Field_SizedElement_VariableCountBuilder() = default;
     explicit Struct_Array_Field_SizedElement_VariableCountBuilder(Struct_Array_Field_SizedElement_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_SizedElement_VariableCountBuilder(Struct_Array_Field_SizedElement_VariableCountBuilder const&) = default;
     Struct_Array_Field_SizedElement_VariableCountBuilder(Struct_Array_Field_SizedElement_VariableCountBuilder&&) = default;
     Struct_Array_Field_SizedElement_VariableCountBuilder& operator=(Struct_Array_Field_SizedElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8006,9 +7918,8 @@ public:
     Struct_Array_Field_SizedElement_VariableCount_ s_;
 };
 
-class Struct_Array_Field_SizedElement_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_UnknownSize_ {
 public:
-    ~Struct_Array_Field_SizedElement_UnknownSize_() override = default;
     Struct_Array_Field_SizedElement_UnknownSize_() = default;
     Struct_Array_Field_SizedElement_UnknownSize_(Struct_Array_Field_SizedElement_UnknownSize_ const&) = default;
     Struct_Array_Field_SizedElement_UnknownSize_(Struct_Array_Field_SizedElement_UnknownSize_&&) = default;
@@ -8037,16 +7948,17 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 * array_.size();
     }
 
@@ -8088,25 +8000,24 @@ protected:
 
 };
 
-class Struct_Array_Field_SizedElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_UnknownSizeBuilder {
 public:
-    ~Struct_Array_Field_SizedElement_UnknownSizeBuilder() override = default;
     Struct_Array_Field_SizedElement_UnknownSizeBuilder() = default;
     explicit Struct_Array_Field_SizedElement_UnknownSizeBuilder(Struct_Array_Field_SizedElement_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_SizedElement_UnknownSizeBuilder(Struct_Array_Field_SizedElement_UnknownSizeBuilder const&) = default;
     Struct_Array_Field_SizedElement_UnknownSizeBuilder(Struct_Array_Field_SizedElement_UnknownSizeBuilder&&) = default;
     Struct_Array_Field_SizedElement_UnknownSizeBuilder& operator=(Struct_Array_Field_SizedElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8114,9 +8025,8 @@ public:
     Struct_Array_Field_SizedElement_UnknownSize_ s_;
 };
 
-class Struct_Array_Field_UnsizedElement_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_ConstantSize_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_ConstantSize_() override = default;
     Struct_Array_Field_UnsizedElement_ConstantSize_() = default;
     Struct_Array_Field_UnsizedElement_ConstantSize_(Struct_Array_Field_UnsizedElement_ConstantSize_ const&) = default;
     Struct_Array_Field_UnsizedElement_ConstantSize_(Struct_Array_Field_UnsizedElement_ConstantSize_&&) = default;
@@ -8140,17 +8050,18 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -8191,25 +8102,24 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_UnsizedElement_ConstantSizeBuilder() override = default;
     Struct_Array_Field_UnsizedElement_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_UnsizedElement_ConstantSizeBuilder(Struct_Array_Field_UnsizedElement_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_ConstantSizeBuilder(Struct_Array_Field_UnsizedElement_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_UnsizedElement_ConstantSizeBuilder(Struct_Array_Field_UnsizedElement_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_UnsizedElement_ConstantSizeBuilder& operator=(Struct_Array_Field_UnsizedElement_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8217,9 +8127,8 @@ public:
     Struct_Array_Field_UnsizedElement_ConstantSize_ s_;
 };
 
-class Struct_Array_Field_UnsizedElement_VariableSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableSize_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableSize_() override = default;
     Struct_Array_Field_UnsizedElement_VariableSize_() = default;
     Struct_Array_Field_UnsizedElement_VariableSize_(Struct_Array_Field_UnsizedElement_VariableSize_ const&) = default;
     Struct_Array_Field_UnsizedElement_VariableSize_(Struct_Array_Field_UnsizedElement_VariableSize_&&) = default;
@@ -8252,25 +8161,26 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 0;
         for (auto const& elt : array_) {
-            array_size += elt.GetSize();
+            array_size += elt.EncodedSize();
         }
         if (array_size > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -8311,25 +8221,24 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableSizeBuilder {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableSizeBuilder() override = default;
     Struct_Array_Field_UnsizedElement_VariableSizeBuilder() = default;
     explicit Struct_Array_Field_UnsizedElement_VariableSizeBuilder(Struct_Array_Field_UnsizedElement_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_VariableSizeBuilder(Struct_Array_Field_UnsizedElement_VariableSizeBuilder const&) = default;
     Struct_Array_Field_UnsizedElement_VariableSizeBuilder(Struct_Array_Field_UnsizedElement_VariableSizeBuilder&&) = default;
     Struct_Array_Field_UnsizedElement_VariableSizeBuilder& operator=(Struct_Array_Field_UnsizedElement_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8337,9 +8246,8 @@ public:
     Struct_Array_Field_UnsizedElement_VariableSize_ s_;
 };
 
-class Struct_Array_Field_UnsizedElement_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableCount_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableCount_() override = default;
     Struct_Array_Field_UnsizedElement_VariableCount_() = default;
     Struct_Array_Field_UnsizedElement_VariableCount_(Struct_Array_Field_UnsizedElement_VariableCount_ const&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount_(Struct_Array_Field_UnsizedElement_VariableCount_&&) = default;
@@ -8370,21 +8278,22 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -8425,25 +8334,24 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableCountBuilder() override = default;
     Struct_Array_Field_UnsizedElement_VariableCountBuilder() = default;
     explicit Struct_Array_Field_UnsizedElement_VariableCountBuilder(Struct_Array_Field_UnsizedElement_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_VariableCountBuilder(Struct_Array_Field_UnsizedElement_VariableCountBuilder const&) = default;
     Struct_Array_Field_UnsizedElement_VariableCountBuilder(Struct_Array_Field_UnsizedElement_VariableCountBuilder&&) = default;
     Struct_Array_Field_UnsizedElement_VariableCountBuilder& operator=(Struct_Array_Field_UnsizedElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8451,9 +8359,8 @@ public:
     Struct_Array_Field_UnsizedElement_VariableCount_ s_;
 };
 
-class Struct_Array_Field_UnsizedElement_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_UnknownSize_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_UnknownSize_() override = default;
     Struct_Array_Field_UnsizedElement_UnknownSize_() = default;
     Struct_Array_Field_UnsizedElement_UnknownSize_(Struct_Array_Field_UnsizedElement_UnknownSize_ const&) = default;
     Struct_Array_Field_UnsizedElement_UnknownSize_(Struct_Array_Field_UnsizedElement_UnknownSize_&&) = default;
@@ -8477,17 +8384,18 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -8528,25 +8436,24 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_UnknownSizeBuilder {
 public:
-    ~Struct_Array_Field_UnsizedElement_UnknownSizeBuilder() override = default;
     Struct_Array_Field_UnsizedElement_UnknownSizeBuilder() = default;
     explicit Struct_Array_Field_UnsizedElement_UnknownSizeBuilder(Struct_Array_Field_UnsizedElement_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_UnknownSizeBuilder(Struct_Array_Field_UnsizedElement_UnknownSizeBuilder const&) = default;
     Struct_Array_Field_UnsizedElement_UnknownSizeBuilder(Struct_Array_Field_UnsizedElement_UnknownSizeBuilder&&) = default;
     Struct_Array_Field_UnsizedElement_UnknownSizeBuilder& operator=(Struct_Array_Field_UnsizedElement_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8554,9 +8461,8 @@ public:
     Struct_Array_Field_UnsizedElement_UnknownSize_ s_;
 };
 
-class Struct_Array_Field_UnsizedElement_SizeModifier_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_SizeModifier_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_SizeModifier_() override = default;
     Struct_Array_Field_UnsizedElement_SizeModifier_() = default;
     Struct_Array_Field_UnsizedElement_SizeModifier_(Struct_Array_Field_UnsizedElement_SizeModifier_ const&) = default;
     Struct_Array_Field_UnsizedElement_SizeModifier_(Struct_Array_Field_UnsizedElement_SizeModifier_&&) = default;
@@ -8591,10 +8497,11 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 0;
         for (auto const& elt : array_) {
-            array_size += elt.GetSize();
+            array_size += elt.EncodedSize();
         }
         array_size = array_size +2;
         if (array_size > 0xf) {
@@ -8602,15 +8509,15 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -8651,25 +8558,24 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_SizeModifierBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_SizeModifierBuilder {
 public:
-    ~Struct_Array_Field_UnsizedElement_SizeModifierBuilder() override = default;
     Struct_Array_Field_UnsizedElement_SizeModifierBuilder() = default;
     explicit Struct_Array_Field_UnsizedElement_SizeModifierBuilder(Struct_Array_Field_UnsizedElement_SizeModifier_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_SizeModifierBuilder(Struct_Array_Field_UnsizedElement_SizeModifierBuilder const&) = default;
     Struct_Array_Field_UnsizedElement_SizeModifierBuilder(Struct_Array_Field_UnsizedElement_SizeModifierBuilder&&) = default;
     Struct_Array_Field_UnsizedElement_SizeModifierBuilder& operator=(Struct_Array_Field_UnsizedElement_SizeModifierBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -8677,9 +8583,8 @@ public:
     Struct_Array_Field_UnsizedElement_SizeModifier_ s_;
 };
 
-class Struct_Array_Field_SizedElement_VariableSize_Padded_ : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_VariableSize_Padded_ {
 public:
-    ~Struct_Array_Field_SizedElement_VariableSize_Padded_() override = default;
     Struct_Array_Field_SizedElement_VariableSize_Padded_() = default;
     Struct_Array_Field_SizedElement_VariableSize_Padded_(Struct_Array_Field_SizedElement_VariableSize_Padded_ const&) = default;
     Struct_Array_Field_SizedElement_VariableSize_Padded_(Struct_Array_Field_SizedElement_VariableSize_Padded_&&) = default;
@@ -8717,7 +8622,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -8736,7 +8642,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 17;
     }
 
@@ -8778,24 +8684,23 @@ protected:
 
 };
 
-class Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder {
 public:
-    ~Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder() override = default;
     Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder() = default;
     explicit Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder(Struct_Array_Field_SizedElement_VariableSize_Padded_ s) : s_(std::move(s)) {}
     Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder(Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder const&) = default;
     Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder(Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder&&) = default;
     Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder& operator=(Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 17;
     }
 
@@ -8804,9 +8709,8 @@ public:
     Struct_Array_Field_SizedElement_VariableSize_Padded_ s_;
 };
 
-class Struct_Array_Field_UnsizedElement_VariableCount_Padded_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableCount_Padded_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableCount_Padded_() override = default;
     Struct_Array_Field_UnsizedElement_VariableCount_Padded_() = default;
     Struct_Array_Field_UnsizedElement_VariableCount_Padded_(Struct_Array_Field_UnsizedElement_VariableCount_Padded_ const&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount_Padded_(Struct_Array_Field_UnsizedElement_VariableCount_Padded_&&) = default;
@@ -8841,14 +8745,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         size_t array_start = output.size();
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
@@ -8861,7 +8766,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 17;
     }
 
@@ -8903,24 +8808,23 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder() override = default;
     Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder() = default;
     explicit Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder(Struct_Array_Field_UnsizedElement_VariableCount_Padded_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder(Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder const&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder(Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder&&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder& operator=(Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 17;
     }
 
@@ -8929,9 +8833,8 @@ public:
     Struct_Array_Field_UnsizedElement_VariableCount_Padded_ s_;
 };
 
-class Struct_Optional_Scalar_Field_ : public pdl::packet::Builder {
+class Struct_Optional_Scalar_Field_ {
 public:
-    ~Struct_Optional_Scalar_Field_() override = default;
     Struct_Optional_Scalar_Field_() = default;
     Struct_Optional_Scalar_Field_(Struct_Optional_Scalar_Field_ const&) = default;
     Struct_Optional_Scalar_Field_(Struct_Optional_Scalar_Field_&&) = default;
@@ -8966,7 +8869,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -8988,7 +8892,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 3 : 0) + (b_.has_value() ? 4 : 0);
     }
 
@@ -9031,25 +8935,24 @@ protected:
 
 };
 
-class Struct_Optional_Scalar_FieldBuilder : public pdl::packet::Builder {
+class Struct_Optional_Scalar_FieldBuilder {
 public:
-    ~Struct_Optional_Scalar_FieldBuilder() override = default;
     Struct_Optional_Scalar_FieldBuilder() = default;
     explicit Struct_Optional_Scalar_FieldBuilder(Struct_Optional_Scalar_Field_ s) : s_(std::move(s)) {}
     Struct_Optional_Scalar_FieldBuilder(Struct_Optional_Scalar_FieldBuilder const&) = default;
     Struct_Optional_Scalar_FieldBuilder(Struct_Optional_Scalar_FieldBuilder&&) = default;
     Struct_Optional_Scalar_FieldBuilder& operator=(Struct_Optional_Scalar_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -9057,9 +8960,8 @@ public:
     Struct_Optional_Scalar_Field_ s_;
 };
 
-class Struct_Optional_Enum_Field_ : public pdl::packet::Builder {
+class Struct_Optional_Enum_Field_ {
 public:
-    ~Struct_Optional_Enum_Field_() override = default;
     Struct_Optional_Enum_Field_() = default;
     Struct_Optional_Enum_Field_(Struct_Optional_Enum_Field_ const&) = default;
     Struct_Optional_Enum_Field_(Struct_Optional_Enum_Field_&&) = default;
@@ -9102,7 +9004,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -9121,7 +9024,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 2 : 0) + (b_.has_value() ? 2 : 0);
     }
 
@@ -9164,25 +9067,24 @@ protected:
 
 };
 
-class Struct_Optional_Enum_FieldBuilder : public pdl::packet::Builder {
+class Struct_Optional_Enum_FieldBuilder {
 public:
-    ~Struct_Optional_Enum_FieldBuilder() override = default;
     Struct_Optional_Enum_FieldBuilder() = default;
     explicit Struct_Optional_Enum_FieldBuilder(Struct_Optional_Enum_Field_ s) : s_(std::move(s)) {}
     Struct_Optional_Enum_FieldBuilder(Struct_Optional_Enum_FieldBuilder const&) = default;
     Struct_Optional_Enum_FieldBuilder(Struct_Optional_Enum_FieldBuilder&&) = default;
     Struct_Optional_Enum_FieldBuilder& operator=(Struct_Optional_Enum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -9190,9 +9092,8 @@ public:
     Struct_Optional_Enum_Field_ s_;
 };
 
-class Struct_Optional_Struct_Field_ : public pdl::packet::Builder {
+class Struct_Optional_Struct_Field_ {
 public:
-    ~Struct_Optional_Struct_Field_() override = default;
     Struct_Optional_Struct_Field_() = default;
     Struct_Optional_Struct_Field_(Struct_Optional_Struct_Field_ const&) = default;
     Struct_Optional_Struct_Field_(Struct_Optional_Struct_Field_&&) = default;
@@ -9227,7 +9128,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -9238,20 +9140,20 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(c0)) | (static_cast<uint8_t>(c1) << 1));
         if (a_.has_value()) {
-            if (!a_->Serialize(output)) {
+            if (!a_->Encode(output)) {
                 return false;
             }
         }
         if (b_.has_value()) {
-            if (!b_->Serialize(output)) {
+            if (!b_->Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? b_->GetSize() : 0);
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? b_->EncodedSize() : 0);
     }
 
     std::string ToString() const { return ""; }
@@ -9293,25 +9195,24 @@ protected:
 
 };
 
-class Struct_Optional_Struct_FieldBuilder : public pdl::packet::Builder {
+class Struct_Optional_Struct_FieldBuilder {
 public:
-    ~Struct_Optional_Struct_FieldBuilder() override = default;
     Struct_Optional_Struct_FieldBuilder() = default;
     explicit Struct_Optional_Struct_FieldBuilder(Struct_Optional_Struct_Field_ s) : s_(std::move(s)) {}
     Struct_Optional_Struct_FieldBuilder(Struct_Optional_Struct_FieldBuilder const&) = default;
     Struct_Optional_Struct_FieldBuilder(Struct_Optional_Struct_FieldBuilder&&) = default;
     Struct_Optional_Struct_FieldBuilder& operator=(Struct_Optional_Struct_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -9385,17 +9286,16 @@ protected:
 
 };
 
-class Enum_Incomplete_Truncated_ClosedBuilder : public pdl::packet::Builder {
+class Enum_Incomplete_Truncated_ClosedBuilder {
 public:
-    ~Enum_Incomplete_Truncated_ClosedBuilder() override = default;
     Enum_Incomplete_Truncated_ClosedBuilder() = default;
     explicit Enum_Incomplete_Truncated_ClosedBuilder(Enum_Incomplete_Truncated_Closed_ e) : e_(std::move(e)) {}
     Enum_Incomplete_Truncated_ClosedBuilder(Enum_Incomplete_Truncated_ClosedBuilder const&) = default;
     Enum_Incomplete_Truncated_ClosedBuilder(Enum_Incomplete_Truncated_ClosedBuilder&&) = default;
     Enum_Incomplete_Truncated_ClosedBuilder& operator=(Enum_Incomplete_Truncated_ClosedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -9406,7 +9306,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -9467,17 +9367,16 @@ protected:
 
 };
 
-class Enum_Incomplete_Truncated_OpenBuilder : public pdl::packet::Builder {
+class Enum_Incomplete_Truncated_OpenBuilder {
 public:
-    ~Enum_Incomplete_Truncated_OpenBuilder() override = default;
     Enum_Incomplete_Truncated_OpenBuilder() = default;
     explicit Enum_Incomplete_Truncated_OpenBuilder(Enum_Incomplete_Truncated_Open_ e) : e_(std::move(e)) {}
     Enum_Incomplete_Truncated_OpenBuilder(Enum_Incomplete_Truncated_OpenBuilder const&) = default;
     Enum_Incomplete_Truncated_OpenBuilder(Enum_Incomplete_Truncated_OpenBuilder&&) = default;
     Enum_Incomplete_Truncated_OpenBuilder& operator=(Enum_Incomplete_Truncated_OpenBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -9485,7 +9384,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -9559,17 +9458,16 @@ protected:
 
 };
 
-class Enum_Incomplete_Truncated_Closed_WithRangeBuilder : public pdl::packet::Builder {
+class Enum_Incomplete_Truncated_Closed_WithRangeBuilder {
 public:
-    ~Enum_Incomplete_Truncated_Closed_WithRangeBuilder() override = default;
     Enum_Incomplete_Truncated_Closed_WithRangeBuilder() = default;
     explicit Enum_Incomplete_Truncated_Closed_WithRangeBuilder(Enum_Incomplete_Truncated_Closed_WithRange_ e) : e_(std::move(e)) {}
     Enum_Incomplete_Truncated_Closed_WithRangeBuilder(Enum_Incomplete_Truncated_Closed_WithRangeBuilder const&) = default;
     Enum_Incomplete_Truncated_Closed_WithRangeBuilder(Enum_Incomplete_Truncated_Closed_WithRangeBuilder&&) = default;
     Enum_Incomplete_Truncated_Closed_WithRangeBuilder& operator=(Enum_Incomplete_Truncated_Closed_WithRangeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -9580,7 +9478,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -9645,17 +9543,16 @@ protected:
 
 };
 
-class Enum_Incomplete_Truncated_Open_WithRangeBuilder : public pdl::packet::Builder {
+class Enum_Incomplete_Truncated_Open_WithRangeBuilder {
 public:
-    ~Enum_Incomplete_Truncated_Open_WithRangeBuilder() override = default;
     Enum_Incomplete_Truncated_Open_WithRangeBuilder() = default;
     explicit Enum_Incomplete_Truncated_Open_WithRangeBuilder(Enum_Incomplete_Truncated_Open_WithRange_ e) : e_(std::move(e)) {}
     Enum_Incomplete_Truncated_Open_WithRangeBuilder(Enum_Incomplete_Truncated_Open_WithRangeBuilder const&) = default;
     Enum_Incomplete_Truncated_Open_WithRangeBuilder(Enum_Incomplete_Truncated_Open_WithRangeBuilder&&) = default;
     Enum_Incomplete_Truncated_Open_WithRangeBuilder& operator=(Enum_Incomplete_Truncated_Open_WithRangeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -9663,7 +9560,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -9736,17 +9633,16 @@ protected:
 
 };
 
-class Enum_Complete_TruncatedBuilder : public pdl::packet::Builder {
+class Enum_Complete_TruncatedBuilder {
 public:
-    ~Enum_Complete_TruncatedBuilder() override = default;
     Enum_Complete_TruncatedBuilder() = default;
     explicit Enum_Complete_TruncatedBuilder(Enum_Complete_Truncated_ e) : e_(std::move(e)) {}
     Enum_Complete_TruncatedBuilder(Enum_Complete_TruncatedBuilder const&) = default;
     Enum_Complete_TruncatedBuilder(Enum_Complete_TruncatedBuilder&&) = default;
     Enum_Complete_TruncatedBuilder& operator=(Enum_Complete_TruncatedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -9754,7 +9650,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -9819,17 +9715,16 @@ protected:
 
 };
 
-class Enum_Complete_Truncated_WithRangeBuilder : public pdl::packet::Builder {
+class Enum_Complete_Truncated_WithRangeBuilder {
 public:
-    ~Enum_Complete_Truncated_WithRangeBuilder() override = default;
     Enum_Complete_Truncated_WithRangeBuilder() = default;
     explicit Enum_Complete_Truncated_WithRangeBuilder(Enum_Complete_Truncated_WithRange_ e) : e_(std::move(e)) {}
     Enum_Complete_Truncated_WithRangeBuilder(Enum_Complete_Truncated_WithRangeBuilder const&) = default;
     Enum_Complete_Truncated_WithRangeBuilder(Enum_Complete_Truncated_WithRangeBuilder&&) = default;
     Enum_Complete_Truncated_WithRangeBuilder& operator=(Enum_Complete_Truncated_WithRangeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -9837,7 +9732,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -9899,22 +9794,21 @@ protected:
 
 };
 
-class Enum_Complete_WithRangeBuilder : public pdl::packet::Builder {
+class Enum_Complete_WithRangeBuilder {
 public:
-    ~Enum_Complete_WithRangeBuilder() override = default;
     Enum_Complete_WithRangeBuilder() = default;
     explicit Enum_Complete_WithRangeBuilder(Enum_Complete_WithRange_ e) : e_(std::move(e)) {}
     Enum_Complete_WithRangeBuilder(Enum_Complete_WithRangeBuilder const&) = default;
     Enum_Complete_WithRangeBuilder(Enum_Complete_WithRangeBuilder&&) = default;
     Enum_Complete_WithRangeBuilder& operator=(Enum_Complete_WithRangeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -10030,9 +9924,8 @@ inline std::string Enum_DefaultOnly_ToString(Enum_DefaultOnly_ tag) {
            std::to_string(uint8_t(tag)) + ")");
 }
 
-class FixedStruct : public pdl::packet::Builder {
+class FixedStruct {
 public:
-    ~FixedStruct() override = default;
     FixedStruct() = default;
     FixedStruct(FixedStruct const&) = default;
     FixedStruct(FixedStruct&&) = default;
@@ -10055,12 +9948,13 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(0x42)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1;
     }
 
@@ -10109,17 +10003,16 @@ protected:
 
 };
 
-class Packet_Reserved_Only_ChunkBuilder : public pdl::packet::Builder {
+class Packet_Reserved_Only_ChunkBuilder {
 public:
-    ~Packet_Reserved_Only_ChunkBuilder() override = default;
     Packet_Reserved_Only_ChunkBuilder() = default;
     explicit Packet_Reserved_Only_ChunkBuilder(uint8_t a, uint8_t b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Reserved_Only_ChunkBuilder(Packet_Reserved_Only_ChunkBuilder const&) = default;
     Packet_Reserved_Only_ChunkBuilder(Packet_Reserved_Only_ChunkBuilder&&) = default;
     Packet_Reserved_Only_ChunkBuilder& operator=(Packet_Reserved_Only_ChunkBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         pdl::packet::write_le<uint8_t, 1>(output, 0);
         pdl::packet::write_le<uint16_t, 2>(output, 0);
@@ -10127,7 +10020,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 5;
     }
 
@@ -10199,17 +10092,16 @@ protected:
 
 };
 
-class Packet_Scalar_Field_AllWidthsBuilder : public pdl::packet::Builder {
+class Packet_Scalar_Field_AllWidthsBuilder {
 public:
-    ~Packet_Scalar_Field_AllWidthsBuilder() override = default;
     Packet_Scalar_Field_AllWidthsBuilder() = default;
     explicit Packet_Scalar_Field_AllWidthsBuilder(uint8_t a, uint16_t b, uint32_t c, uint32_t d, uint64_t e, uint64_t f, uint64_t g, uint64_t h) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), d_(std::move(d)), e_(std::move(e)), f_(std::move(f)), g_(std::move(g)), h_(std::move(h)) {}
     Packet_Scalar_Field_AllWidthsBuilder(Packet_Scalar_Field_AllWidthsBuilder const&) = default;
     Packet_Scalar_Field_AllWidthsBuilder(Packet_Scalar_Field_AllWidthsBuilder&&) = default;
     Packet_Scalar_Field_AllWidthsBuilder& operator=(Packet_Scalar_Field_AllWidthsBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         if (c_ > 0xffffff) {
@@ -10233,7 +10125,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 36;
     }
 
@@ -10297,17 +10189,16 @@ protected:
 
 };
 
-class Packet_Bitfield_Chunk_WidthsBuilder : public pdl::packet::Builder {
+class Packet_Bitfield_Chunk_WidthsBuilder {
 public:
-    ~Packet_Bitfield_Chunk_WidthsBuilder() override = default;
     Packet_Bitfield_Chunk_WidthsBuilder() = default;
     explicit Packet_Bitfield_Chunk_WidthsBuilder(uint8_t a, uint32_t b, uint8_t c, uint64_t d) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), d_(std::move(d)) {}
     Packet_Bitfield_Chunk_WidthsBuilder(Packet_Bitfield_Chunk_WidthsBuilder const&) = default;
     Packet_Bitfield_Chunk_WidthsBuilder(Packet_Bitfield_Chunk_WidthsBuilder&&) = default;
     Packet_Bitfield_Chunk_WidthsBuilder& operator=(Packet_Bitfield_Chunk_WidthsBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (a_ > 0xf) {
             return false;
         }
@@ -10325,7 +10216,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 8;
     }
 
@@ -10375,17 +10266,16 @@ protected:
 
 };
 
-class Packet_Enum24_FieldBuilder : public pdl::packet::Builder {
+class Packet_Enum24_FieldBuilder {
 public:
-    ~Packet_Enum24_FieldBuilder() override = default;
     Packet_Enum24_FieldBuilder() = default;
     explicit Packet_Enum24_FieldBuilder(Enum24 a) : a_(std::move(a)) {}
     Packet_Enum24_FieldBuilder(Packet_Enum24_FieldBuilder const&) = default;
     Packet_Enum24_FieldBuilder(Packet_Enum24_FieldBuilder&&) = default;
     Packet_Enum24_FieldBuilder& operator=(Packet_Enum24_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (uint32_t(a_) > 0xffffff) {
             return false;
         }
@@ -10396,7 +10286,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -10455,17 +10345,16 @@ protected:
 
 };
 
-class Packet_Enum_DefaultsBuilder : public pdl::packet::Builder {
+class Packet_Enum_DefaultsBuilder {
 public:
-    ~Packet_Enum_DefaultsBuilder() override = default;
     Packet_Enum_DefaultsBuilder() = default;
     explicit Packet_Enum_DefaultsBuilder(Enum_RangeFirst_NoTags_ a, Enum_RangeFirst_WithTags_ b, Enum_DefaultOnly_ c) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)) {}
     Packet_Enum_DefaultsBuilder(Packet_Enum_DefaultsBuilder const&) = default;
     Packet_Enum_DefaultsBuilder(Packet_Enum_DefaultsBuilder&&) = default;
     Packet_Enum_DefaultsBuilder& operator=(Packet_Enum_DefaultsBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (!IsValidEnum_RangeFirst_NoTags_(uint8_t(a_))) {
             return false;
         }
@@ -10478,7 +10367,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -10533,26 +10422,25 @@ protected:
 
 };
 
-class Packet_UnknownSizeStruct_Field_TrailingBuilder : public pdl::packet::Builder {
+class Packet_UnknownSizeStruct_Field_TrailingBuilder {
 public:
-    ~Packet_UnknownSizeStruct_Field_TrailingBuilder() override = default;
     Packet_UnknownSizeStruct_Field_TrailingBuilder() = default;
     explicit Packet_UnknownSizeStruct_Field_TrailingBuilder(UnknownSizeStruct a, uint16_t b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_UnknownSizeStruct_Field_TrailingBuilder(Packet_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
     Packet_UnknownSizeStruct_Field_TrailingBuilder(Packet_UnknownSizeStruct_Field_TrailingBuilder&&) = default;
     Packet_UnknownSizeStruct_Field_TrailingBuilder& operator=(Packet_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!a_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!a_.Encode(output)) {
             return false;
         }
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         return true;
     }
 
-    size_t GetSize() const override {
-        return 2 + a_.GetSize();
+    size_t EncodedSize() const {
+        return 2 + a_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -10561,9 +10449,8 @@ public:
     uint16_t b_{0};
 };
 
-class Struct_UnknownSizeStruct_Field_Trailing_ : public pdl::packet::Builder {
+class Struct_UnknownSizeStruct_Field_Trailing_ {
 public:
-    ~Struct_UnknownSizeStruct_Field_Trailing_() override = default;
     Struct_UnknownSizeStruct_Field_Trailing_() = default;
     Struct_UnknownSizeStruct_Field_Trailing_(Struct_UnknownSizeStruct_Field_Trailing_ const&) = default;
     Struct_UnknownSizeStruct_Field_Trailing_(Struct_UnknownSizeStruct_Field_Trailing_&&) = default;
@@ -10591,16 +10478,17 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        if (!a_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!a_.Encode(output)) {
             return false;
         }
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         return true;
     }
 
-    size_t GetSize() const override {
-        return 2 + a_.GetSize();
+    size_t EncodedSize() const {
+        return 2 + a_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -10642,25 +10530,24 @@ protected:
 
 };
 
-class Struct_UnknownSizeStruct_Field_TrailingBuilder : public pdl::packet::Builder {
+class Struct_UnknownSizeStruct_Field_TrailingBuilder {
 public:
-    ~Struct_UnknownSizeStruct_Field_TrailingBuilder() override = default;
     Struct_UnknownSizeStruct_Field_TrailingBuilder() = default;
     explicit Struct_UnknownSizeStruct_Field_TrailingBuilder(Struct_UnknownSizeStruct_Field_Trailing_ s) : s_(std::move(s)) {}
     Struct_UnknownSizeStruct_Field_TrailingBuilder(Struct_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
     Struct_UnknownSizeStruct_Field_TrailingBuilder(Struct_UnknownSizeStruct_Field_TrailingBuilder&&) = default;
     Struct_UnknownSizeStruct_Field_TrailingBuilder& operator=(Struct_UnknownSizeStruct_Field_TrailingBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -10709,17 +10596,16 @@ protected:
 
 };
 
-class Packet_Optional_OpenEnum_FieldBuilder : public pdl::packet::Builder {
+class Packet_Optional_OpenEnum_FieldBuilder {
 public:
-    ~Packet_Optional_OpenEnum_FieldBuilder() override = default;
     Packet_Optional_OpenEnum_FieldBuilder() = default;
     explicit Packet_Optional_OpenEnum_FieldBuilder(std::optional<OpenEnum16> a) : a_(std::move(a)) {}
     Packet_Optional_OpenEnum_FieldBuilder(Packet_Optional_OpenEnum_FieldBuilder const&) = default;
     Packet_Optional_OpenEnum_FieldBuilder(Packet_Optional_OpenEnum_FieldBuilder&&) = default;
     Packet_Optional_OpenEnum_FieldBuilder& operator=(Packet_Optional_OpenEnum_FieldBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -10731,7 +10617,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 2 : 0);
     }
 
@@ -10790,17 +10676,16 @@ protected:
 
 };
 
-class Packet_Optional_SharedFlagBuilder : public pdl::packet::Builder {
+class Packet_Optional_SharedFlagBuilder {
 public:
-    ~Packet_Optional_SharedFlagBuilder() override = default;
     Packet_Optional_SharedFlagBuilder() = default;
     explicit Packet_Optional_SharedFlagBuilder(std::optional<uint8_t> a, std::optional<uint16_t> b) : a_(std::move(a)), b_(std::move(b)) {}
     Packet_Optional_SharedFlagBuilder(Packet_Optional_SharedFlagBuilder const&) = default;
     Packet_Optional_SharedFlagBuilder(Packet_Optional_SharedFlagBuilder&&) = default;
     Packet_Optional_SharedFlagBuilder& operator=(Packet_Optional_SharedFlagBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -10818,7 +10703,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? 2 : 0);
     }
 
@@ -10874,17 +10759,16 @@ protected:
 
 };
 
-class Packet_Array_Field_OpenEnumElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_OpenEnumElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_OpenEnumElement_VariableCountBuilder() override = default;
     Packet_Array_Field_OpenEnumElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_OpenEnumElement_VariableCountBuilder(std::vector<OpenEnum16> array) : array_(std::move(array)) {}
     Packet_Array_Field_OpenEnumElement_VariableCountBuilder(Packet_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_OpenEnumElement_VariableCountBuilder(Packet_Array_Field_OpenEnumElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_OpenEnumElement_VariableCountBuilder& operator=(Packet_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
@@ -10895,7 +10779,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -10904,9 +10788,8 @@ public:
     std::vector<OpenEnum16> array_;
 };
 
-class Struct_Array_Field_OpenEnumElement_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_OpenEnumElement_VariableCount_ {
 public:
-    ~Struct_Array_Field_OpenEnumElement_VariableCount_() override = default;
     Struct_Array_Field_OpenEnumElement_VariableCount_() = default;
     Struct_Array_Field_OpenEnumElement_VariableCount_(Struct_Array_Field_OpenEnumElement_VariableCount_ const&) = default;
     Struct_Array_Field_OpenEnumElement_VariableCount_(Struct_Array_Field_OpenEnumElement_VariableCount_&&) = default;
@@ -10934,7 +10817,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
@@ -10945,7 +10829,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size();
     }
 
@@ -10987,25 +10871,24 @@ protected:
 
 };
 
-class Struct_Array_Field_OpenEnumElement_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_OpenEnumElement_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_OpenEnumElement_VariableCountBuilder() override = default;
     Struct_Array_Field_OpenEnumElement_VariableCountBuilder() = default;
     explicit Struct_Array_Field_OpenEnumElement_VariableCountBuilder(Struct_Array_Field_OpenEnumElement_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_OpenEnumElement_VariableCountBuilder(Struct_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
     Struct_Array_Field_OpenEnumElement_VariableCountBuilder(Struct_Array_Field_OpenEnumElement_VariableCountBuilder&&) = default;
     Struct_Array_Field_OpenEnumElement_VariableCountBuilder& operator=(Struct_Array_Field_OpenEnumElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -11055,24 +10938,23 @@ protected:
 
 };
 
-class Packet_Array_Field_Scalar24Element_UnknownSizeBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_Scalar24Element_UnknownSizeBuilder {
 public:
-    ~Packet_Array_Field_Scalar24Element_UnknownSizeBuilder() override = default;
     Packet_Array_Field_Scalar24Element_UnknownSizeBuilder() = default;
     explicit Packet_Array_Field_Scalar24Element_UnknownSizeBuilder(std::vector<uint32_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_Scalar24Element_UnknownSizeBuilder(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder const&) = default;
     Packet_Array_Field_Scalar24Element_UnknownSizeBuilder(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder&&) = default;
     Packet_Array_Field_Scalar24Element_UnknownSizeBuilder& operator=(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint32_t, 3>(output, uint32_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3 * array_.size();
     }
 
@@ -11081,9 +10963,8 @@ public:
     std::vector<uint32_t> array_;
 };
 
-class Struct_Array_Field_Scalar64Element_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_Scalar64Element_ConstantSize_ {
 public:
-    ~Struct_Array_Field_Scalar64Element_ConstantSize_() override = default;
     Struct_Array_Field_Scalar64Element_ConstantSize_() = default;
     Struct_Array_Field_Scalar64Element_ConstantSize_(Struct_Array_Field_Scalar64Element_ConstantSize_ const&) = default;
     Struct_Array_Field_Scalar64Element_ConstantSize_(Struct_Array_Field_Scalar64Element_ConstantSize_&&) = default;
@@ -11106,14 +10987,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         for (auto const& element : array_) {
             pdl::packet::write_le<uint64_t, 8>(output, uint64_t(element));
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 16;
     }
 
@@ -11155,24 +11037,23 @@ protected:
 
 };
 
-class Struct_Array_Field_Scalar64Element_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_Scalar64Element_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_Scalar64Element_ConstantSizeBuilder() override = default;
     Struct_Array_Field_Scalar64Element_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_Scalar64Element_ConstantSizeBuilder(Struct_Array_Field_Scalar64Element_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_Scalar64Element_ConstantSizeBuilder(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_Scalar64Element_ConstantSizeBuilder(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_Scalar64Element_ConstantSizeBuilder& operator=(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 16;
     }
 
@@ -11226,17 +11107,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_SizeModifierBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_SizeModifierBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_SizeModifierBuilder() override = default;
     Packet_Array_Field_ByteElement_SizeModifierBuilder() = default;
     explicit Packet_Array_Field_ByteElement_SizeModifierBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
     Packet_Array_Field_ByteElement_SizeModifierBuilder(Packet_Array_Field_ByteElement_SizeModifierBuilder const&) = default;
     Packet_Array_Field_ByteElement_SizeModifierBuilder(Packet_Array_Field_ByteElement_SizeModifierBuilder&&) = default;
     Packet_Array_Field_ByteElement_SizeModifierBuilder& operator=(Packet_Array_Field_ByteElement_SizeModifierBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         array_size = array_size +2;
         if (array_size > 0xff) {
@@ -11247,7 +11127,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -11306,17 +11186,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder() override = default;
     Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder() = default;
     explicit Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder(std::array<uint8_t, 2> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
     Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder const&) = default;
     Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder&&) = default;
     Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder& operator=(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 4) { return false; }
         output.insert(output.end(), array_.cbegin(), array_.cend());
         output.insert(output.end(), 4 - array_.size(), 0);
@@ -11324,7 +11203,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 5;
     }
 
@@ -11389,17 +11268,16 @@ protected:
 
 };
 
-class Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder {
 public:
-    ~Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder() override = default;
     Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder() = default;
     explicit Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder(std::vector<uint8_t> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
     Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder const&) = default;
     Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder&&) = default;
     Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder& operator=(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xff) {
             return false;
@@ -11412,7 +11290,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 6;
     }
 
@@ -11485,30 +11363,29 @@ protected:
 
 };
 
-class Packet_Array_Field_FixedStructElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_FixedStructElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_FixedStructElement_VariableCountBuilder() override = default;
     Packet_Array_Field_FixedStructElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_FixedStructElement_VariableCountBuilder(std::vector<FixedStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_FixedStructElement_VariableCountBuilder(Packet_Array_Field_FixedStructElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_FixedStructElement_VariableCountBuilder(Packet_Array_Field_FixedStructElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_FixedStructElement_VariableCountBuilder& operator=(Packet_Array_Field_FixedStructElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size();
     }
 
@@ -11596,30 +11473,29 @@ protected:
 
 };
 
-class Packet_Array_Field_ChildStructElement_VariableCountBuilder : public pdl::packet::Builder {
+class Packet_Array_Field_ChildStructElement_VariableCountBuilder {
 public:
-    ~Packet_Array_Field_ChildStructElement_VariableCountBuilder() override = default;
     Packet_Array_Field_ChildStructElement_VariableCountBuilder() = default;
     explicit Packet_Array_Field_ChildStructElement_VariableCountBuilder(std::vector<Struct_Child_> array) : array_(std::move(array)) {}
     Packet_Array_Field_ChildStructElement_VariableCountBuilder(Packet_Array_Field_ChildStructElement_VariableCountBuilder const&) = default;
     Packet_Array_Field_ChildStructElement_VariableCountBuilder(Packet_Array_Field_ChildStructElement_VariableCountBuilder&&) = default;
     Packet_Array_Field_ChildStructElement_VariableCountBuilder& operator=(Packet_Array_Field_ChildStructElement_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 5 * array_.size();
     }
 
@@ -11628,9 +11504,8 @@ public:
     std::vector<Struct_Child_> array_;
 };
 
-class Struct_Array_Field_VariableElementSize_ConstantSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_ConstantSize_ {
 public:
-    ~Struct_Array_Field_VariableElementSize_ConstantSize_() override = default;
     Struct_Array_Field_VariableElementSize_ConstantSize_() = default;
     Struct_Array_Field_VariableElementSize_ConstantSize_(Struct_Array_Field_VariableElementSize_ConstantSize_ const&) = default;
     Struct_Array_Field_VariableElementSize_ConstantSize_(Struct_Array_Field_VariableElementSize_ConstantSize_&&) = default;
@@ -11668,10 +11543,11 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -11680,15 +11556,15 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -11729,25 +11605,24 @@ protected:
 
 };
 
-class Struct_Array_Field_VariableElementSize_ConstantSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_ConstantSizeBuilder {
 public:
-    ~Struct_Array_Field_VariableElementSize_ConstantSizeBuilder() override = default;
     Struct_Array_Field_VariableElementSize_ConstantSizeBuilder() = default;
     explicit Struct_Array_Field_VariableElementSize_ConstantSizeBuilder(Struct_Array_Field_VariableElementSize_ConstantSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_VariableElementSize_ConstantSizeBuilder(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder const&) = default;
     Struct_Array_Field_VariableElementSize_ConstantSizeBuilder(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder&&) = default;
     Struct_Array_Field_VariableElementSize_ConstantSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -11755,9 +11630,8 @@ public:
     Struct_Array_Field_VariableElementSize_ConstantSize_ s_;
 };
 
-class Struct_Array_Field_VariableElementSize_VariableSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_VariableSize_ {
 public:
-    ~Struct_Array_Field_VariableElementSize_VariableSize_() override = default;
     Struct_Array_Field_VariableElementSize_VariableSize_() = default;
     Struct_Array_Field_VariableElementSize_VariableSize_(Struct_Array_Field_VariableElementSize_VariableSize_ const&) = default;
     Struct_Array_Field_VariableElementSize_VariableSize_(Struct_Array_Field_VariableElementSize_VariableSize_&&) = default;
@@ -11801,18 +11675,19 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 0;
         for (auto const& elt : array_) {
-            array_size += elt.GetSize();
+            array_size += elt.EncodedSize();
         }
         if (array_size > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -11821,7 +11696,7 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
@@ -11829,8 +11704,8 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
-        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); }) + 1 * tail_.size();
+    size_t EncodedSize() const {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
     }
 
     std::string ToString() const { return ""; }
@@ -11872,25 +11747,24 @@ protected:
 
 };
 
-class Struct_Array_Field_VariableElementSize_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_VariableSizeBuilder {
 public:
-    ~Struct_Array_Field_VariableElementSize_VariableSizeBuilder() override = default;
     Struct_Array_Field_VariableElementSize_VariableSizeBuilder() = default;
     explicit Struct_Array_Field_VariableElementSize_VariableSizeBuilder(Struct_Array_Field_VariableElementSize_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_VariableElementSize_VariableSizeBuilder(Struct_Array_Field_VariableElementSize_VariableSizeBuilder const&) = default;
     Struct_Array_Field_VariableElementSize_VariableSizeBuilder(Struct_Array_Field_VariableElementSize_VariableSizeBuilder&&) = default;
     Struct_Array_Field_VariableElementSize_VariableSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -11898,9 +11772,8 @@ public:
     Struct_Array_Field_VariableElementSize_VariableSize_ s_;
 };
 
-class Struct_Array_Field_VariableElementSize_VariableCount_ : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_VariableCount_ {
 public:
-    ~Struct_Array_Field_VariableElementSize_VariableCount_() override = default;
     Struct_Array_Field_VariableElementSize_VariableCount_() = default;
     Struct_Array_Field_VariableElementSize_VariableCount_(Struct_Array_Field_VariableElementSize_VariableCount_ const&) = default;
     Struct_Array_Field_VariableElementSize_VariableCount_(Struct_Array_Field_VariableElementSize_VariableCount_&&) = default;
@@ -11943,14 +11816,15 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xf) {
             return false;
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -11959,7 +11833,7 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
@@ -11967,8 +11841,8 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
-        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); }) + 1 * tail_.size();
+    size_t EncodedSize() const {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
     }
 
     std::string ToString() const { return ""; }
@@ -12010,25 +11884,24 @@ protected:
 
 };
 
-class Struct_Array_Field_VariableElementSize_VariableCountBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_VariableCountBuilder {
 public:
-    ~Struct_Array_Field_VariableElementSize_VariableCountBuilder() override = default;
     Struct_Array_Field_VariableElementSize_VariableCountBuilder() = default;
     explicit Struct_Array_Field_VariableElementSize_VariableCountBuilder(Struct_Array_Field_VariableElementSize_VariableCount_ s) : s_(std::move(s)) {}
     Struct_Array_Field_VariableElementSize_VariableCountBuilder(Struct_Array_Field_VariableElementSize_VariableCountBuilder const&) = default;
     Struct_Array_Field_VariableElementSize_VariableCountBuilder(Struct_Array_Field_VariableElementSize_VariableCountBuilder&&) = default;
     Struct_Array_Field_VariableElementSize_VariableCountBuilder& operator=(Struct_Array_Field_VariableElementSize_VariableCountBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -12036,9 +11909,8 @@ public:
     Struct_Array_Field_VariableElementSize_VariableCount_ s_;
 };
 
-class Struct_Array_Field_VariableElementSize_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_UnknownSize_ {
 public:
-    ~Struct_Array_Field_VariableElementSize_UnknownSize_() override = default;
     Struct_Array_Field_VariableElementSize_UnknownSize_() = default;
     Struct_Array_Field_VariableElementSize_UnknownSize_(Struct_Array_Field_VariableElementSize_UnknownSize_ const&) = default;
     Struct_Array_Field_VariableElementSize_UnknownSize_(Struct_Array_Field_VariableElementSize_UnknownSize_&&) = default;
@@ -12075,10 +11947,11 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -12087,15 +11960,15 @@ public:
         }
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -12136,25 +12009,24 @@ protected:
 
 };
 
-class Struct_Array_Field_VariableElementSize_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Array_Field_VariableElementSize_UnknownSizeBuilder {
 public:
-    ~Struct_Array_Field_VariableElementSize_UnknownSizeBuilder() override = default;
     Struct_Array_Field_VariableElementSize_UnknownSizeBuilder() = default;
     explicit Struct_Array_Field_VariableElementSize_UnknownSizeBuilder(Struct_Array_Field_VariableElementSize_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Array_Field_VariableElementSize_UnknownSizeBuilder(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder const&) = default;
     Struct_Array_Field_VariableElementSize_UnknownSizeBuilder(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder&&) = default;
     Struct_Array_Field_VariableElementSize_UnknownSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -12234,24 +12106,23 @@ protected:
 
 };
 
-class Packet_Array_Field_VariableElementSize_VariableCount16Builder : public pdl::packet::Builder {
+class Packet_Array_Field_VariableElementSize_VariableCount16Builder {
 public:
-    ~Packet_Array_Field_VariableElementSize_VariableCount16Builder() override = default;
     Packet_Array_Field_VariableElementSize_VariableCount16Builder() = default;
     explicit Packet_Array_Field_VariableElementSize_VariableCount16Builder(std::vector<UnknownSizeStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_VariableElementSize_VariableCount16Builder(Packet_Array_Field_VariableElementSize_VariableCount16Builder const&) = default;
     Packet_Array_Field_VariableElementSize_VariableCount16Builder(Packet_Array_Field_VariableElementSize_VariableCount16Builder&&) = default;
     Packet_Array_Field_VariableElementSize_VariableCount16Builder& operator=(Packet_Array_Field_VariableElementSize_VariableCount16Builder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xffff) {
             return false;
         }
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(array_.size())));
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -12260,15 +12131,15 @@ public:
         }
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -12348,24 +12219,23 @@ protected:
 
 };
 
-class Packet_Array_Field_VariableElementSize_VariableCount32Builder : public pdl::packet::Builder {
+class Packet_Array_Field_VariableElementSize_VariableCount32Builder {
 public:
-    ~Packet_Array_Field_VariableElementSize_VariableCount32Builder() override = default;
     Packet_Array_Field_VariableElementSize_VariableCount32Builder() = default;
     explicit Packet_Array_Field_VariableElementSize_VariableCount32Builder(std::vector<UnknownSizeStruct> array) : array_(std::move(array)) {}
     Packet_Array_Field_VariableElementSize_VariableCount32Builder(Packet_Array_Field_VariableElementSize_VariableCount32Builder const&) = default;
     Packet_Array_Field_VariableElementSize_VariableCount32Builder(Packet_Array_Field_VariableElementSize_VariableCount32Builder&&) = default;
     Packet_Array_Field_VariableElementSize_VariableCount32Builder& operator=(Packet_Array_Field_VariableElementSize_VariableCount32Builder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xffffffff) {
             return false;
         }
         pdl::packet::write_le<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
-        size_t array_element_size = array_.empty() ? 0 : array_[0].GetSize();
+        size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
-            if (elt.GetSize() != array_element_size) {
+            if (elt.EncodedSize() != array_element_size) {
                 return false;
             }
         }
@@ -12374,15 +12244,15 @@ public:
         }
         pdl::packet::write_le<uint32_t, 4>(output, (static_cast<uint32_t>(array_element_size)));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 8 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 8 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -12390,9 +12260,8 @@ public:
     std::vector<UnknownSizeStruct> array_;
 };
 
-class Struct_Array_Field_UnsizedElement_VariableCount32_ : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableCount32_ {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableCount32_() override = default;
     Struct_Array_Field_UnsizedElement_VariableCount32_() = default;
     Struct_Array_Field_UnsizedElement_VariableCount32_(Struct_Array_Field_UnsizedElement_VariableCount32_ const&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount32_(Struct_Array_Field_UnsizedElement_VariableCount32_&&) = default;
@@ -12422,21 +12291,22 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xffffffff) {
             return false;
         }
         pdl::packet::write_le<uint32_t, 4>(output, (static_cast<uint32_t>(array_.size())));
         for (auto const& element : array_) {
-            if (!element.Serialize(output)) {
+            if (!element.Encode(output)) {
                 return false;
             }
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.GetSize(); });
+    size_t EncodedSize() const {
+        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
     }
 
     std::string ToString() const { return ""; }
@@ -12477,25 +12347,24 @@ protected:
 
 };
 
-class Struct_Array_Field_UnsizedElement_VariableCount32Builder : public pdl::packet::Builder {
+class Struct_Array_Field_UnsizedElement_VariableCount32Builder {
 public:
-    ~Struct_Array_Field_UnsizedElement_VariableCount32Builder() override = default;
     Struct_Array_Field_UnsizedElement_VariableCount32Builder() = default;
     explicit Struct_Array_Field_UnsizedElement_VariableCount32Builder(Struct_Array_Field_UnsizedElement_VariableCount32_ s) : s_(std::move(s)) {}
     Struct_Array_Field_UnsizedElement_VariableCount32Builder(Struct_Array_Field_UnsizedElement_VariableCount32Builder const&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount32Builder(Struct_Array_Field_UnsizedElement_VariableCount32Builder&&) = default;
     Struct_Array_Field_UnsizedElement_VariableCount32Builder& operator=(Struct_Array_Field_UnsizedElement_VariableCount32Builder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -12552,17 +12421,16 @@ protected:
     friend class ArraySizeChildView;
 };
 
-class ArraySizeParentBuilder : public pdl::packet::Builder {
+class ArraySizeParentBuilder {
 public:
-    ~ArraySizeParentBuilder() override = default;
     ArraySizeParentBuilder() = default;
     explicit ArraySizeParentBuilder(std::vector<uint8_t> array, std::vector<uint8_t> payload) : array_(std::move(array)), payload_(std::move(payload)) {}
     ArraySizeParentBuilder(ArraySizeParentBuilder const&) = default;
     ArraySizeParentBuilder(ArraySizeParentBuilder&&) = default;
     ArraySizeParentBuilder& operator=(ArraySizeParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xff) {
             return false;
@@ -12573,7 +12441,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 1 * array_.size() + payload_.size();
     }
 
@@ -12624,17 +12492,16 @@ protected:
 
 };
 
-class ArraySizeChildBuilder : public pdl::packet::Builder {
+class ArraySizeChildBuilder {
 public:
-    ~ArraySizeChildBuilder() override = default;
     ArraySizeChildBuilder() = default;
     explicit ArraySizeChildBuilder(std::vector<uint8_t> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
     ArraySizeChildBuilder(ArraySizeChildBuilder const&) = default;
     ArraySizeChildBuilder(ArraySizeChildBuilder&&) = default;
     ArraySizeChildBuilder& operator=(ArraySizeChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t array_size = 1 * array_.size();
         if (array_size > 0xff) {
             return false;
@@ -12645,7 +12512,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + 1 * array_.size();
     }
 
@@ -12707,17 +12574,16 @@ protected:
     friend class ArrayCountChildView;
 };
 
-class ArrayCountParentBuilder : public pdl::packet::Builder {
+class ArrayCountParentBuilder {
 public:
-    ~ArrayCountParentBuilder() override = default;
     ArrayCountParentBuilder() = default;
     explicit ArrayCountParentBuilder(std::vector<uint16_t> array, std::vector<uint8_t> payload) : array_(std::move(array)), payload_(std::move(payload)) {}
     ArrayCountParentBuilder(ArrayCountParentBuilder const&) = default;
     ArrayCountParentBuilder(ArrayCountParentBuilder&&) = default;
     ArrayCountParentBuilder& operator=(ArrayCountParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
@@ -12729,7 +12595,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + 2 * array_.size() + payload_.size();
     }
 
@@ -12787,17 +12653,16 @@ protected:
 
 };
 
-class ArrayCountChildBuilder : public pdl::packet::Builder {
+class ArrayCountChildBuilder {
 public:
-    ~ArrayCountChildBuilder() override = default;
     ArrayCountChildBuilder() = default;
     explicit ArrayCountChildBuilder(std::vector<uint16_t> array, uint8_t b) : array_(std::move(array)), b_(std::move(b)) {}
     ArrayCountChildBuilder(ArrayCountChildBuilder const&) = default;
     ArrayCountChildBuilder(ArrayCountChildBuilder&&) = default;
     ArrayCountChildBuilder& operator=(ArrayCountChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (array_.size() > 0xff) {
             return false;
         }
@@ -12809,7 +12674,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + 2 * array_.size();
     }
 
@@ -12862,17 +12727,16 @@ protected:
     friend class SizedParent_EmptyChildView;
 };
 
-class SizedParentBuilder : public pdl::packet::Builder {
+class SizedParentBuilder {
 public:
-    ~SizedParentBuilder() override = default;
     SizedParentBuilder() = default;
     explicit SizedParentBuilder(uint8_t a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     SizedParentBuilder(SizedParentBuilder const&) = default;
     SizedParentBuilder(SizedParentBuilder&&) = default;
     SizedParentBuilder& operator=(SizedParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         size_t SizedParent_payload_size = payload_.size();
         if (SizedParent_payload_size > 0xff) {
@@ -12883,7 +12747,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -12933,17 +12797,16 @@ protected:
 
 };
 
-class SizedParent_VariableChildBuilder : public pdl::packet::Builder {
+class SizedParent_VariableChildBuilder {
 public:
-    ~SizedParent_VariableChildBuilder() override = default;
     SizedParent_VariableChildBuilder() = default;
     explicit SizedParent_VariableChildBuilder(std::vector<uint8_t> array) : array_(std::move(array)) {}
     SizedParent_VariableChildBuilder(SizedParent_VariableChildBuilder const&) = default;
     SizedParent_VariableChildBuilder(SizedParent_VariableChildBuilder&&) = default;
     SizedParent_VariableChildBuilder& operator=(SizedParent_VariableChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         size_t SizedParent_payload_size = 1 * array_.size();
         if (SizedParent_payload_size > 0xff) {
@@ -12954,7 +12817,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + 1 * array_.size();
     }
 
@@ -13010,17 +12873,16 @@ protected:
 
 };
 
-class SizedParent_MixedChildBuilder : public pdl::packet::Builder {
+class SizedParent_MixedChildBuilder {
 public:
-    ~SizedParent_MixedChildBuilder() override = default;
     SizedParent_MixedChildBuilder() = default;
     explicit SizedParent_MixedChildBuilder(uint16_t b, std::vector<uint8_t> array) : b_(std::move(b)), array_(std::move(array)) {}
     SizedParent_MixedChildBuilder(SizedParent_MixedChildBuilder const&) = default;
     SizedParent_MixedChildBuilder(SizedParent_MixedChildBuilder&&) = default;
     SizedParent_MixedChildBuilder& operator=(SizedParent_MixedChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         size_t SizedParent_payload_size = 2 + 1 * array_.size();
         if (SizedParent_payload_size > 0xff) {
@@ -13032,7 +12894,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 4 + 1 * array_.size();
     }
 
@@ -13073,16 +12935,15 @@ protected:
 
 };
 
-class SizedParent_EmptyChildBuilder : public pdl::packet::Builder {
+class SizedParent_EmptyChildBuilder {
 public:
-    ~SizedParent_EmptyChildBuilder() override = default;
     SizedParent_EmptyChildBuilder() = default;
     SizedParent_EmptyChildBuilder(SizedParent_EmptyChildBuilder const&) = default;
     SizedParent_EmptyChildBuilder(SizedParent_EmptyChildBuilder&&) = default;
     SizedParent_EmptyChildBuilder& operator=(SizedParent_EmptyChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
         size_t SizedParent_payload_size = 0;
         if (SizedParent_payload_size > 0xff) {
@@ -13092,7 +12953,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2;
     }
 
@@ -13154,17 +13015,16 @@ protected:
     friend class PackedChildView;
 };
 
-class PackedParentBuilder : public pdl::packet::Builder {
+class PackedParentBuilder {
 public:
-    ~PackedParentBuilder() override = default;
     PackedParentBuilder() = default;
     explicit PackedParentBuilder(uint8_t a, Enum7 b, uint8_t c, std::vector<uint8_t> payload) : a_(std::move(a)), b_(std::move(b)), c_(std::move(c)), payload_(std::move(payload)) {}
     PackedParentBuilder(PackedParentBuilder const&) = default;
     PackedParentBuilder(PackedParentBuilder&&) = default;
     PackedParentBuilder& operator=(PackedParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (a_ > 0xf) {
             return false;
         }
@@ -13182,7 +13042,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -13238,17 +13098,16 @@ protected:
     friend class PackedGrandChildView;
 };
 
-class PackedChildBuilder : public pdl::packet::Builder {
+class PackedChildBuilder {
 public:
-    ~PackedChildBuilder() override = default;
     PackedChildBuilder() = default;
     explicit PackedChildBuilder(uint8_t c, uint8_t d) : c_(std::move(c)), d_(std::move(d)) {}
     PackedChildBuilder(PackedChildBuilder const&) = default;
     PackedChildBuilder(PackedChildBuilder&&) = default;
     PackedChildBuilder& operator=(PackedChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         if (c_ > 0x1f) {
             return false;
         }
@@ -13257,7 +13116,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -13301,23 +13160,22 @@ protected:
 
 };
 
-class PackedGrandChildBuilder : public pdl::packet::Builder {
+class PackedGrandChildBuilder {
 public:
-    ~PackedGrandChildBuilder() override = default;
     PackedGrandChildBuilder() = default;
     explicit PackedGrandChildBuilder(uint8_t d) : d_(std::move(d)) {}
     PackedGrandChildBuilder(PackedGrandChildBuilder const&) = default;
     PackedGrandChildBuilder(PackedGrandChildBuilder&&) = default;
     PackedGrandChildBuilder& operator=(PackedGrandChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(3) << 11));
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -13365,17 +13223,16 @@ protected:
     friend class ModifierChildView;
 };
 
-class ModifierParentBuilder : public pdl::packet::Builder {
+class ModifierParentBuilder {
 public:
-    ~ModifierParentBuilder() override = default;
     ModifierParentBuilder() = default;
     explicit ModifierParentBuilder(std::vector<uint8_t> payload) : payload_(std::move(payload)) {}
     ModifierParentBuilder(ModifierParentBuilder const&) = default;
     ModifierParentBuilder(ModifierParentBuilder&&) = default;
     ModifierParentBuilder& operator=(ModifierParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t ModifierParent_payload_size = payload_.size();
         ModifierParent_payload_size = ModifierParent_payload_size +2;
         if (ModifierParent_payload_size > 0xff) {
@@ -13386,7 +13243,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + payload_.size();
     }
 
@@ -13430,17 +13287,16 @@ protected:
 
 };
 
-class ModifierChildBuilder : public pdl::packet::Builder {
+class ModifierChildBuilder {
 public:
-    ~ModifierChildBuilder() override = default;
     ModifierChildBuilder() = default;
     explicit ModifierChildBuilder(uint16_t a) : a_(std::move(a)) {}
     ModifierChildBuilder(ModifierChildBuilder const&) = default;
     ModifierChildBuilder(ModifierChildBuilder&&) = default;
     ModifierChildBuilder& operator=(ModifierChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t ModifierParent_payload_size = 2;
         ModifierParent_payload_size = ModifierParent_payload_size +2;
         if (ModifierParent_payload_size > 0xff) {
@@ -13451,7 +13307,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -13500,23 +13356,22 @@ protected:
     friend class TrailingChildView;
 };
 
-class TrailingParentBuilder : public pdl::packet::Builder {
+class TrailingParentBuilder {
 public:
-    ~TrailingParentBuilder() override = default;
     TrailingParentBuilder() = default;
     explicit TrailingParentBuilder(std::vector<uint8_t> payload, uint16_t a) : payload_(std::move(payload)), a_(std::move(a)) {}
     TrailingParentBuilder(TrailingParentBuilder const&) = default;
     TrailingParentBuilder(TrailingParentBuilder&&) = default;
     TrailingParentBuilder& operator=(TrailingParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -13565,23 +13420,22 @@ protected:
 
 };
 
-class TrailingChildBuilder : public pdl::packet::Builder {
+class TrailingChildBuilder {
 public:
-    ~TrailingChildBuilder() override = default;
     TrailingChildBuilder() = default;
     explicit TrailingChildBuilder(uint16_t a, uint8_t b) : a_(std::move(a)), b_(std::move(b)) {}
     TrailingChildBuilder(TrailingChildBuilder const&) = default;
     TrailingChildBuilder(TrailingChildBuilder&&) = default;
     TrailingChildBuilder& operator=(TrailingChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         pdl::packet::write_le<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 3;
     }
 
@@ -13638,17 +13492,16 @@ protected:
     friend class OptionalChildView;
 };
 
-class OptionalParentBuilder : public pdl::packet::Builder {
+class OptionalParentBuilder {
 public:
-    ~OptionalParentBuilder() override = default;
     OptionalParentBuilder() = default;
     explicit OptionalParentBuilder(std::optional<uint16_t> a, std::vector<uint8_t> payload) : a_(std::move(a)), payload_(std::move(payload)) {}
     OptionalParentBuilder(OptionalParentBuilder const&) = default;
     OptionalParentBuilder(OptionalParentBuilder&&) = default;
     OptionalParentBuilder& operator=(OptionalParentBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -13661,7 +13514,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + (a_.has_value() ? 2 : 0) + payload_.size();
     }
 
@@ -13710,17 +13563,16 @@ protected:
 
 };
 
-class OptionalChildBuilder : public pdl::packet::Builder {
+class OptionalChildBuilder {
 public:
-    ~OptionalChildBuilder() override = default;
     OptionalChildBuilder() = default;
     explicit OptionalChildBuilder(std::optional<uint16_t> a, uint8_t b) : a_(std::move(a)), b_(std::move(b)) {}
     OptionalChildBuilder(OptionalChildBuilder const&) = default;
     OptionalChildBuilder(OptionalChildBuilder&&) = default;
     OptionalChildBuilder& operator=(OptionalChildBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -13733,7 +13585,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + (a_.has_value() ? 2 : 0);
     }
 
@@ -13743,9 +13595,8 @@ public:
     uint8_t b_{0};
 };
 
-class Struct_Payload_Field_VariableSize_ : public pdl::packet::Builder {
+class Struct_Payload_Field_VariableSize_ {
 public:
-    ~Struct_Payload_Field_VariableSize_() override = default;
     Struct_Payload_Field_VariableSize_() = default;
     Struct_Payload_Field_VariableSize_(Struct_Payload_Field_VariableSize_ const&) = default;
     Struct_Payload_Field_VariableSize_(Struct_Payload_Field_VariableSize_&&) = default;
@@ -13768,7 +13619,8 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         size_t Struct_Payload_Field_VariableSize__payload_size = payload_.size();
         if (Struct_Payload_Field_VariableSize__payload_size > 0xff) {
             return false;
@@ -13778,7 +13630,7 @@ public:
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 1 + payload_.size();
     }
 
@@ -13820,25 +13672,24 @@ protected:
 
 };
 
-class Struct_Payload_Field_VariableSizeBuilder : public pdl::packet::Builder {
+class Struct_Payload_Field_VariableSizeBuilder {
 public:
-    ~Struct_Payload_Field_VariableSizeBuilder() override = default;
     Struct_Payload_Field_VariableSizeBuilder() = default;
     explicit Struct_Payload_Field_VariableSizeBuilder(Struct_Payload_Field_VariableSize_ s) : s_(std::move(s)) {}
     Struct_Payload_Field_VariableSizeBuilder(Struct_Payload_Field_VariableSizeBuilder const&) = default;
     Struct_Payload_Field_VariableSizeBuilder(Struct_Payload_Field_VariableSizeBuilder&&) = default;
     Struct_Payload_Field_VariableSizeBuilder& operator=(Struct_Payload_Field_VariableSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }
@@ -13846,9 +13697,8 @@ public:
     Struct_Payload_Field_VariableSize_ s_;
 };
 
-class Struct_Payload_Field_UnknownSize_ : public pdl::packet::Builder {
+class Struct_Payload_Field_UnknownSize_ {
 public:
-    ~Struct_Payload_Field_UnknownSize_() override = default;
     Struct_Payload_Field_UnknownSize_() = default;
     Struct_Payload_Field_UnknownSize_(Struct_Payload_Field_UnknownSize_ const&) = default;
     Struct_Payload_Field_UnknownSize_(Struct_Payload_Field_UnknownSize_&&) = default;
@@ -13871,13 +13721,14 @@ public:
         return output;
     }
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
         output.insert(output.end(), payload_.begin(), payload_.end());
         pdl::packet::write_le<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
 
-    size_t GetSize() const override {
+    size_t EncodedSize() const {
         return 2 + payload_.size();
     }
 
@@ -13920,25 +13771,24 @@ protected:
 
 };
 
-class Struct_Payload_Field_UnknownSizeBuilder : public pdl::packet::Builder {
+class Struct_Payload_Field_UnknownSizeBuilder {
 public:
-    ~Struct_Payload_Field_UnknownSizeBuilder() override = default;
     Struct_Payload_Field_UnknownSizeBuilder() = default;
     explicit Struct_Payload_Field_UnknownSizeBuilder(Struct_Payload_Field_UnknownSize_ s) : s_(std::move(s)) {}
     Struct_Payload_Field_UnknownSizeBuilder(Struct_Payload_Field_UnknownSizeBuilder const&) = default;
     Struct_Payload_Field_UnknownSizeBuilder(Struct_Payload_Field_UnknownSizeBuilder&&) = default;
     Struct_Payload_Field_UnknownSizeBuilder& operator=(Struct_Payload_Field_UnknownSizeBuilder const&) = default;
 
-    bool Serialize(std::vector<uint8_t>& output) const override {
-        output.reserve(GetSize());
-        if (!s_.Serialize(output)) {
+    bool Encode(std::vector<uint8_t>& output) const {
+        output.reserve(output.size() + EncodedSize());
+        if (!s_.Encode(output)) {
             return false;
         }
         return true;
     }
 
-    size_t GetSize() const override {
-        return s_.GetSize();
+    size_t EncodedSize() const {
+        return s_.EncodedSize();
     }
 
     std::string ToString() const { return ""; }

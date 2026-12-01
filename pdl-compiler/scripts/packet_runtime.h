@@ -164,25 +164,4 @@ inline void write_be(std::vector<uint8_t>& output, T value) {
   }
 }
 
-/// Interface class for generated packet builders.
-class Builder {
- public:
-  virtual ~Builder() = default;
-
-  /// Method implemented by generated packet builders.
-  /// The packet fields are concatenated to the output vector.
-  virtual bool Serialize(std::vector<uint8_t>&) const { return true; }
-
-  /// Method implemented by generated packet builders.
-  /// Returns the size of the serialized packet in bytes.
-  virtual size_t GetSize() const { return 0; }
-
-  /// Helper method to serialize the packet to a byte vector.
-  virtual std::vector<uint8_t> SerializeToBytes() const {
-    std::vector<uint8_t> output;
-    Serialize(output);
-    return output;
-  }
-};
-
 }  // namespace pdl::packet
