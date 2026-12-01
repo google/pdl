@@ -7802,5 +7802,858 @@
         }
       }
     ]
+  },
+  {
+    "packet": "Packet_Scalar_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Packet_Enum_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000100", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Reserved_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Size_Field",
+    "tests": [
+      {"packed": "00000000000000071f1021222324", "expected_error": "LengthError"},
+      {"packed": "00000000000000071f10212223242500", "expected_error": "TrailingBytesError"},
+      {"packed": "00000000000000061f102122232425", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Count_Field",
+    "tests": [
+      {"packed": "00000000000000072c2f2e313033", "expected_error": "LengthError"},
+      {"packed": "00000000000000072c2f2e3130333200", "expected_error": "TrailingBytesError"},
+      {"packed": "00000000000000062c2f2e31303332", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_FixedScalar_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000700", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_FixedEnum_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000100", "expected_error": "TrailingBytesError"},
+      {"packed": "0000000000000000", "expected_error": "FixedValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Enum_Field_Packed",
+    "tests": [
+      {"packed": "c1", "expected_error": "LengthError"},
+      {"packed": "c10100", "expected_error": "TrailingBytesError"},
+      {"packed": "c100", "expected_error": "EnumValueError"},
+      {"packed": "c001", "expected_error": "EnumValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Payload_Field_VariableSize",
+    "tests": [
+      {"packed": "07434445464740", "expected_error": "LengthError"},
+      {"packed": "074344454647404900", "expected_error": "TrailingBytesError"},
+      {"packed": "0643444546474049", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Payload_Field_SizeModifier",
+    "tests": [
+      {"packed": "074a4b4c4d", "expected_error": "LengthError"},
+      {"packed": "074a4b4c4d4e00", "expected_error": "TrailingBytesError"},
+      {"packed": "064a4b4c4d4e", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Body_Field_VariableSize",
+    "tests": [
+      {"packed": "075d5e5f586162", "expected_error": "LengthError"},
+      {"packed": "075d5e5f5861626300", "expected_error": "TrailingBytesError"},
+      {"packed": "065d5e5f58616263", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_ScalarGroup_Field",
+    "tests": [
+      {"packed": "00", "expected_error": "LengthError"},
+      {"packed": "002a00", "expected_error": "TrailingBytesError"},
+      {"packed": "002b", "expected_error": "FixedValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_EnumGroup_Field",
+    "tests": [
+      {"packed": "aa", "expected_error": "LengthError"},
+      {"packed": "aabb00", "expected_error": "TrailingBytesError"},
+      {"packed": "ccdd", "expected_error": "FixedValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Struct_Field",
+    "tests": [
+      {"packed": "00037881", "expected_error": "LengthError"},
+      {"packed": "000378818200", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ByteElement_ConstantSize",
+    "tests": [
+      {"packed": "838485", "expected_error": "LengthError"},
+      {"packed": "8384858600", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ByteElement_VariableSize",
+    "tests": [
+      {"packed": "0f8780898a8b8c8d8e8f8891929394", "expected_error": "LengthError"},
+      {"packed": "0f8780898a8b8c8d8e8f88919293949500", "expected_error": "TrailingBytesError"},
+      {"packed": "0e8780898a8b8c8d8e8f889192939495", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ByteElement_VariableCount",
+    "tests": [
+      {"packed": "0f969790999a9b9c9d9e9f98a1a2a3", "expected_error": "LengthError"},
+      {"packed": "0f969790999a9b9c9d9e9f98a1a2a3a400", "expected_error": "TrailingBytesError"},
+      {"packed": "0e969790999a9b9c9d9e9f98a1a2a3a4", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ScalarElement_ConstantSize",
+    "tests": [
+      {"packed": "a541ad53ad65ad", "expected_error": "LengthError"},
+      {"packed": "a541ad53ad65ad7700", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ScalarElement_VariableSize",
+    "tests": [
+      {"packed": "0ead81b593b5a5b5b7b5c1bdd3bd", "expected_error": "LengthError"},
+      {"packed": "0ead81b593b5a5b5b7b5c1bdd3bde500", "expected_error": "TrailingBytesError"},
+      {"packed": "0fad81b593b5a5b5b7b5c1bdd3bde5", "expected_error": "LengthError"},
+      {"packed": "0dad81b593b5a5b5b7b5c1bdd3bde5", "expected_error": "ArraySizeError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ScalarElement_VariableCount",
+    "tests": [
+      {"packed": "0fbdf7be01c613c625c637c641ce53ce65ce77ce81d693d6a5d6b7d6c1de", "expected_error": "LengthError"},
+      {"packed": "0fbdf7be01c613c625c637c641ce53ce65ce77ce81d693d6a5d6b7d6c1ded300", "expected_error": "TrailingBytesError"},
+      {"packed": "0ebdf7be01c613c625c637c641ce53ce65ce77ce81d693d6a5d6b7d6c1ded3", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ScalarElement_UnknownSize",
+    "tests": [
+      {"packed": "dee5def7df", "expected_error": "ArraySizeError"},
+      {"packed": "dee5def7df0100", "expected_error": "ArraySizeError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_EnumElement_ConstantSize",
+    "tests": [
+      {"packed": "aabbccddaabbcc", "expected_error": "LengthError"},
+      {"packed": "aabbccddaabbccdd00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_EnumElement_VariableSize",
+    "tests": [
+      {"packed": "0eaabbccddaabbccddaabbccddaa", "expected_error": "LengthError"},
+      {"packed": "0eaabbccddaabbccddaabbccddaabb00", "expected_error": "TrailingBytesError"},
+      {"packed": "0faabbccddaabbccddaabbccddaabb", "expected_error": "LengthError"},
+      {"packed": "0daabbccddaabbccddaabbccddaabb", "expected_error": "ArraySizeError"},
+      {"packed": "0e0000ccddaabbccddaabbccddaabb", "expected_error": "EnumValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_EnumElement_VariableCount",
+    "tests": [
+      {"packed": "0faabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaa", "expected_error": "LengthError"},
+      {"packed": "0faabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabb00", "expected_error": "TrailingBytesError"},
+      {"packed": "0eaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabb", "expected_error": "TrailingBytesError"},
+      {"packed": "0f0000ccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabb", "expected_error": "EnumValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_EnumElement_UnknownSize",
+    "tests": [
+      {"packed": "aabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbcc", "expected_error": "ArraySizeError"},
+      {"packed": "aabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccdd00", "expected_error": "ArraySizeError"},
+      {"packed": "0000ccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccdd", "expected_error": "EnumValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_SizedElement_ConstantSize",
+    "tests": [
+      {"packed": "00ffe2", "expected_error": "LengthError"},
+      {"packed": "00ffe20000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_SizedElement_VariableSize",
+    "tests": [
+      {"packed": "0f00ffe400ffe500ffe600ffe700ff", "expected_error": "LengthError"},
+      {"packed": "0f00ffe400ffe500ffe600ffe700ffe000", "expected_error": "TrailingBytesError"},
+      {"packed": "0e00ffe400ffe500ffe600ffe700ffe0", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_SizedElement_VariableCount",
+    "tests": [
+      {"packed": "0f00ffea00ffeb00ffec00ffed00ff", "expected_error": "LengthError"},
+      {"packed": "0f00ffea00ffeb00ffec00ffed00ffee00", "expected_error": "TrailingBytesError"},
+      {"packed": "0e00ffea00ffeb00ffec00ffed00ffee", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_UnsizedElement_ConstantSize",
+    "tests": [
+      {"packed": "0003fbfcfd0003fef8", "expected_error": "LengthError"},
+      {"packed": "0003fbfcfd0003fef80100", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_UnsizedElement_VariableSize",
+    "tests": [
+      {"packed": "0f0003050607000300090a00030b0c", "expected_error": "LengthError"},
+      {"packed": "0f0003050607000300090a00030b0c0d00", "expected_error": "TrailingBytesError"},
+      {"packed": "0e0003050607000300090a00030b0c0d", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_UnsizedElement_VariableCount",
+    "tests": [
+      {"packed": "0f00031112130003141516000317101900031a1b1c00031d1e1f00031821220003232425", "expected_error": "LengthError"},
+      {"packed": "0f00031112130003141516000317101900031a1b1c00031d1e1f000318212200032324250000", "expected_error": "TrailingBytesError"},
+      {"packed": "0e00031112130003141516000317101900031a1b1c00031d1e1f0003182122000323242500", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_UnsizedElement_UnknownSize",
+    "tests": [
+      {"packed": "0003292a2b00032c2d2e00032f283100033233340003353637000330393a00033b3c3d00033e3f3800034142430003444546000347404900034a4b4c00034d4e4f0003485152000353545500035657", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_UnsizedElement_SizeModifier",
+    "tests": [
+      {"packed": "0d00035c5d5e00035f5861", "expected_error": "LengthError"},
+      {"packed": "0d00035c5d5e00035f58610000", "expected_error": "TrailingBytesError"},
+      {"packed": "0e00035c5d5e00035f586100", "expected_error": "LengthError"},
+      {"packed": "0c00035c5d5e00035f586100", "expected_error": "TrailingBytesError"},
+      {"packed": "0f00035c5d5e00035f586100", "expected_error": "LengthError"},
+      {"packed": "0000035c5d5e00035f586100", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_SizedElement_VariableSize_Padded",
+    "tests": [
+      {"packed": "00000000000000000000000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000000000000000000000000", "expected_error": "TrailingBytesError"},
+      {"packed": "0100000000000000000000000000000000", "expected_error": "ArraySizeError"},
+      {"packed": "0f00000000000000000000000000000000", "expected_error": "ArraySizeError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_UnsizedElement_VariableCount_Padded",
+    "tests": [
+      {"packed": "07000373747500037677700003797a7b", "expected_error": "LengthError"},
+      {"packed": "07000373747500037677700003797a7b0000", "expected_error": "TrailingBytesError"},
+      {"packed": "08000373747500037677700003797a7b00", "expected_error": "LengthError"},
+      {"packed": "ff000373747500037677700003797a7b00", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Packet_Optional_Scalar_Field",
+    "tests": [
+      {"packed": "02000000000000", "expected_error": "LengthError"},
+      {"packed": "020000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Optional_Enum_Field",
+    "tests": [
+      {"packed": "02aabbaa", "expected_error": "LengthError"},
+      {"packed": "02aabbaabb00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Optional_Struct_Field",
+    "tests": [
+      {"packed": "0200038780", "expected_error": "LengthError"},
+      {"packed": "02000387808900", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "ScalarParent",
+    "tests": [
+      {"packed": "0001", "expected_error": "LengthError", "packet": "ScalarChild_A"},
+      {"packed": "00010000", "expected_error": "TrailingBytesError", "packet": "ScalarChild_A"},
+      {"packed": "010100", "expected_error": "ConstraintValueError", "packet": "ScalarChild_A"},
+      {"packed": "000200", "expected_error": "LengthError", "packet": "ScalarChild_A"},
+      {"packed": "000000", "expected_error": "LengthError", "packet": "ScalarChild_A"},
+      {"packed": "00ff00", "expected_error": "LengthError", "packet": "ScalarChild_A"},
+      {"packed": "010200", "expected_error": "LengthError", "packet": "ScalarChild_B"},
+      {"packed": "0102000000", "expected_error": "TrailingBytesError", "packet": "ScalarChild_B"},
+      {"packed": "02020000", "expected_error": "ConstraintValueError", "packet": "ScalarChild_B"},
+      {"packed": "01030000", "expected_error": "LengthError", "packet": "ScalarChild_B"},
+      {"packed": "01010000", "expected_error": "LengthError", "packet": "ScalarChild_B"},
+      {"packed": "01ff0000", "expected_error": "LengthError", "packet": "ScalarChild_B"},
+      {"packed": "0201", "expected_error": "LengthError", "packet": "AliasedChild_A"},
+      {"packed": "02010000", "expected_error": "TrailingBytesError", "packet": "AliasedChild_A"},
+      {"packed": "030100", "expected_error": "ConstraintValueError", "packet": "AliasedChild_A"},
+      {"packed": "020200", "expected_error": "LengthError", "packet": "AliasedChild_A"},
+      {"packed": "020000", "expected_error": "TrailingBytesError", "packet": "AliasedChild_A"},
+      {"packed": "02ff00", "expected_error": "LengthError", "packet": "AliasedChild_A"},
+      {"packed": "030200", "expected_error": "LengthError", "packet": "AliasedChild_B"},
+      {"packed": "0302000000", "expected_error": "TrailingBytesError", "packet": "AliasedChild_B"},
+      {"packed": "04020000", "expected_error": "ConstraintValueError", "packet": "AliasedChild_B"},
+      {"packed": "03030000", "expected_error": "LengthError", "packet": "AliasedChild_B"},
+      {"packed": "03010000", "expected_error": "TrailingBytesError", "packet": "AliasedChild_B"},
+      {"packed": "03ff0000", "expected_error": "LengthError", "packet": "AliasedChild_B"},
+      {"packed": "04030112", "expected_error": "LengthError", "packet": "ScalarGrandChild_C"},
+      {"packed": "040301123400", "expected_error": "TrailingBytesError", "packet": "ScalarGrandChild_C"},
+      {"packed": "0503011234", "expected_error": "ConstraintValueError", "packet": "ScalarGrandChild_C"},
+      {"packed": "0404011234", "expected_error": "LengthError", "packet": "ScalarGrandChild_C"},
+      {"packed": "0402011234", "expected_error": "TrailingBytesError", "packet": "ScalarGrandChild_C"},
+      {"packed": "04ff011234", "expected_error": "LengthError", "packet": "ScalarGrandChild_C"},
+      {"packed": "0403021234", "expected_error": "ConstraintValueError", "packet": "ScalarGrandChild_C"},
+      {"packed": "0504030102", "expected_error": "LengthError", "packet": "ScalarChild_D"},
+      {"packed": "05040301020300", "expected_error": "TrailingBytesError", "packet": "ScalarChild_D"},
+      {"packed": "060403010203", "expected_error": "ConstraintValueError", "packet": "ScalarChild_D"},
+      {"packed": "050503010203", "expected_error": "LengthError", "packet": "ScalarChild_D"},
+      {"packed": "050303010203", "expected_error": "TrailingBytesError", "packet": "ScalarChild_D"},
+      {"packed": "05ff03010203", "expected_error": "LengthError", "packet": "ScalarChild_D"},
+      {"packed": "050404010203", "expected_error": "LengthError", "packet": "ScalarChild_D"},
+      {"packed": "050402010203", "expected_error": "TrailingBytesError", "packet": "ScalarChild_D"},
+      {"packed": "0504ff010203", "expected_error": "LengthError", "packet": "ScalarChild_D"},
+      {"packed": "05ffff010203", "expected_error": "LengthError", "packet": "ScalarChild_D"}
+    ]
+  },
+  {
+    "packet": "ConstrainedParent",
+    "tests": [
+      {"packed": "", "expected_error": "LengthError", "packet": "ConstrainedChild_A"},
+      {"packed": "0100", "expected_error": "TrailingBytesError", "packet": "ConstrainedChild_A"},
+      {"packed": "02", "expected_error": "ConstraintValueError", "packet": "ConstrainedChild_A"},
+      {"packed": "", "expected_error": "LengthError", "packet": "ConstrainedChild_B"},
+      {"packed": "0200", "expected_error": "TrailingBytesError", "packet": "ConstrainedChild_B"},
+      {"packed": "03", "expected_error": "ConstraintValueError", "packet": "ConstrainedChild_B"}
+    ]
+  },
+  {
+    "packet": "EnumParent",
+    "tests": [
+      {"packed": "aabb01", "expected_error": "LengthError", "packet": "EnumChild_A"},
+      {"packed": "aabb010000", "expected_error": "TrailingBytesError", "packet": "EnumChild_A"},
+      {"packed": "ccdd0100", "expected_error": "ConstraintValueError", "packet": "EnumChild_A"},
+      {"packed": "aabb0200", "expected_error": "LengthError", "packet": "EnumChild_A"},
+      {"packed": "aabb0000", "expected_error": "LengthError", "packet": "EnumChild_A"},
+      {"packed": "aabbff00", "expected_error": "LengthError", "packet": "EnumChild_A"},
+      {"packed": "ccdd0200", "expected_error": "LengthError", "packet": "EnumChild_B"},
+      {"packed": "ccdd02000000", "expected_error": "TrailingBytesError", "packet": "EnumChild_B"},
+      {"packed": "aabb020000", "expected_error": "ConstraintValueError", "packet": "EnumChild_B"},
+      {"packed": "ccdd030000", "expected_error": "LengthError", "packet": "EnumChild_B"},
+      {"packed": "ccdd010000", "expected_error": "LengthError", "packet": "EnumChild_B"},
+      {"packed": "ccddff0000", "expected_error": "LengthError", "packet": "EnumChild_B"}
+    ]
+  },
+  {
+    "packet": "Struct_Enum_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000100", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Reserved_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Size_Field",
+    "tests": [
+      {"packed": "00000000000000079e9fa0a1a2a3", "expected_error": "LengthError"},
+      {"packed": "00000000000000079e9fa0a1a2a3a400", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Count_Field",
+    "tests": [
+      {"packed": "0000000000000007adaeafa0b1b2", "expected_error": "LengthError"},
+      {"packed": "0000000000000007adaeafa0b1b2b300", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_FixedScalar_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000700", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_FixedEnum_Field",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000100", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_ScalarGroup_Field",
+    "tests": [
+      {"packed": "00", "expected_error": "LengthError"},
+      {"packed": "002a00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_EnumGroup_Field",
+    "tests": [
+      {"packed": "aa", "expected_error": "LengthError"},
+      {"packed": "aabb00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Struct_Field",
+    "tests": [
+      {"packed": "0003d0d1", "expected_error": "LengthError"},
+      {"packed": "0003d0d1d200", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Child_Field",
+    "tests": [
+      {"packed": "01000200", "expected_error": "LengthError"},
+      {"packed": "010002000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ByteElement_ConstantSize",
+    "tests": [
+      {"packed": "d3d4d5", "expected_error": "LengthError"},
+      {"packed": "d3d4d5d600", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ByteElement_VariableSize",
+    "tests": [
+      {"packed": "0fd7d8d9dadbdcdddedfe0e1e2e3e4", "expected_error": "LengthError"},
+      {"packed": "0fd7d8d9dadbdcdddedfe0e1e2e3e4e500", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ByteElement_VariableCount",
+    "tests": [
+      {"packed": "0fe6e7e8e9eaebecedeeeff0f1f2f3", "expected_error": "LengthError"},
+      {"packed": "0fe6e7e8e9eaebecedeeeff0f1f2f3f400", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ScalarElement_ConstantSize",
+    "tests": [
+      {"packed": "fe39febbff3dff", "expected_error": "LengthError"},
+      {"packed": "fe39febbff3dff8000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ScalarElement_VariableSize",
+    "tests": [
+      {"packed": "0e004200c4014601c8024a02cc03", "expected_error": "LengthError"},
+      {"packed": "0e004200c4014601c8024a02cc034e00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ScalarElement_VariableCount",
+    "tests": [
+      {"packed": "0f03d0045204d4055605d8065a06dc075e07e0086208e4096609e80a6a0a", "expected_error": "LengthError"},
+      {"packed": "0f03d0045204d4055605d8065a06dc075e07e0086208e4096609e80a6a0aec00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_ScalarElement_UnknownSize",
+    "tests": [
+      {"packed": "0b6e0bf00c", "expected_error": "ArraySizeError"},
+      {"packed": "0b6e0bf00c7200", "expected_error": "ArraySizeError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_EnumElement_ConstantSize",
+    "tests": [
+      {"packed": "aabbccddaabbcc", "expected_error": "LengthError"},
+      {"packed": "aabbccddaabbccdd00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_EnumElement_VariableSize",
+    "tests": [
+      {"packed": "0eaabbccddaabbccddaabbccddaa", "expected_error": "LengthError"},
+      {"packed": "0eaabbccddaabbccddaabbccddaabb00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_EnumElement_VariableCount",
+    "tests": [
+      {"packed": "0faabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaa", "expected_error": "LengthError"},
+      {"packed": "0faabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabb00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_EnumElement_UnknownSize",
+    "tests": [
+      {"packed": "aabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbcc", "expected_error": "ArraySizeError"},
+      {"packed": "aabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccddaabbccdd00", "expected_error": "ArraySizeError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_SizedElement_ConstantSize",
+    "tests": [
+      {"packed": "00ff33", "expected_error": "LengthError"},
+      {"packed": "00ff330000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_SizedElement_VariableSize",
+    "tests": [
+      {"packed": "0f00ff3500ff3600ff3700ff3800ff", "expected_error": "LengthError"},
+      {"packed": "0f00ff3500ff3600ff3700ff3800ff3900", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_SizedElement_VariableCount",
+    "tests": [
+      {"packed": "0f00ff3b00ff3c00ff3d00ff3e00ff", "expected_error": "LengthError"},
+      {"packed": "0f00ff3b00ff3c00ff3d00ff3e00ff3f00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_ConstantSize",
+    "tests": [
+      {"packed": "00034c4d4e00034f50", "expected_error": "LengthError"},
+      {"packed": "00034c4d4e00034f505100", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_VariableSize",
+    "tests": [
+      {"packed": "0f0003555657000358595a00035b5c", "expected_error": "LengthError"},
+      {"packed": "0f0003555657000358595a00035b5c5d00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_VariableCount",
+    "tests": [
+      {"packed": "0f00036162630003646566000367686900036a6b6c00036d6e6f00037071720003737475", "expected_error": "LengthError"},
+      {"packed": "0f00036162630003646566000367686900036a6b6c00036d6e6f000370717200037374750000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_UnknownSize",
+    "tests": [
+      {"packed": "0003797a7b00037c7d7e00037f408100038283840003858687000388898a00038b8c8d00038e8f9000039192930003949596000397989900039a9b9c00039d9e9f0003a0a1a20003a3a4a50003a6a7", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_SizeModifier",
+    "tests": [
+      {"packed": "0d0003acadae0003afb0b1", "expected_error": "LengthError"},
+      {"packed": "0d0003acadae0003afb0b10000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_SizedElement_VariableSize_Padded",
+    "tests": [
+      {"packed": "00000000000000000000000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000000000000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_VariableCount_Padded",
+    "tests": [
+      {"packed": "070003c3c4c50003c6c7c80003c9cacb", "expected_error": "LengthError"},
+      {"packed": "070003c3c4c50003c6c7c80003c9cacb0000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Optional_Scalar_Field",
+    "tests": [
+      {"packed": "02000000000000", "expected_error": "LengthError"},
+      {"packed": "020000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Optional_Enum_Field",
+    "tests": [
+      {"packed": "02aabbaa", "expected_error": "LengthError"},
+      {"packed": "02aabbaabb00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Struct_Optional_Struct_Field",
+    "tests": [
+      {"packed": "020003e2e3", "expected_error": "LengthError"},
+      {"packed": "020003e2e3e400", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Reserved_Only_Chunk",
+    "tests": [
+      {"packed": "00000000", "expected_error": "LengthError"},
+      {"packed": "000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Scalar_Field_AllWidths",
+    "tests": [
+      {"packed": "0000000000000000000000000000000000000000000000000000000000000000000000", "expected_error": "LengthError"},
+      {"packed": "00000000000000000000000000000000000000000000000000000000000000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Bitfield_Chunk_Widths",
+    "tests": [
+      {"packed": "00000000000000", "expected_error": "LengthError"},
+      {"packed": "000000000000000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Enum24_Field",
+    "tests": [
+      {"packed": "0102", "expected_error": "LengthError"},
+      {"packed": "01020300", "expected_error": "TrailingBytesError"},
+      {"packed": "000000", "expected_error": "EnumValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Optional_OpenEnum_Field",
+    "tests": [
+      {"packed": "01aa", "expected_error": "LengthError"},
+      {"packed": "01aabb00", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Optional_SharedFlag",
+    "tests": [
+      {"packed": "010000", "expected_error": "LengthError"},
+      {"packed": "0100000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_Scalar24Element_UnknownSize",
+    "tests": [
+      {"packed": "3b3c3d3e3f404142", "expected_error": "ArraySizeError"},
+      {"packed": "3b3c3d3e3f4041424300", "expected_error": "ArraySizeError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_Scalar64Element_ConstantSize",
+    "tests": [
+      {"packed": "4445464748494a4b4c4d4e4f505152", "expected_error": "LengthError"},
+      {"packed": "4445464748494a4b4c4d4e4f5051525300", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ByteElement_SizeModifier",
+    "tests": [
+      {"packed": "ff5455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f50", "expected_error": "LengthError"},
+      {"packed": "ff5455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505100", "expected_error": "TrailingBytesError"},
+      {"packed": "fe5455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f5051", "expected_error": "TrailingBytesError"},
+      {"packed": "005455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f5051", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ByteElement_ConstantSize_Padded",
+    "tests": [
+      {"packed": "52530000", "expected_error": "LengthError"},
+      {"packed": "525300000000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_FixedStructElement_VariableCount",
+    "tests": [
+      {"packed": "ff4242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242", "expected_error": "LengthError"},
+      {"packed": "ff42424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424200", "expected_error": "TrailingBytesError"},
+      {"packed": "fe424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242", "expected_error": "TrailingBytesError"},
+      {"packed": "ffbd4242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242424242", "expected_error": "FixedValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ChildStructElement_VariableCount",
+    "tests": [
+      {"packed": "330100020000010002ffff010002565701ff02000001ff02ffff01ff0256570158020000015802ffff01580256570100020000010002ffff010002595a01ff02000001ff02ffff01ff02595a015b020000015b02ffff015b02595a0100020000010002ffff0100025c5d01ff02000001ff02ffff01ff025c5d015e020000015e02ffff015e025c5d0100020000010002ffff0100025f6001ff02000001ff02ffff01ff025f600161020000016102ffff0161025f600100020000010002ffff010002626301ff02000001ff02ffff01ff0262630164020000016402ffff01640262630100020000010002ffff010002656601ff02000001ff02ffff01ff0265", "expected_error": "LengthError"},
+      {"packed": "330100020000010002ffff010002565701ff02000001ff02ffff01ff0256570158020000015802ffff01580256570100020000010002ffff010002595a01ff02000001ff02ffff01ff02595a015b020000015b02ffff015b02595a0100020000010002ffff0100025c5d01ff02000001ff02ffff01ff025c5d015e020000015e02ffff015e025c5d0100020000010002ffff0100025f6001ff02000001ff02ffff01ff025f600161020000016102ffff0161025f600100020000010002ffff010002626301ff02000001ff02ffff01ff0262630164020000016402ffff01640262630100020000010002ffff010002656601ff02000001ff02ffff01ff02656600", "expected_error": "TrailingBytesError"},
+      {"packed": "340100020000010002ffff010002565701ff02000001ff02ffff01ff0256570158020000015802ffff01580256570100020000010002ffff010002595a01ff02000001ff02ffff01ff02595a015b020000015b02ffff015b02595a0100020000010002ffff0100025c5d01ff02000001ff02ffff01ff025c5d015e020000015e02ffff015e025c5d0100020000010002ffff0100025f6001ff02000001ff02ffff01ff025f600161020000016102ffff0161025f600100020000010002ffff010002626301ff02000001ff02ffff01ff0262630164020000016402ffff01640262630100020000010002ffff010002656601ff02000001ff02ffff01ff026566", "expected_error": "LengthError"},
+      {"packed": "320100020000010002ffff010002565701ff02000001ff02ffff01ff0256570158020000015802ffff01580256570100020000010002ffff010002595a01ff02000001ff02ffff01ff02595a015b020000015b02ffff015b02595a0100020000010002ffff0100025c5d01ff02000001ff02ffff01ff025c5d015e020000015e02ffff015e025c5d0100020000010002ffff0100025f6001ff02000001ff02ffff01ff025f600161020000016102ffff0161025f600100020000010002ffff010002626301ff02000001ff02ffff01ff0262630164020000016402ffff01640262630100020000010002ffff010002656601ff02000001ff02ffff01ff026566", "expected_error": "TrailingBytesError"},
+      {"packed": "ff0100020000010002ffff010002565701ff02000001ff02ffff01ff0256570158020000015802ffff01580256570100020000010002ffff010002595a01ff02000001ff02ffff01ff02595a015b020000015b02ffff015b02595a0100020000010002ffff0100025c5d01ff02000001ff02ffff01ff025c5d015e020000015e02ffff015e025c5d0100020000010002ffff0100025f6001ff02000001ff02ffff01ff025f600161020000016102ffff0161025f600100020000010002ffff010002626301ff02000001ff02ffff01ff0262630164020000016402ffff01640262630100020000010002ffff010002656601ff02000001ff02ffff01ff026566", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_UnsizedElement_VariableCount32",
+    "tests": [
+      {"packed": "00000067000368696a00036b6c6d00036e6f7000037172730003747576000377787900037a7b7c00037d7e7f0003808182000383848500038687880003898a8b00038c8d8e00038f909100039293940003959697000398999a00039b9c9d00039e9fa00003a1a2a30003a4a5a60003a7a8a90003aaabac0003adaeaf0003b0b1b20003b3b4b50003b6b7b80003b9babb0003bcbdbe0003bfc0c10003c2c3c40003c5c6c70003c8c9ca0003cbcccd0003cecfd00003d1d2d30003d4d5d60003d7d8d90003dadbdc0003dddedf0003e0e1e20003e3e4e50003e6e7e80003e9eaeb0003ecedee0003eff0f10003f2f3f40003f5f6f70003f8f9fa0003fbfcfd0003fe0001", "expected_error": "LengthError"},
+      {"packed": "00000067000368696a00036b6c6d00036e6f7000037172730003747576000377787900037a7b7c00037d7e7f0003808182000383848500038687880003898a8b00038c8d8e00038f909100039293940003959697000398999a00039b9c9d00039e9fa00003a1a2a30003a4a5a60003a7a8a90003aaabac0003adaeaf0003b0b1b20003b3b4b50003b6b7b80003b9babb0003bcbdbe0003bfc0c10003c2c3c40003c5c6c70003c8c9ca0003cbcccd0003cecfd00003d1d2d30003d4d5d60003d7d8d90003dadbdc0003dddedf0003e0e1e20003e3e4e50003e6e7e80003e9eaeb0003ecedee0003eff0f10003f2f3f40003f5f6f70003f8f9fa0003fbfcfd0003fe00010000", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "ArraySizeParent",
+    "tests": [
+      {"packed": "ff060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405", "expected_error": "LengthError", "packet": "ArraySizeChild"},
+      {"packed": "ff060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe0001020304050000", "expected_error": "TrailingBytesError", "packet": "ArraySizeChild"},
+      {"packed": "fe060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe00010203040500", "expected_error": "TrailingBytesError", "packet": "ArraySizeChild"}
+    ]
+  },
+  {
+    "packet": "ArrayCountParent",
+    "tests": [
+      {"packed": "ff0708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe00010203040506", "expected_error": "LengthError", "packet": "ArrayCountChild"},
+      {"packed": "ff0708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060000", "expected_error": "TrailingBytesError", "packet": "ArrayCountChild"},
+      {"packed": "fe0708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe0001020304050600", "expected_error": "TrailingBytesError", "packet": "ArrayCountChild"}
+    ]
+  },
+  {
+    "packet": "SizedParent",
+    "tests": [
+      {"packed": "01030708", "expected_error": "LengthError", "packet": "SizedParent_VariableChild"},
+      {"packed": "010307080900", "expected_error": "TrailingBytesError", "packet": "SizedParent_VariableChild"},
+      {"packed": "0203070809", "expected_error": "ConstraintValueError", "packet": "SizedParent_VariableChild"},
+      {"packed": "0104070809", "expected_error": "LengthError", "packet": "SizedParent_VariableChild"},
+      {"packed": "0102070809", "expected_error": "TrailingBytesError", "packet": "SizedParent_VariableChild"},
+      {"packed": "01ff070809", "expected_error": "LengthError", "packet": "SizedParent_VariableChild"},
+      {"packed": "020500000c0d", "expected_error": "LengthError", "packet": "SizedParent_MixedChild"},
+      {"packed": "020500000c0d0e00", "expected_error": "TrailingBytesError", "packet": "SizedParent_MixedChild"},
+      {"packed": "030500000c0d0e", "expected_error": "ConstraintValueError", "packet": "SizedParent_MixedChild"},
+      {"packed": "020600000c0d0e", "expected_error": "LengthError", "packet": "SizedParent_MixedChild"},
+      {"packed": "020400000c0d0e", "expected_error": "TrailingBytesError", "packet": "SizedParent_MixedChild"},
+      {"packed": "02ff00000c0d0e", "expected_error": "LengthError", "packet": "SizedParent_MixedChild"},
+      {"packed": "03", "expected_error": "LengthError", "packet": "SizedParent_EmptyChild"},
+      {"packed": "030000", "expected_error": "TrailingBytesError", "packet": "SizedParent_EmptyChild"},
+      {"packed": "0400", "expected_error": "ConstraintValueError", "packet": "SizedParent_EmptyChild"},
+      {"packed": "0301", "expected_error": "LengthError", "packet": "SizedParent_EmptyChild"},
+      {"packed": "03ff", "expected_error": "LengthError", "packet": "SizedParent_EmptyChild"}
+    ]
+  },
+  {
+    "packet": "PackedParent",
+    "tests": [
+      {"packed": "1821", "expected_error": "LengthError", "packet": "PackedGrandChild"},
+      {"packed": "18210000", "expected_error": "TrailingBytesError", "packet": "PackedGrandChild"},
+      {"packed": "182200", "expected_error": "ConstraintValueError", "packet": "PackedGrandChild"},
+      {"packed": "181100", "expected_error": "ConstraintValueError", "packet": "PackedGrandChild"},
+      {"packed": "202100", "expected_error": "ConstraintValueError", "packet": "PackedGrandChild"}
+    ]
+  },
+  {
+    "packet": "ModifierParent",
+    "tests": [
+      {"packed": "0400", "expected_error": "LengthError", "packet": "ModifierChild"},
+      {"packed": "04000000", "expected_error": "TrailingBytesError", "packet": "ModifierChild"},
+      {"packed": "050000", "expected_error": "LengthError", "packet": "ModifierChild"},
+      {"packed": "030000", "expected_error": "LengthError", "packet": "ModifierChild"},
+      {"packed": "ff0000", "expected_error": "LengthError", "packet": "ModifierChild"}
+    ]
+  },
+  {
+    "packet": "TrailingParent",
+    "tests": [
+      {"packed": "0000", "expected_error": "LengthError", "packet": "TrailingChild"},
+      {"packed": "00000000", "expected_error": "TrailingBytesError", "packet": "TrailingChild"}
+    ]
+  },
+  {
+    "packet": "OptionalParent",
+    "tests": [
+      {"packed": "010000", "expected_error": "LengthError", "packet": "OptionalChild"},
+      {"packed": "0100000000", "expected_error": "TrailingBytesError", "packet": "OptionalChild"}
+    ]
+  },
+  {
+    "packet": "Struct_Payload_Field_VariableSize",
+    "tests": [
+      {"packed": "ff18191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f10111213141516", "expected_error": "LengthError"},
+      {"packed": "ff18191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe000102030405060708090a0b0c0d0e0f101112131415161700", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Enum_Defaults",
+    "tests": [
+      {"packed": "0101", "expected_error": "LengthError"},
+      {"packed": "01010000", "expected_error": "TrailingBytesError"},
+      {"packed": "000100", "expected_error": "EnumValueError"},
+      {"packed": "010000", "expected_error": "EnumValueError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_OpenEnumElement_VariableCount",
+    "tests": [
+      {"packed": "03aabbccdd12", "expected_error": "LengthError"},
+      {"packed": "03aabbccdd123400", "expected_error": "TrailingBytesError"},
+      {"packed": "04aabbccdd1234", "expected_error": "LengthError"},
+      {"packed": "02aabbccdd1234", "expected_error": "TrailingBytesError"},
+      {"packed": "ffaabbccdd1234", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_OpenEnumElement_VariableCount",
+    "tests": [
+      {"packed": "03aabbccdd12", "expected_error": "LengthError"},
+      {"packed": "03aabbccdd123400", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_ByteElement_VariableSize_Padded",
+    "tests": [
+      {"packed": "0000000000", "expected_error": "LengthError"},
+      {"packed": "00000000005500", "expected_error": "TrailingBytesError"},
+      {"packed": "ff0000000055", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Struct_Array_Field_VariableElementSize_ConstantSize",
+    "tests": [
+      {"packed": "022a2b2c2d2e2f30", "expected_error": "LengthError"},
+      {"packed": "022a2b2c2d2e2f303100", "expected_error": "TrailingBytesError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_VariableElementSize_VariableCount16",
+    "tests": [
+      {"packed": "000200022a2b2c", "expected_error": "LengthError"},
+      {"packed": "000200022a2b2c2d00", "expected_error": "TrailingBytesError"},
+      {"packed": "000300022a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "000100022a2b2c2d", "expected_error": "TrailingBytesError"},
+      {"packed": "ffff00022a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "000200032a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "0002ffff2a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "ffffffff2a2b2c2d", "expected_error": "LengthError"}
+    ]
+  },
+  {
+    "packet": "Packet_Array_Field_VariableElementSize_VariableCount32",
+    "tests": [
+      {"packed": "00000002000000022a2b2c", "expected_error": "LengthError"},
+      {"packed": "00000002000000022a2b2c2d00", "expected_error": "TrailingBytesError"},
+      {"packed": "00000003000000022a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "00000001000000022a2b2c2d", "expected_error": "TrailingBytesError"},
+      {"packed": "ffffffff000000022a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "00000002000000032a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "00000002ffffffff2a2b2c2d", "expected_error": "LengthError"},
+      {"packed": "ffffffffffffffff2a2b2c2d", "expected_error": "LengthError"}
+    ]
   }
 ]

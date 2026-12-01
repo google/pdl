@@ -116,12 +116,18 @@ impl JavaFile<HashMap<String, Decl>> for JavaTest {
                 $(for packet in self.0.iter() => $(packet.generate(&context)))
 
                 public static void main(String[] args) {
+                    int failures = 0;
                     $(for packet in self.0.iter() {
                         $(for (i, test) in packet.tests.iter().enumerate() {
                             $(if test.expected_error.is_some() {
                                 System.out.println("┌─[TEST] " + $(quoted(&packet.name)) + " invalid " + $i);
-                                TEST_$(&packet.name).testDecodeInvalid$i();
-                                System.out.println("└─[PASS]");
+                                try {
+                                    TEST_$(&packet.name).testDecodeInvalid$i();
+                                    System.out.println("└─[PASS]");
+                                } catch (AssertionError e) {
+                                    System.out.println("└─[FAIL] " + e.getMessage());
+                                    failures++;
+                                }
                             } else {
                                 System.out.println("┌─[TEST] " + $(quoted(&packet.name)) + $i);
                                 TEST_$(&packet.name).testEncode$i();
@@ -130,6 +136,10 @@ impl JavaFile<HashMap<String, Decl>> for JavaTest {
                             })
                         })
                     })
+                    if (failures > 0) {
+                        System.out.println(failures + " invalid test vector(s) were not rejected");
+                        System.exit(1);
+                    }
                     System.out.println("All tests passed!");
                 }
             }
@@ -223,11 +233,18 @@ impl TestVector {
 
         quote_fn! {
             static void testDecodeInvalid$test_id() {
+                // Decoding must fail, or return an object which is not an
+                // instance of the tested packet: `fromBytes` resolves to the
+                // parent declaration for child packets that do not declare
+                // their own (e.g. children with a payload).
+                Object decoded;
                 try {
-                    $(&packet_name).fromBytes($(hex_to_array(packed)));
-                    throw new AssertionError("Expected exception");
+                    decoded = $(&packet_name).fromBytes($(hex_to_array(packed)));
                 } catch (Exception e) {
-                    // expected
+                    return;
+                }
+                if (decoded instanceof $(&packet_name)) {
+                    throw new AssertionError("Expected exception");
                 }
             }
         }
