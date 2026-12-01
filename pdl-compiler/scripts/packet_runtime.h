@@ -18,10 +18,36 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
+
+#if __has_include(<version>)
+#include <version>
+#endif
+
+#if defined(__cpp_lib_span)
+#include <span>
+#endif
+
+#if defined(__cpp_lib_ranges)
+#include <ranges>
+#endif
+
+namespace pdl::packet {
+class weak_slice;
+}  // namespace pdl::packet
+
+#if defined(__cpp_lib_ranges)
+// The weak slice does not own its bytes: iterators remain valid after the
+// slice is destroyed, which allows e.g. `std::ranges::find(view.GetPayload(),
+// x)`. The specialization must precede any use of the trait with weak_slice.
+template <>
+inline constexpr bool
+    std::ranges::enable_borrowed_range<pdl::packet::weak_slice> = true;
+#endif
 
 namespace pdl::packet {
 
@@ -50,29 +76,72 @@ class slice {
 /// Representation of raw packet data.
 /// The weak slice only keeps a non owning reference to the source data
 /// and cannot outlive its input data.
+///
+/// The weak slice is a contiguous range of bytes: it can be iterated with
+/// range-based for loops, passed to standard algorithms, and converted to
+/// and from `std::span<const uint8_t>` when the standard library provides
+/// it (C++20).
 class weak_slice {
  public:
-  weak_slice() = default;
-  // The move operations are declared explicitly: the declaration of the
-  // copy constructor would otherwise suppress the implicit move constructor,
-  // and moving a slice would copy the shared pointer to the packet bytes.
-  weak_slice(uint8_t const* data, size_t size)
+  using value_type = uint8_t;
+  using element_type = uint8_t const;
+  using size_type = size_t;
+  using difference_type = std::ptrdiff_t;
+  using pointer = uint8_t const*;
+  using const_pointer = uint8_t const*;
+  using reference = uint8_t const&;
+  using const_reference = uint8_t const&;
+  using iterator = uint8_t const*;
+  using const_iterator = uint8_t const*;
+
+  constexpr weak_slice() noexcept = default;
+  constexpr weak_slice(uint8_t const* data, size_t size) noexcept
       : data_(data), size_(size) {}
   weak_slice(slice const& slice)
       : weak_slice(slice.packet_->data() + slice.offset_, slice.size_) {}
-  weak_slice(weak_slice const&) = default;
-  weak_slice& operator=(weak_slice const&) = default;
 
-  using const_iterator = uint8_t const*;
+#if defined(__cpp_lib_span)
+  /// Borrow the bytes of a span. The span's data must outlive the slice.
+  constexpr weak_slice(std::span<const uint8_t> bytes) noexcept
+      : data_(bytes.data()), size_(bytes.size()) {}
 
-  const_iterator cbegin() const noexcept { return data_; }
-  const_iterator cend() const noexcept { return data_ + size_; }
+  /// View the slice as a span.
+  constexpr operator std::span<const uint8_t>() const noexcept {
+    return {data_, size_};
+  }
+
+  /// Return the slice as a span (explicit form of the conversion).
+  [[nodiscard]] constexpr std::span<const uint8_t> span() const noexcept {
+    return {data_, size_};
+  }
+#endif
+
+  [[nodiscard]] constexpr const_pointer data() const noexcept { return data_; }
+  [[nodiscard]] constexpr size_t size() const noexcept { return size_; }
+  [[nodiscard]] constexpr bool empty() const noexcept { return size_ == 0; }
+
+  [[nodiscard]] constexpr iterator begin() const noexcept { return data_; }
+  [[nodiscard]] constexpr iterator end() const noexcept {
+    return data_ + size_;
+  }
+  [[nodiscard]] constexpr const_iterator cbegin() const noexcept {
+    return data_;
+  }
+  [[nodiscard]] constexpr const_iterator cend() const noexcept {
+    return data_ + size_;
+  }
+
+  /// Return the byte at `index`, which must be lower than the slice size.
+  [[nodiscard]] constexpr uint8_t operator[](size_t index) const {
+    assert(index < size_);
+    return data_[index];
+  }
 
   /// Return a new slice that contains the selected subrange within the
-  /// current slice. The range ['offset', 'offset' + 'slice') must be
-  /// contained within the bonuds of the current slice.
-  weak_slice subrange(size_t offset, size_t size) const {
-    assert((offset + size) <= size_);
+  /// current slice. The range ['offset', 'offset' + 'size') must be
+  /// contained within the bounds of the current slice.
+  [[nodiscard]] weak_slice subrange(size_t offset, size_t size) const {
+    assert(offset <= size_ && size <= size_ - offset);
     return weak_slice(data_ + offset, size);
   }
 
@@ -130,16 +199,16 @@ class weak_slice {
   /// Empty the slice.
   void clear() { size_ = 0; }
 
-  /// Return the size of the slice in bytes.
-  size_t size() const { return size_; }
-
   /// Return the contents of the slice as a byte vector.
-  std::vector<uint8_t> bytes() const {
+  [[nodiscard]] std::vector<uint8_t> bytes() const {
     return std::vector<uint8_t>(cbegin(), cend());
   }
 
-  bool operator==(weak_slice const& other) const {
+  [[nodiscard]] bool operator==(weak_slice const& other) const {
     return size_ == other.size_ && std::equal(cbegin(), cend(), other.cbegin());
+  }
+  [[nodiscard]] bool operator!=(weak_slice const& other) const {
+    return !(*this == other);
   }
 
  private:

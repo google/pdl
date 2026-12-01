@@ -70,3 +70,13 @@ g++ -fsanitize=address,undefined,leak -Iscripts -I"$OUT_DIR" \
 
 "$OUT_DIR"/cxx_backend_tests \
     --gtest_output="xml:$OUT_DIR/cxx_backend_tests_detail.xml"
+
+# Unit tests of the packet runtime, built in C++17 and C++20 (std::span and
+# ranges interop).
+for std in c++17 c++20; do
+    g++ -std="$std" -fsanitize=address,undefined,leak -Iscripts \
+        tests/cxx_runtime_test.cc \
+        -lgtest -lgtest_main -o "$OUT_DIR/cxx_runtime_tests_$std"
+    "$OUT_DIR/cxx_runtime_tests_$std" \
+        --gtest_output="xml:$OUT_DIR/cxx_runtime_tests_${std}_detail.xml"
+done
