@@ -76,11 +76,11 @@ def generate_packet_parser_test(parser_test_suite: str, packet: ast.PacketDeclar
             field_var = f'{sanitized_var}_{id}'
 
             if isinstance(field, ast.ScalarField) and field.cond:
-                value = f"std::make_optional({value})" if value is not None else "std::nullopt"
+                value = f"std::make_optional({cxx_literal(value)})" if value is not None else "std::nullopt"
                 checks.append(f"ASSERT_EQ({get_field(decl, var, id)}, {value});")
 
             elif isinstance(field, ast.ScalarField):
-                checks.append(f"ASSERT_EQ({get_field(decl, var, id)}, {value});")
+                checks.append(f"ASSERT_EQ({get_field(decl, var, id)}, {cxx_literal(value)});")
 
             elif (isinstance(field, ast.TypedefField) and
                   isinstance(field.type, ast.EnumDeclaration) and
@@ -233,10 +233,10 @@ def generate_packet_serializer_test(serializer_test_suite: str, packet: ast.Pack
                 parameters.append("std::nullopt")
 
             elif isinstance(field, ast.ScalarField) and field.cond:
-                parameters.append(f"std::make_optional({value})")
+                parameters.append(f"std::make_optional({cxx_literal(value)})")
 
             elif isinstance(field, ast.ScalarField):
-                parameters.append(f"{value}")
+                parameters.append(cxx_literal(value))
 
             elif isinstance(field, ast.TypedefField) and isinstance(field.type, ast.EnumDeclaration) and field.cond:
                 parameters.append(f"std::make_optional({field.type_id}({value}))")
@@ -372,6 +372,15 @@ def generate_packet_serializer_test(serializer_test_suite: str, packet: ast.Pack
                             intermediate_declarations=indent(intermediate_declarations, 1)))
 
     return ''.join(generated_tests)
+
+
+def cxx_literal(value: object) -> str:
+    """Format a scalar value as a C++ integer literal.
+    Values that do not fit a signed 64-bit integer are suffixed to
+    avoid -Wimplicitly-unsigned-literal."""
+    if isinstance(value, int) and value > 0x7fffffffffffffff:
+        return f'{value}ULL'
+    return f'{value}'
 
 
 def run(input: argparse.FileType, output: argparse.FileType, test_vectors: argparse.FileType, include_header: List[str],
