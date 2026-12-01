@@ -2491,7 +2491,7 @@ fn generate_packet_builder(
                     .map(|t| t.to_string())
                     .unwrap_or_else(|| get_cxx_scalar_type(width.unwrap()));
                 if let Some(s) = size {
-                    field_members.push(format!("std::array<{element_type}, {s}> {id}_;"));
+                    field_members.push(format!("std::array<{element_type}, {s}> {id}_{{}};"));
                     constructor_params.push(format!("std::array<{element_type}, {s}> {id}"));
                 } else {
                     field_members.push(format!("std::vector<{element_type}> {id}_;"));
@@ -2548,7 +2548,7 @@ fn generate_packet_builder(
         format!("    {class_name}() = default;")
     } else {
         format!(
-            "    {class_name}() = default;\n    explicit {class_name}({}) : {} {{}}",
+            "    {class_name}() = default;\n    {class_name}({}) : {} {{}}",
             constructor_params.join(", "),
             constructor_inits.join(", ")
         )
@@ -2562,6 +2562,7 @@ public:
     {class_name}({class_name} const&) = default;
     {class_name}({class_name}&&) = default;
     {class_name}& operator=({class_name} const&) = default;
+    {class_name}& operator=({class_name}&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {{
         output.reserve(output.size() + EncodedSize());
@@ -2570,6 +2571,14 @@ public:
 
     size_t EncodedSize() const {{
         return {encoded_size};
+    }}
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {{
+        std::vector<uint8_t> out;
+        out.reserve(EncodedSize());
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
     }}
 
     std::string ToString() const {{ return ""; }}
@@ -2613,7 +2622,7 @@ fn generate_struct_declaration(
                     .map(|t| t.to_string())
                     .unwrap_or_else(|| get_cxx_scalar_type(width.unwrap()));
                 if let Some(s) = size {
-                    class_members.push(format!("std::array<{element_type}, {s}> {id}_;"));
+                    class_members.push(format!("std::array<{element_type}, {s}> {id}_{{}};"));
                     constructor_parameters.push(format!("std::array<{element_type}, {s}> {id}"));
                 } else {
                     class_members.push(format!("std::vector<{element_type}> {id}_;"));
@@ -2681,7 +2690,7 @@ fn generate_struct_declaration(
     let field_serializers = serializer.code;
     let constructor = if !constructor_parameters.is_empty() {
         format!(
-            "    explicit {id}({constructor_parametersters}) : {constructor_init_list} {{}}",
+            "    {id}({constructor_parametersters}) : {constructor_init_list} {{}}",
             constructor_parametersters = constructor_parameters.join(", "),
             constructor_init_list = constructor_init_list.join(", ")
         )
@@ -2698,6 +2707,7 @@ public:
     {id}({id}&&) = default;
 {constructor}
     {id}& operator=({id} const&) = default;
+    {id}& operator=({id}&&) = default;
 
     // Decode the struct from the input span.
     // Returns std::nullopt if the struct is invalid, otherwise the input
@@ -2711,7 +2721,6 @@ public:
     }}
 
     bool Encode(std::vector<uint8_t>& output) const {{
-        output.reserve(output.size() + EncodedSize());
 {field_serializers}
     }}
 
