@@ -17,7 +17,7 @@ jobs:
     strategy:
       matrix:
         rust:
-          - 1.87.0 # This is the Rust version used in Android.
+          - 1.88.0 # Minimum supported Rust version.
           - stable
         os:
           - ubuntu-latest
@@ -66,9 +66,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install 1.87.0 Rust
+      - name: Install 1.88.0 Rust
         run: |
-          rustup default 1.87.0
+          rustup default 1.88.0
           rustup component add clippy
 
       - name: Setup Rust cache
