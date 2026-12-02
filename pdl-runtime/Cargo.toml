@@ -2,7 +2,7 @@
 name = "pdl-runtime"
 version = "0.6.0"
 edition = "2024"
-rust-version = "1.87"
+rust-version = "1.88"
 description = "PDL's runtime library"
 repository = "https://github.com/google/pdl/"
 license = "Apache-2.0"
