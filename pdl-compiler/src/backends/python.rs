@@ -35,7 +35,7 @@ impl CodeBlock {
 fn indent(s: &str, level: usize) -> String {
     let prefix = "    ".repeat(level);
     s.lines()
-        .map(|line| if line.is_empty() { line.to_string() } else { format!("{}{}", prefix, line) })
+        .map(|line| if line.is_empty() { line.to_string() } else { format!("{prefix}{line}") })
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -214,10 +214,10 @@ pub fn generate(
 
     let mut custom_types = Vec::new();
     for decl in &file.declarations {
-        if let Some(id) = decl.id() {
-            if exclude_declarations.contains(&id.to_string()) {
-                continue;
-            }
+        if let Some(id) = decl.id()
+            && exclude_declarations.contains(&id.to_string())
+        {
+            continue;
         }
 
         match &decl.desc {
@@ -228,43 +228,42 @@ pub fn generate(
         }
     }
 
-    if !custom_types.is_empty() {
-        if let Some(location) = custom_type_location {
-            code.push_str(&format!("\nfrom {} import {}\n", location, custom_types.join(", ")));
-        }
+    if !custom_types.is_empty()
+        && let Some(location) = custom_type_location
+    {
+        code.push_str(&format!("\nfrom {} import {}\n", location, custom_types.join(", ")));
     }
 
     code.push_str(&generate_prelude());
 
     for decl in &file.declarations {
-        if let Some(id) = decl.id() {
-            if exclude_declarations.contains(&id.to_string()) {
-                continue;
-            }
+        if let Some(id) = decl.id()
+            && exclude_declarations.contains(&id.to_string())
+        {
+            continue;
         }
 
         match &decl.desc {
             ast::DeclDesc::CustomField { id, .. } => {
-                code.push_str(&format!("\nif (not callable(getattr({}, 'parse', None)) or\n", id));
-                code.push_str(&format!("    not callable(getattr({}, 'parse_all', None))):\n", id));
+                code.push_str(&format!("\nif (not callable(getattr({id}, 'parse', None)) or\n"));
+                code.push_str(&format!("    not callable(getattr({id}, 'parse_all', None))):\n"));
                 code.push_str(&format!(
-                    "    raise Exception('The custom field type {} does not implement the parse method')\n",
-                    id
+                    "    raise Exception('The custom field type {id} does not implement the parse method')\n"
                 ));
             }
             ast::DeclDesc::Checksum { id, .. } => {
-                code.push_str(&format!("\nif not callable({}):\n", id));
-                code.push_str(&format!("    raise Exception('{} is not callable')\n", id));
+                code.push_str(&format!("\nif not callable({id}):\n"));
+                code.push_str(&format!("    raise Exception('{id} is not callable')\n"));
             }
             _ => {}
         }
     }
 
     for decl in &file.declarations {
-        if let Some(id) = decl.id() {
-            if exclude_declarations.contains(&id.to_string()) {
-                continue;
-            }
+        if let Some(id) = decl.id()
+            && exclude_declarations.contains(&id.to_string())
+        {
+            continue;
         }
 
         match &decl.desc {
@@ -356,7 +355,7 @@ fn generate_packet_declaration<'a>(
                 // Handled via presence of optional fields
                 ast::FieldDesc::Flag { .. } => (),
                 ast::FieldDesc::Scalar { id: field_id, .. } => {
-                    field_decls.push(format!("{}: int = field(kw_only=True, default=0)", field_id));
+                    field_decls.push(format!("{field_id}: int = field(kw_only=True, default=0)"));
                 }
                 ast::FieldDesc::Typedef { id: field_id, type_id, .. } => {
                     let type_decl = scope.typedef.get(type_id.as_str()).unwrap();
@@ -377,15 +376,12 @@ fn generate_packet_declaration<'a>(
                             }
                         }
                         ast::DeclDesc::Checksum { .. } => {
-                            field_decls.push(format!(
-                                "{}: int = field(kw_only=True, default=0)",
-                                field_id
-                            ));
+                            field_decls
+                                .push(format!("{field_id}: int = field(kw_only=True, default=0)"));
                         }
                         ast::DeclDesc::Struct { .. } | ast::DeclDesc::CustomField { .. } => {
                             field_decls.push(format!(
-                                "{}: {} = field(kw_only=True, default_factory={})",
-                                field_id, type_id, type_id
+                                "{field_id}: {type_id} = field(kw_only=True, default_factory={type_id})"
                             ));
                         }
                         _ => {}
@@ -546,7 +542,7 @@ fn generate_packet_size_property<'a>(
                 variable_width.push("len(self.payload)".to_string());
             }
             ast::FieldDesc::Typedef { id: field_id, .. } => {
-                variable_width.push(format!("self.{}.size", field_id));
+                variable_width.push(format!("self.{field_id}.size"));
             }
             ast::FieldDesc::Array { id: field_id, width: Some(8), .. } => {
                 variable_width.push(format!("len(self.{field_id})"));
@@ -821,7 +817,7 @@ if len(span) < {size}:
 
             match &field.desc {
                 ast::FieldDesc::Scalar { id, .. } => {
-                    self.unchecked_append(format!("fields['{}'] = {}", id, v));
+                    self.unchecked_append(format!("fields['{id}'] = {v}"));
                 }
                 ast::FieldDesc::FixedScalar { value, .. } => {
                     self.unchecked_append(format!(
@@ -879,12 +875,12 @@ if {v} != {enum_id}.{tag_id}:
         let mut found_value = false;
 
         for f in self.decl.fields() {
-            if let ast::FieldDesc::Checksum { field_id } = &f.desc {
-                if field_id == id {
-                    found_start = true;
-                    offset_from_start = 0;
-                    continue;
-                }
+            if let ast::FieldDesc::Checksum { field_id } = &f.desc
+                && field_id == id
+            {
+                found_start = true;
+                offset_from_start = 0;
+                continue;
             }
             if f == value_field {
                 found_value = true;
@@ -1039,7 +1035,7 @@ fields['{id}'] = {id}
 
         if let Some(_f) = size_field {
             if let ast::FieldDesc::Payload { size_modifier: Some(modifier), .. } = &field.desc {
-                self.append(format!("{}_size -= {}", id, modifier));
+                self.append(format!("{id}_size -= {modifier}"));
             }
             self.append(format!(
                 r#"
@@ -1057,10 +1053,8 @@ span = span[{id}_size:]
                     found = true;
                     continue;
                 }
-                if found {
-                    if let analyzer::Size::Static(w) = self.schema.field_size(f.key) {
-                        offset_from_end += w;
-                    }
+                if found && let analyzer::Size::Static(w) = self.schema.field_size(f.key) {
+                    offset_from_end += w;
                 }
             }
 
@@ -1236,10 +1230,10 @@ span = span[-{offset_bytes}:]
             }
 
             (ElementSize::Unknown, ArraySize::Unknown) => {
-                self.append(format!("{} = []", id));
+                self.append(format!("{id} = []"));
                 self.append("while len(span) > 0:".to_string());
                 self.parse_array_element_dynamic(field, "span".to_string());
-                self.append(format!("fields['{}'] = {}", id, id));
+                self.append(format!("fields['{id}'] = {id}"));
             }
         }
 
@@ -1329,8 +1323,8 @@ span = span[-{offset_bytes}:]
                     }
                     _ => {
                         self.append(format!("if {} == {}:", cond.id, cond.value.unwrap()));
-                        self.append(format!("    {}, span = {}.parse(span)", id, type_id));
-                        self.append(format!("    fields['{}'] = {}", id, id));
+                        self.append(format!("    {id}, span = {type_id}.parse(span)"));
+                        self.append(format!("    fields['{id}'] = {id}"));
                     }
                 }
             }
@@ -1420,7 +1414,7 @@ impl<'a> FieldSerializer<'a> {
 
         if self.values.is_empty() {
             // This condition is true when the bit fields are all reserved fields.
-            self.append(format!("_span.extend([0] * {})", size));
+            self.append(format!("_span.extend([0] * {size})"));
         } else if self.values.len() == 1 {
             self.encode_int(&self.values[0].clone(), size);
         } else {
@@ -1446,16 +1440,16 @@ impl<'a> FieldSerializer<'a> {
                 let max_value = mask(width);
                 self.append(format!("if self.{id} > {max_value}:"));
                 self.append(format!("    raise ValueError(\"Invalid scalar value {decl_id}::{id}: {{self.{id}}} > {max_value}\")"));
-                self.values.push(format!("(self.{} << {})", id, shift));
+                self.values.push(format!("(self.{id} << {shift})"));
             }
             ast::FieldDesc::FixedScalar { value, .. } => {
-                self.values.push(format!("({:#x} << {})", value, shift));
+                self.values.push(format!("({value:#x} << {shift})"));
             }
             ast::FieldDesc::FixedEnum { enum_id, tag_id, .. } => {
-                self.values.push(format!("({}.{} << {})", enum_id, tag_id, shift));
+                self.values.push(format!("({enum_id}.{tag_id} << {shift})"));
             }
             ast::FieldDesc::Typedef { id, .. } => {
-                self.values.push(format!("(self.{} << {})", id, shift));
+                self.values.push(format!("(self.{id} << {shift})"));
             }
             ast::FieldDesc::Reserved { .. } => {}
             ast::FieldDesc::Size { field_id, .. } => {
@@ -1528,8 +1522,7 @@ impl<'a> FieldSerializer<'a> {
                 let value_present = optional_field_ids[0].1;
                 let value_absent = if value_present == 0 { 1 } else { 0 };
                 self.values.push(format!(
-                    "(({} if self.{} is None else {}) << {})",
-                    value_absent, optional_field_id, value_present, shift
+                    "(({value_absent} if self.{optional_field_id} is None else {value_present}) << {shift})"
                 ));
             }
             _ => unreachable!(),
@@ -1553,7 +1546,7 @@ impl<'a> FieldSerializer<'a> {
         let type_decl = self.scope.typedef.get(type_id.as_str()).unwrap();
         if let ast::DeclDesc::Checksum { function, width, .. } = &type_decl.desc {
             let size = width / 8;
-            self.append(format!("_checksum = {}(_span[_checksum_start:])", function));
+            self.append(format!("_checksum = {function}(_span[_checksum_start:])"));
             if size == 1 {
                 self.append("_span.append(_checksum)".to_string());
             } else {
@@ -1563,7 +1556,7 @@ impl<'a> FieldSerializer<'a> {
                 ));
             }
         } else {
-            self.append(format!("_span.extend(self.{}.serialize())", id));
+            self.append(format!("_span.extend(self.{id}.serialize())"));
         }
     }
 
@@ -1576,7 +1569,7 @@ impl<'a> FieldSerializer<'a> {
         let id = field.id().unwrap();
         let padded_size = self.schema.padded_size(field.key);
         if padded_size.is_some() {
-            self.append(format!("_{}_start = len(_span)", id));
+            self.append(format!("_{id}_start = len(_span)"));
         }
 
         match &field.desc {
@@ -1614,7 +1607,7 @@ impl<'a> FieldSerializer<'a> {
 
         if let Some(ps) = padded_size {
             let ps_bytes = ps / 8;
-            self.append(format!("_span.extend([0] * ({} - len(_span) + _{}_start))", ps_bytes, id));
+            self.append(format!("_span.extend([0] * ({ps_bytes} - len(_span) + _{id}_start))"));
         }
     }
 
@@ -1623,7 +1616,7 @@ impl<'a> FieldSerializer<'a> {
 
         match &field.desc {
             ast::FieldDesc::Scalar { width, .. } => {
-                self.append(format!("if self.{} is not None:", id));
+                self.append(format!("if self.{id} is not None:"));
                 self.append(format!(
                     "    _span.extend(int.to_bytes(self.{}, length={}, byteorder='{}'))",
                     id,
@@ -1635,7 +1628,7 @@ impl<'a> FieldSerializer<'a> {
                 let type_decl = self.scope.typedef.get(type_id.as_str()).unwrap();
                 match &type_decl.desc {
                     ast::DeclDesc::Enum { width, .. } => {
-                        self.append(format!("if self.{} is not None:", id));
+                        self.append(format!("if self.{id} is not None:"));
                         self.append(format!(
                             "    _span.extend(int.to_bytes(self.{}, length={}, byteorder='{}'))",
                             id,
@@ -1644,8 +1637,8 @@ impl<'a> FieldSerializer<'a> {
                         ));
                     }
                     _ => {
-                        self.append(format!("if self.{} is not None:", id));
-                        self.append(format!("    _span.extend(self.{}.serialize())", id));
+                        self.append(format!("if self.{id} is not None:"));
+                        self.append(format!("    _span.extend(self.{id}.serialize())"));
                     }
                 }
             }

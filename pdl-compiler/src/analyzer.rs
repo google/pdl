@@ -186,7 +186,7 @@ impl fmt::Display for ErrorCode {
 
 impl From<ErrorCode> for String {
     fn from(code: ErrorCode) -> Self {
-        format!("{}", code)
+        format!("{code}")
     }
 }
 
@@ -248,24 +248,24 @@ impl<'d> Scope<'d> {
         let mut scope: Scope = Scope { file, typedef: Default::default() };
         let mut diagnostics: Diagnostics = Default::default();
         for decl in &file.declarations {
-            if let Some(id) = decl.id() {
-                if let Some(prev) = scope.typedef.insert(id.to_string(), decl) {
-                    diagnostics.push(
-                        Diagnostic::error()
-                            .with_code(ErrorCode::DuplicateDeclIdentifier)
-                            .with_message(format!(
-                                "redeclaration of {} identifier `{}`",
-                                decl.kind(),
-                                id
-                            ))
-                            .with_labels(vec![
-                                decl.loc.primary(),
-                                prev.loc
-                                    .secondary()
-                                    .with_message(format!("`{id}` is first declared here")),
-                            ]),
-                    )
-                }
+            if let Some(id) = decl.id()
+                && let Some(prev) = scope.typedef.insert(id.to_string(), decl)
+            {
+                diagnostics.push(
+                    Diagnostic::error()
+                        .with_code(ErrorCode::DuplicateDeclIdentifier)
+                        .with_message(format!(
+                            "redeclaration of {} identifier `{}`",
+                            decl.kind(),
+                            id
+                        ))
+                        .with_labels(vec![
+                            decl.loc.primary(),
+                            prev.loc
+                                .secondary()
+                                .with_message(format!("`{id}` is first declared here")),
+                        ]),
+                )
             }
         }
 
@@ -764,24 +764,24 @@ fn check_field_identifiers(file: &File) -> Result<(), Diagnostics> {
     for decl in &file.declarations {
         let mut local_scope = HashMap::new();
         for field in decl.fields() {
-            if let Some(id) = field.id() {
-                if let Some(prev) = local_scope.insert(id.to_string(), field) {
-                    diagnostics.push(
-                        Diagnostic::error()
-                            .with_code(ErrorCode::DuplicateFieldIdentifier)
-                            .with_message(format!(
-                                "redeclaration of {} field identifier `{}`",
-                                field.kind(),
-                                id
-                            ))
-                            .with_labels(vec![
-                                field.loc.primary(),
-                                prev.loc
-                                    .secondary()
-                                    .with_message(format!("`{id}` is first declared here")),
-                            ]),
-                    )
-                }
+            if let Some(id) = field.id()
+                && let Some(prev) = local_scope.insert(id.to_string(), field)
+            {
+                diagnostics.push(
+                    Diagnostic::error()
+                        .with_code(ErrorCode::DuplicateFieldIdentifier)
+                        .with_message(format!(
+                            "redeclaration of {} field identifier `{}`",
+                            field.kind(),
+                            id
+                        ))
+                        .with_labels(vec![
+                            field.loc.primary(),
+                            prev.loc
+                                .secondary()
+                                .with_message(format!("`{id}` is first declared here")),
+                        ]),
+                )
             }
         }
     }
@@ -1279,21 +1279,19 @@ fn check_size_fields(file: &File) -> Result<(), Diagnostics> {
                     Some((&mut element_size_for_id, field_id, ErrorCode::DuplicateElementSizeField))
                 }
                 _ => None,
-            } {
-                if let Some(prev) = reverse_map.insert(field_id, field) {
-                    diagnostics.push(
-                        Diagnostic::error()
-                            .with_code(err)
-                            .with_message(format!("duplicate {} field", field.kind()))
-                            .with_labels(vec![
-                                field.loc.primary(),
-                                prev.loc.secondary().with_message(format!(
-                                    "{} is first declared here",
-                                    prev.kind()
-                                )),
-                            ]),
-                    )
-                }
+            } && let Some(prev) = reverse_map.insert(field_id, field)
+            {
+                diagnostics.push(
+                    Diagnostic::error()
+                        .with_code(err)
+                        .with_message(format!("duplicate {} field", field.kind()))
+                        .with_labels(vec![
+                            field.loc.primary(),
+                            prev.loc
+                                .secondary()
+                                .with_message(format!("{} is first declared here", prev.kind())),
+                        ]),
+                )
             }
 
             // Check for invalid size, count, or element size field identifiers.
@@ -1506,26 +1504,26 @@ fn check_array_fields(file: &File) -> Result<(), Diagnostics> {
     let mut diagnostics: Diagnostics = Default::default();
     for decl in &file.declarations {
         for field in decl.fields() {
-            if let FieldDesc::Array { id, size: Some(size), .. } = &field.desc {
-                if let Some(size_field) = decl.fields().find(|field| match &field.desc {
+            if let FieldDesc::Array { id, size: Some(size), .. } = &field.desc
+                && let Some(size_field) = decl.fields().find(|field| match &field.desc {
                     FieldDesc::Size { field_id, .. } | FieldDesc::Count { field_id, .. } => {
                         field_id == id
                     }
                     _ => false,
-                }) {
-                    diagnostics.push(
-                        Diagnostic::error()
-                            .with_code(ErrorCode::RedundantArraySize)
-                            .with_message(format!("redundant array {} field", size_field.kind()))
-                            .with_labels(vec![
-                                size_field.loc.primary(),
-                                field
-                                    .loc
-                                    .secondary()
-                                    .with_message(format!("`{id}` has constant size {size}")),
-                            ]),
-                    )
-                }
+                })
+            {
+                diagnostics.push(
+                    Diagnostic::error()
+                        .with_code(ErrorCode::RedundantArraySize)
+                        .with_message(format!("redundant array {} field", size_field.kind()))
+                        .with_labels(vec![
+                            size_field.loc.primary(),
+                            field
+                                .loc
+                                .secondary()
+                                .with_message(format!("`{id}` has constant size {size}")),
+                        ]),
+                )
             }
         }
     }

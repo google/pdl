@@ -38,10 +38,10 @@ fn mask(width: usize) -> String {
 fn get_cxx_scalar_type(width: usize) -> String {
     for n in [8, 16, 32, 64] {
         if width <= n {
-            return format!("uint{}_t", n);
+            return format!("uint{n}_t");
         }
     }
-    panic!("PDL type does not fit on non-extended scalar types: width = {}", width);
+    panic!("PDL type does not fit on non-extended scalar types: width = {width}");
 }
 
 pub fn generate(
@@ -115,10 +115,10 @@ pub fn generate(
     // declarations according to this constraint, and rejects recursive
     // declarations.
     for decl in &file.declarations {
-        if let Some(id) = decl.id() {
-            if exclude_declarations.contains(&id.to_string()) {
-                continue;
-            }
+        if let Some(id) = decl.id()
+            && exclude_declarations.contains(&id.to_string())
+        {
+            continue;
         }
         match &decl.desc {
             ast::DeclDesc::Enum { id, tags, width } => {
@@ -349,17 +349,17 @@ fn get_unconstrained_parent_fields<'a>(
     let parents: Vec<_> = scope.iter_parents(decl).collect();
     for parent in parents.into_iter().rev() {
         for field in parent.fields() {
-            if let Some(id) = field.id() {
-                if !constraints.contains(id) {
-                    match &field.desc {
-                        ast::FieldDesc::Scalar { .. }
-                        | ast::FieldDesc::Array { .. }
-                        | ast::FieldDesc::Typedef { .. }
-                        | ast::FieldDesc::Payload { .. } => {
-                            fields.push(field);
-                        }
-                        _ => {}
+            if let Some(id) = field.id()
+                && !constraints.contains(id)
+            {
+                match &field.desc {
+                    ast::FieldDesc::Scalar { .. }
+                    | ast::FieldDesc::Array { .. }
+                    | ast::FieldDesc::Typedef { .. }
+                    | ast::FieldDesc::Payload { .. } => {
+                        fields.push(field);
                     }
+                    _ => {}
                 }
             }
         }
@@ -581,7 +581,7 @@ impl<'a> Decoder<'a> {
         let should_skip_value =
             self.chunk.iter().all(|(_, _, f)| matches!(f.desc, ast::FieldDesc::Reserved { .. }));
         if should_skip_value {
-            self.unchecked_append(format!("span.skip({}); // skip reserved fields", size));
+            self.unchecked_append(format!("span.skip({size}); // skip reserved fields"));
             self.offset += size;
             self.shift = 0;
             self.chunk.clear();
@@ -806,12 +806,11 @@ impl<'a> Decoder<'a> {
                 let size = width / 8;
                 let cond_value = cond.value.unwrap();
                 self.append(format!("if ({} == {}) {{", cond.id, cond_value));
-                self.append(format!("    if (span.size() < {}) {{", size));
+                self.append(format!("    if (span.size() < {size}) {{"));
                 self.append("        return std::nullopt;".to_string());
                 self.append("    }".to_string());
                 self.append(format!(
-                    "    output.{id}_ = span.read_{byteorder}<{}, {}>();",
-                    backing_type, size
+                    "    output.{id}_ = span.read_{byteorder}<{backing_type}, {size}>();"
                 ));
                 self.append("}".to_string());
             }
@@ -823,19 +822,17 @@ impl<'a> Decoder<'a> {
                     let is_open = common::is_open_enum(tags);
                     let size = width / 8;
                     self.append(format!("if ({} == {}) {{", cond.id, cond_value));
-                    self.append(format!("    if (span.size() < {}) {{", size));
+                    self.append(format!("    if (span.size() < {size}) {{"));
                     self.append("        return std::nullopt;".to_string());
                     self.append("    }".to_string());
                     if is_open {
                         self.append(format!(
-                            "    output.{id}_ = {type_id}(span.read_{byteorder}<{}, {}>());",
-                            backing_type, size
+                            "    output.{id}_ = {type_id}(span.read_{byteorder}<{backing_type}, {size}>());"
                         ));
                         self.append("}".to_string());
                     } else {
                         self.append(format!(
-                            "    auto raw_value = span.read_{byteorder}<{}, {}>();",
-                            backing_type, size
+                            "    auto raw_value = span.read_{byteorder}<{backing_type}, {size}>();"
                         ));
                         self.append(format!("    if (!IsValid{type_id}(raw_value)) {{"));
                         self.append("       return std::nullopt;".to_string());
@@ -1785,7 +1782,7 @@ impl<'a> Encoder<'a> {
                 }
             }
             ast::FieldDesc::FixedScalar { value, .. } => {
-                self.values.push((format!("{:#x}", value), shift));
+                self.values.push((format!("{value:#x}"), shift));
             }
             ast::FieldDesc::FixedEnum { enum_id, tag_id, .. } => {
                 self.values.push((format!("{enum_id}::{tag_id}"), shift));
@@ -2005,11 +2002,11 @@ impl<'a> Encoder<'a> {
 
                 if let Some(ps) = padded_size {
                     let ps_bytes = ps / 8;
-                    self.append(&format!("if (output.size() - {0}_start > {1}) {{", id, ps_bytes));
+                    self.append(&format!("if (output.size() - {id}_start > {ps_bytes}) {{"));
                     self.append("    return false;");
                     self.append("}");
-                    self.append(&format!("if (output.size() - {0}_start < {1}) {{", id, ps_bytes));
-                    self.append(&format!("    output.resize({0}_start + {1}, 0);", id, ps_bytes));
+                    self.append(&format!("if (output.size() - {id}_start < {ps_bytes}) {{"));
+                    self.append(&format!("    output.resize({id}_start + {ps_bytes}, 0);"));
                     self.append("}");
                 }
             }
@@ -2178,17 +2175,17 @@ return out;"#
                     accessor_code.push(format!("{array_type} elements;"));
                     let mut count_limit = "span.size() > 0".to_string();
                     for f in &all_fields {
-                        if let ast::FieldDesc::Count { field_id, .. } = &f.desc {
-                            if field_id == id {
-                                count_limit = format!("elements.size() < {id}_count_");
-                                break;
-                            }
+                        if let ast::FieldDesc::Count { field_id, .. } = &f.desc
+                            && field_id == id
+                        {
+                            count_limit = format!("elements.size() < {id}_count_");
+                            break;
                         }
                     }
 
                     if is_dynamic_element_size {
                         let tid = type_id.as_deref().unwrap();
-                        accessor_code.push(format!("while ({}) {{", count_limit));
+                        accessor_code.push(format!("while ({count_limit}) {{"));
                         accessor_code.push(format!(
                             "    auto element_span = span.take({id}_element_size_);"
                         ));
