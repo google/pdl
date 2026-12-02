@@ -176,7 +176,7 @@ impl TestVector {
         let packed = self.packed.as_deref().unwrap();
 
         quote_fn! {
-            $(java::block_comment(iter::once(format!("0x{}", packed))))$['\n']
+            $(java::block_comment(iter::once(format!("0x{packed}"))))$['\n']
             static void testEncode$test_id() {
                 $(Class::name_from_id(maybe_child)) packet = $(build_packet_from_fields(
                     self.packet.as_ref().unwrap_or(id),
