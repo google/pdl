@@ -1096,6 +1096,12 @@ span = span[-{offset_bytes}:]
 
         // Apply the size modifier.
         if let Some(size_modifier) = size_modifier {
+            let size_modifier =
+                size_modifier.parse::<usize>().expect("failed to parse the size modifier");
+            self.append(format!("if {id}_size < {size_modifier}:"));
+            self.append(format!(
+                r#"    raise LengthError("{packet_name}", {size_modifier}, {id}_size)"#
+            ));
             self.append(format!("{id}_size = {id}_size - {size_modifier}"));
         }
 
