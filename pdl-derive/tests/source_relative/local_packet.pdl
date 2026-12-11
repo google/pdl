@@ -1,0 +1,5 @@
+little_endian_packets
+
+packet LocalPacket {
+    value: 8,
+}
