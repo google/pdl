@@ -28,9 +28,6 @@ cargo run --all-features --bin pdlc -- \
     --exclude-declaration Struct_Checksum_Field_FromStart \
     --exclude-declaration Struct_Checksum_Field_FromEnd_ \
     --exclude-declaration Struct_Checksum_Field_FromEnd \
-    --exclude-declaration Packet_Array_Field_UnsizedElement_SizeModifier \
-    --exclude-declaration Struct_Array_Field_UnsizedElement_SizeModifier_ \
-    --exclude-declaration Struct_Array_Field_UnsizedElement_SizeModifier \
     --exclude-declaration Packet_Array_ElementSize_UnsizedCustomField \
     --exclude-declaration Packet_Array_ElementSize_SizedCustomField \
     --exclude-declaration ArraySizeChild \
@@ -56,9 +53,6 @@ cargo run --all-features --bin pdlc -- \
     --exclude-declaration Struct_Checksum_Field_FromStart \
     --exclude-declaration Struct_Checksum_Field_FromEnd_ \
     --exclude-declaration Struct_Checksum_Field_FromEnd \
-    --exclude-declaration Packet_Array_Field_UnsizedElement_SizeModifier \
-    --exclude-declaration Struct_Array_Field_UnsizedElement_SizeModifier_ \
-    --exclude-declaration Struct_Array_Field_UnsizedElement_SizeModifier \
     --exclude-declaration Packet_Array_ElementSize_UnsizedCustomField \
     --exclude-declaration Packet_Array_ElementSize_SizedCustomField \
     --exclude-declaration ArraySizeChild \

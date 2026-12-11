@@ -47,11 +47,13 @@ fn to_json<T: Serialize>(value: &T) -> syn::LitStr {
 
 /// Map an error variant name to a `matches!` pattern for `DecodeError`.
 ///
+/// `"DecodeError"` accepts any variant when backends report different errors.
 /// Unit variants like `"TrailingBytesError"` become `DecodeError::TrailingBytesError`.
 /// Struct variants like `"LengthError"` become `DecodeError::LengthError { .. }`.
 fn decode_error_variant_pattern(variant: &str) -> proc_macro2::TokenStream {
     let variant_ident = format_ident!("{}", variant);
     match variant {
+        "DecodeError" => quote! { _ },
         "UnwrapError" | "TrailingBytesError" => {
             quote! { DecodeError::#variant_ident }
         }
@@ -219,6 +221,7 @@ pub fn generate_tests(input_file: &str) -> Result<String, String> {
             "EnumChild_A",
             "EnumChild_B",
             "Packet_Array_Field_ByteElement_ConstantSize",
+            "Packet_Array_Field_ByteElement_SizeModifier",
             "Packet_Array_Field_ByteElement_UnknownSize",
             "Packet_Array_Field_ByteElement_VariableCount",
             "Packet_Array_Field_ByteElement_VariableSize",
@@ -238,6 +241,7 @@ pub fn generate_tests(input_file: &str) -> Result<String, String> {
             "Packet_Array_Field_SizedElement_VariableSize",
             "Packet_Array_Field_UnsizedElement_ConstantSize",
             "Packet_Array_Field_UnsizedElement_UnknownSize",
+            "Packet_Array_Field_UnsizedElement_SizeModifier",
             "Packet_Array_Field_UnsizedElement_VariableCount",
             "Packet_Array_Field_UnsizedElement_VariableSize",
             "Packet_Array_Field_SizedElement_VariableSize_Padded",
@@ -299,6 +303,7 @@ pub fn generate_tests(input_file: &str) -> Result<String, String> {
             "Struct_Array_Field_UnsizedElement_ConstantSize",
             "Struct_Array_Field_UnsizedElement_UnknownSize",
             "Struct_Array_Field_UnsizedElement_UnknownSize",
+            "Struct_Array_Field_UnsizedElement_SizeModifier",
             "Struct_Array_Field_UnsizedElement_VariableCount",
             "Struct_Array_Field_UnsizedElement_VariableCount",
             "Struct_Array_Field_UnsizedElement_VariableSize",

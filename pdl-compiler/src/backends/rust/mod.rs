@@ -69,6 +69,12 @@ pub fn mask_bits(n: usize, suffix: &str) -> syn::LitInt {
     syn::parse_str::<syn::LitInt>(&format!("0x{hex_digits}{suffix}")).unwrap()
 }
 
+fn size_modifier_literal(modifier: &str) -> Option<syn::LitInt> {
+    // Let Rust check the literal against the generated code's target width.
+    let digits = modifier.trim_start_matches('+').trim_start_matches('0');
+    (!digits.is_empty()).then(|| syn::LitInt::new(digits, proc_macro2::Span::call_site()))
+}
+
 /// Return the list of fields that will appear in the generated
 /// rust structs (<Packet> and <Packet>Builder).
 ///
