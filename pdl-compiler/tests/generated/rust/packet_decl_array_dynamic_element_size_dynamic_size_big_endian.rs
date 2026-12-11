@@ -88,12 +88,12 @@ impl Packet for Bar {
         }
         let x_element_size = self.x.get(0).map_or(0, Packet::encoded_len);
         for (element_index, element) in self.x.iter().enumerate() {
-            if element.encoded_len() != x_element_size {
+            if element.encoded_len() != x_element_size.max(1) {
                 return Err(EncodeError::InvalidArrayElementSize {
                     packet: "Bar",
                     field: "x",
                     size: element.encoded_len(),
-                    expected_size: x_element_size,
+                    expected_size: x_element_size.max(1),
                     element_index,
                 });
             }
@@ -125,6 +125,7 @@ impl Packet for Bar {
         let chunk = buf.get_u8();
         let x_size = (chunk & 0xf) as usize;
         let x_element_size = ((chunk >> 4) & 0xf) as usize;
+        let x_element_size = if x_size == 0 { 1 } else { x_element_size };
         if x_element_size == 0 {
             return Err(DecodeError::LengthError {
                 obj: "Bar",

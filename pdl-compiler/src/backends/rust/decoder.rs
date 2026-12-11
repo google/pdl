@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::backends::rust::{ToIdent, ToUpperCamelCase, mask_bits, types};
+use crate::backends::rust::{ToIdent, ToUpperCamelCase, mask_bits, size_modifier_literal, types};
 use crate::{analyzer, ast};
 use quote::{format_ident, quote};
 
@@ -66,14 +66,7 @@ impl<'a> FieldParser<'a> {
             _ if field.cond.is_some() => self.add_optional_field(field),
             _ if self.scope.is_bitfield(field) => self.add_bit_field(field),
             ast::FieldDesc::Padding { .. } => (),
-            ast::FieldDesc::Array { id, width, type_id, size, .. } => self.add_array_field(
-                id,
-                *width,
-                type_id.as_deref(),
-                *size,
-                self.schema.padded_size(field.key),
-                self.scope.get_type_declaration(field),
-            ),
+            ast::FieldDesc::Array { .. } => self.add_array_field(field),
             ast::FieldDesc::Typedef { id, type_id } => self.add_typedef_field(id, type_id),
             ast::FieldDesc::Payload { size_modifier, .. } => {
                 self.add_payload_field(size_modifier.as_deref())
@@ -360,20 +353,29 @@ impl<'a> FieldParser<'a> {
         });
     }
 
-    fn add_array_field(
-        &mut self,
-        id: &str,
-        // `width`: the width in bits of the array elements (if Some).
-        width: Option<usize>,
-        // `type_id`: the enum type of the array elements (if Some).
-        // Mutually exclusive with `width`.
-        type_id: Option<&str>,
-        // `size`: the size of the array in number of elements (if
-        // known). If None, the array is a Vec with a dynamic size.
-        size: Option<usize>,
-        padding_size: Option<usize>,
-        decl: Option<&ast::Decl>,
-    ) {
+    fn subtract_size_modifier(&mut self, size_field: &proc_macro2::Ident, modifier: &syn::LitInt) {
+        let packet_name = self.packet_name;
+        self.tokens.extend(quote! {
+            if #size_field < #modifier {
+                return Err(DecodeError::LengthError {
+                    obj: #packet_name,
+                    wanted: #modifier,
+                    got: #size_field,
+                });
+            }
+            let #size_field = #size_field - #modifier;
+        });
+    }
+
+    fn add_array_field(&mut self, field: &ast::Field) {
+        let ast::FieldDesc::Array { id, width, type_id, size, size_modifier } = &field.desc else {
+            unreachable!();
+        };
+        let width = *width;
+        let type_id = type_id.as_deref();
+        let decl = self.scope.get_type_declaration(field);
+        let size_modifier = size_modifier.as_deref().and_then(size_modifier_literal);
+        let padded_size = self.schema.padded_size(field.key);
         enum ElementWidth {
             Static(usize),               // Static size in bytes.
             Dynamic(proc_macro2::Ident), // Dynamic size in bytes.
@@ -399,19 +401,20 @@ impl<'a> FieldParser<'a> {
             SizeField(proc_macro2::Ident),  // Count based on size and field
             Unknown,                        // Variable count based on remaining bytes
         }
-        let array_shape = if let Some(count) = size {
+        let array_shape = if let Some(count) = *size {
             ArrayShape::Static(count)
         } else if let Some(count_field) = self.find_count_field(id) {
             ArrayShape::CountField(count_field)
         } else if let Some(size_field) = self.find_size_field(id) {
+            if let Some(modifier) = &size_modifier {
+                self.subtract_size_modifier(&size_field, modifier);
+            }
             ArrayShape::SizeField(size_field)
         } else {
             ArrayShape::Unknown
         };
 
-        // TODO size modifier
-
-        let span = match padding_size {
+        let span = match padded_size {
             Some(padding_size) => {
                 let span = self.span;
                 let padding_octets = padding_size / 8;
@@ -425,7 +428,7 @@ impl<'a> FieldParser<'a> {
             None => self.span.clone(),
         };
 
-        let field_name = id;
+        let field_name = id.as_str();
         let packet_name = self.packet_name;
         let id = id.to_ident();
 
@@ -436,13 +439,18 @@ impl<'a> FieldParser<'a> {
                 // octet size is known by size field. Parse elements
                 // item by item as a vector.
                 self.check_size(&span, &quote!(#size_field));
-                let parse_element =
-                    self.parse_array_element(&format_ident!("head"), width, type_id, decl);
+                // The padded span already uses `head`.
+                let array_span = if padded_size.is_some() {
+                    format_ident!("__pdl_array")
+                } else {
+                    format_ident!("head")
+                };
+                let parse_element = self.parse_array_element(&array_span, width, type_id, decl);
                 self.tokens.extend(quote! {
-                    let (mut head, tail) = #span.split_at(#size_field);
+                    let (mut #array_span, tail) = #span.split_at(#size_field);
                     #span = tail;
                     let mut #id = Vec::new();
-                    while !head.is_empty() {
+                    while !#array_span.is_empty() {
                         #id.push(#parse_element?);
                     }
                 });
@@ -641,6 +649,17 @@ impl<'a> FieldParser<'a> {
             }
             (ElementWidth::Dynamic(element_size_field), ArrayShape::SizeField(_))
             | (ElementWidth::Dynamic(element_size_field), ArrayShape::Unknown) => {
+                if let ArrayShape::SizeField(size_field) = &array_shape {
+                    // Encoding an empty array writes zero as the element size. Use a
+                    // non-zero divisor to run the same decode path with zero elements.
+                    self.tokens.extend(quote! {
+                        let #element_size_field = if #size_field == 0 {
+                            1
+                        } else {
+                            #element_size_field
+                        };
+                    });
+                }
                 // The element size must not be null.
                 self.tokens.extend(quote! {
                     if #element_size_field == 0 {
@@ -753,24 +772,8 @@ impl<'a> FieldParser<'a> {
             // payload and update the span in case fields are placed
             // after the payload.
             let size_field = size_field_ident(field_id);
-            if let Some(size_modifier) = size_modifier {
-                let size_modifier = proc_macro2::Literal::usize_unsuffixed(
-                    size_modifier.parse::<usize>().expect("failed to parse the size modifier"),
-                );
-                let packet_name = &self.packet_name;
-                // Push code to check that the size is greater than the size
-                // modifier. Required to safely substract the modifier from the
-                // size.
-                self.tokens.extend(quote! {
-                    if #size_field < #size_modifier {
-                        return Err(DecodeError::LengthError {
-                            obj: #packet_name,
-                            wanted: #size_modifier,
-                            got: #size_field,
-                        });
-                    }
-                    let #size_field = #size_field - #size_modifier;
-                });
+            if let Some(modifier) = size_modifier.and_then(size_modifier_literal) {
+                self.subtract_size_modifier(&size_field, &modifier);
             }
             self.check_size(self.span, &quote!(#size_field ));
             self.tokens.extend(quote! {
