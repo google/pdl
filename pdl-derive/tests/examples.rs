@@ -16,6 +16,8 @@
 
 use pdl_derive::pdl;
 
+mod source_relative;
+
 #[test]
 fn test_pcap() {
     #[pdl("../examples/pcap.pdl")]
