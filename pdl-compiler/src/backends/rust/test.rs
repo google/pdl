@@ -337,6 +337,7 @@ pub fn generate_tests(input_file: &str) -> Result<String, String> {
             "SizedParent_VariableChild",
             "SizedParent_MixedChild",
             "SizedParent_EmptyChild",
+            "PackedGrandChild",
             "ModifierChild",
             "TrailingChild",
             "OptionalChild",
