@@ -348,6 +348,7 @@ impl Encoder {
                 let field_name = field_id.to_ident();
                 let field_type = types::Integer::new(*width);
                 let value_field_decl = scope.get_type_declaration(value_field);
+                let size_field = format_ident!("{field_id}_size");
                 let field_size = match (&value_field.desc, value_field_decl.map(|decl| &decl.desc))
                 {
                     (ast::FieldDesc::Payload { size_modifier: Some(size_modifier) }, _) => {
@@ -374,14 +375,13 @@ impl Encoder {
                         }
                     }
                     (ast::FieldDesc::Array { .. }, _) => {
-                        let field_size_name = format_ident!("{field_id}_size");
                         self.tokens.extend(quote! {
-                            let #field_size_name = self.#field_name
+                            let #size_field = self.#field_name
                                 .iter()
                                 .map(Packet::encoded_len)
                                 .sum::<usize>();
                         });
-                        quote! { #field_size_name }
+                        quote! { #size_field }
                     }
                     _ => panic!("Unexpected size field: {field:?}"),
                 };
@@ -391,9 +391,8 @@ impl Encoder {
                         &value_field.desc
                         && let Some(modifier) = size_modifier_literal(modifier)
                     {
-                        let encoded_size = format_ident!("{field_id}_size_with_modifier");
                         self.tokens.extend(quote! {
-                            let Some(#encoded_size) = (#field_size).checked_add(#modifier) else {
+                            let Some(#size_field) = (#field_size).checked_add(#modifier) else {
                                 return Err(EncodeError::SizeOverflow {
                                     packet: #packet_name,
                                     field: #field_id,
@@ -402,7 +401,7 @@ impl Encoder {
                                 });
                             };
                         });
-                        quote! { #encoded_size }
+                        quote! { #size_field }
                     } else {
                         field_size
                     };
@@ -433,29 +432,19 @@ impl Encoder {
                 let field_element_size_name = format_ident!("{field_id}_element_size");
                 let packet_name = &self.packet_name;
                 let max_value = mask_bits(*width, "usize");
-                let decl = scope.typedef[packet_name.as_str()];
-                let expected_size = if decl
-                    .array_size(field_id)
-                    .is_some_and(|field| matches!(field.desc, ast::FieldDesc::Size { .. }))
-                {
-                    // A zero byte count represents an empty array, so it cannot
-                    // represent a non-empty array of zero-width elements.
-                    quote! { #field_element_size_name.max(1) }
-                } else {
-                    quote! { #field_element_size_name }
-                };
                 self.tokens.extend(quote! {
                     let #field_element_size_name = self.#field_name
                         .get(0)
                         .map_or(0, Packet::encoded_len);
 
                     for (element_index, element) in self.#field_name.iter().enumerate() {
-                        if element.encoded_len() != #expected_size {
+                        let size = element.encoded_len();
+                        if size == 0 || size != #field_element_size_name {
                             return Err(EncodeError::InvalidArrayElementSize {
                                 packet: #packet_name,
                                 field: #field_id,
-                                size: element.encoded_len(),
-                                expected_size: #expected_size,
+                                size,
+                                expected_size: #field_element_size_name.max(1),
                                 element_index,
                             })
                         }

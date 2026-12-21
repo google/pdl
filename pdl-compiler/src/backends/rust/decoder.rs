@@ -420,10 +420,10 @@ impl<'a> FieldParser<'a> {
                 let padding_octets = padding_size / 8;
                 self.check_size(span, &quote!(#padding_octets));
                 self.tokens.extend(quote! {
-                    let (mut head, tail) = #span.split_at(#padding_octets);
+                    let (mut padded_span, tail) = #span.split_at(#padding_octets);
                     #span = tail;
                 });
-                format_ident!("head")
+                format_ident!("padded_span")
             }
             None => self.span.clone(),
         };
@@ -439,18 +439,13 @@ impl<'a> FieldParser<'a> {
                 // octet size is known by size field. Parse elements
                 // item by item as a vector.
                 self.check_size(&span, &quote!(#size_field));
-                // The padded span already uses `head`.
-                let array_span = if padded_size.is_some() {
-                    format_ident!("__pdl_array")
-                } else {
-                    format_ident!("head")
-                };
-                let parse_element = self.parse_array_element(&array_span, width, type_id, decl);
+                let parse_element =
+                    self.parse_array_element(&format_ident!("head"), width, type_id, decl);
                 self.tokens.extend(quote! {
-                    let (mut #array_span, tail) = #span.split_at(#size_field);
+                    let (mut head, tail) = #span.split_at(#size_field);
                     #span = tail;
                     let mut #id = Vec::new();
-                    while !#array_span.is_empty() {
+                    while !head.is_empty() {
                         #id.push(#parse_element?);
                     }
                 });
