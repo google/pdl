@@ -824,11 +824,6 @@ fn generate_derived_packet_decl(
         }
     };
 
-    let convert_to_parent = if into_parent_can_fail {
-        quote! { #parent_name::try_from(packet)? }
-    } else {
-        quote! { #parent_name::from(packet) }
-    };
     let mut parent_to_ancestor_can_fail = false;
     let into_ancestors = scope.iter_parents(parent_decl).map(|ancestor_decl| {
         let ancestor_name = ancestor_decl.id().unwrap().to_ident();
@@ -837,9 +832,14 @@ fn generate_derived_packet_decl(
         parent_to_ancestor_can_fail |= ancestor_decl.payload().is_some();
         if into_parent_can_fail || parent_to_ancestor_can_fail {
             let result = if parent_to_ancestor_can_fail {
+                let convert_to_parent = if into_parent_can_fail {
+                    quote! { #parent_name::try_from(packet)? }
+                } else {
+                    quote! { #parent_name::from(packet) }
+                };
                 quote! { (&#convert_to_parent).try_into() }
             } else {
-                quote! { Ok((&#convert_to_parent).into()) }
+                quote! { Ok((&#parent_name::try_from(packet)?).into()) }
             };
             quote! {
                 impl TryFrom<&#name> for #ancestor_name {
@@ -860,7 +860,7 @@ fn generate_derived_packet_decl(
             quote! {
                 impl From<&#name> for #ancestor_name {
                     fn from(packet: &#name) -> #ancestor_name {
-                        (&#convert_to_parent).into()
+                        (&#parent_name::from(packet)).into()
                     }
                 }
 
