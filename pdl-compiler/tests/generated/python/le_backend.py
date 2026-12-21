@@ -1857,6 +1857,8 @@ class Packet_Array_Field_UnsizedElement_SizeModifier(Packet):
             raise LengthError("Packet_Array_Field_UnsizedElement_SizeModifier", 1, len(span))
         array_size = (span[0] >> 0) & 0xf
         span = span[1:]
+        if array_size < +2:
+            raise LengthError("Packet_Array_Field_UnsizedElement_SizeModifier", +2, array_size)
         array_size = array_size - +2
         if len(span) < array_size:
             raise LengthError("Packet_Array_Field_UnsizedElement_SizeModifier", array_size, len(span))
@@ -4478,6 +4480,8 @@ class Struct_Array_Field_UnsizedElement_SizeModifier_(Packet):
             raise LengthError("Struct_Array_Field_UnsizedElement_SizeModifier_", 1, len(span))
         array_size = (span[0] >> 0) & 0xf
         span = span[1:]
+        if array_size < +2:
+            raise LengthError("Struct_Array_Field_UnsizedElement_SizeModifier_", +2, array_size)
         array_size = array_size - +2
         if len(span) < array_size:
             raise LengthError("Struct_Array_Field_UnsizedElement_SizeModifier_", array_size, len(span))
@@ -5778,6 +5782,8 @@ class Packet_Array_Field_ByteElement_SizeModifier(Packet):
             raise LengthError("Packet_Array_Field_ByteElement_SizeModifier", 1, len(span))
         array_size = span[0]
         span = span[1:]
+        if array_size < +2:
+            raise LengthError("Packet_Array_Field_ByteElement_SizeModifier", +2, array_size)
         array_size = array_size - +2
         if len(span) < array_size:
             raise LengthError("Packet_Array_Field_ByteElement_SizeModifier", array_size, len(span))

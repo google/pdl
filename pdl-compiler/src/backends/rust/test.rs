@@ -47,13 +47,11 @@ fn to_json<T: Serialize>(value: &T) -> syn::LitStr {
 
 /// Map an error variant name to a `matches!` pattern for `DecodeError`.
 ///
-/// `"DecodeError"` accepts any variant when backends report different errors.
 /// Unit variants like `"TrailingBytesError"` become `DecodeError::TrailingBytesError`.
 /// Struct variants like `"LengthError"` become `DecodeError::LengthError { .. }`.
 fn decode_error_variant_pattern(variant: &str) -> proc_macro2::TokenStream {
     let variant_ident = format_ident!("{}", variant);
     match variant {
-        "DecodeError" => quote! { _ },
         "UnwrapError" | "TrailingBytesError" => {
             quote! { DecodeError::#variant_ident }
         }
