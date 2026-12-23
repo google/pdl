@@ -35,7 +35,6 @@ cargo run --all-features --bin pdlc -- \
     --exclude-declaration Packet_Array_ElementSize_SizedCustomField \
     --exclude-declaration ArraySizeChild \
     --exclude-declaration ArrayCountChild \
-    --exclude-declaration PackedGrandChild \
     > "$OUT_DIR/canonical_test/src/le_backend.rs"
 cargo run --all-features --bin pdlc -- \
     "tests/canonical/le_test_file.pdl" \
@@ -63,7 +62,6 @@ cargo run --all-features --bin pdlc -- \
     --exclude-declaration Packet_Array_ElementSize_SizedCustomField \
     --exclude-declaration ArraySizeChild \
     --exclude-declaration ArrayCountChild \
-    --exclude-declaration PackedGrandChild \
     > "$OUT_DIR/canonical_test/src/be_backend.rs"
 cargo run --all-features --bin pdlc -- \
     "$OUT_DIR/be_test_file.pdl" \

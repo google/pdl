@@ -136,6 +136,11 @@ declaration (see the table below).
     attempt to decode one of the child packets from the input packet based on the
     constraints that are available.
 
+* conversions from a packet to an ancestor implement `From` when every step
+    can construct the parent without encoding a payload. If any step encodes
+    into a parent payload, the conversion implements `TryFrom` with
+    `EncodeError`.
+
 +---------------------------------------+---------------------------------------------------------------+
 | ::                                    | .. sourcecode:: rust                                          |
 |                                       |                                                               |

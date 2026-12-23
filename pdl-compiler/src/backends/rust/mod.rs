@@ -774,6 +774,7 @@ fn generate_derived_packet_decl(
     // the current packet to its parent packets. The implementation
     // is explicit for the immediate parent, and derived using other
     // Into<> implementations for the ancestors.
+    let into_parent_can_fail = parent_decl.payload().is_some();
     let into_parent = {
         let parent_data_field_ids = parent_data_fields.iter().map(|f| f.id().unwrap().to_ident());
         let parent_data_field_values = parent_data_fields.iter().map(|f| {
@@ -783,7 +784,7 @@ fn generate_derived_packet_decl(
                 None => quote! { packet.#id },
             }
         });
-        if parent_decl.payload().is_some() {
+        if into_parent_can_fail {
             quote! {
                 impl TryFrom<&#name> for #parent_name {
                     type Error = EncodeError;
@@ -823,20 +824,50 @@ fn generate_derived_packet_decl(
         }
     };
 
+    let mut parent_to_ancestor_can_fail = false;
     let into_ancestors = scope.iter_parents(parent_decl).map(|ancestor_decl| {
         let ancestor_name = ancestor_decl.id().unwrap().to_ident();
-        quote! {
-            impl TryFrom<&#name> for #ancestor_name {
-                type Error = EncodeError;
-                fn try_from(packet: &#name) -> Result<#ancestor_name, Self::Error> {
-                    (&#parent_name::try_from(packet)?).try_into()
+        // An ancestor with a payload encodes the fields from its immediate child.
+        // Once one step can fail, the whole conversion to any more distant ancestor can fail.
+        parent_to_ancestor_can_fail |= ancestor_decl.payload().is_some();
+        if into_parent_can_fail || parent_to_ancestor_can_fail {
+            let result = if parent_to_ancestor_can_fail {
+                let convert_to_parent = if into_parent_can_fail {
+                    quote! { #parent_name::try_from(packet)? }
+                } else {
+                    quote! { #parent_name::from(packet) }
+                };
+                quote! { (&#convert_to_parent).try_into() }
+            } else {
+                quote! { Ok((&#parent_name::try_from(packet)?).into()) }
+            };
+            quote! {
+                impl TryFrom<&#name> for #ancestor_name {
+                    type Error = EncodeError;
+                    fn try_from(packet: &#name) -> Result<#ancestor_name, Self::Error> {
+                        #result
+                    }
+                }
+
+                impl TryFrom<#name> for #ancestor_name {
+                    type Error = EncodeError;
+                    fn try_from(packet: #name) -> Result<#ancestor_name, Self::Error> {
+                        (&packet).try_into()
+                    }
                 }
             }
+        } else {
+            quote! {
+                impl From<&#name> for #ancestor_name {
+                    fn from(packet: &#name) -> #ancestor_name {
+                        (&#parent_name::from(packet)).into()
+                    }
+                }
 
-            impl TryFrom<#name> for #ancestor_name {
-                type Error = EncodeError;
-                fn try_from(packet: #name) -> Result<#ancestor_name, Self::Error> {
-                    (&packet).try_into()
+                impl From<#name> for #ancestor_name {
+                    fn from(packet: #name) -> #ancestor_name {
+                        (&packet).into()
+                    }
                 }
             }
         }

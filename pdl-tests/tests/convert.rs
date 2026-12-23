@@ -36,10 +36,50 @@ packet GrandChild1 : Child1 (x = 42) {
   y: 12,
   _reserved_: 4,
 }
+
+packet CheckedChild : Parent (a = 3) {
+  x: 12,
+  _reserved_: 4,
+}
+
+packet CheckedGrandChild : CheckedChild {}
+
+packet FixedParent {
+  a: 8,
+  b: 8,
+  c: 8,
+}
+
+packet FixedChild : FixedParent (a = 1) {}
+packet FixedGrandChild : FixedChild (b = 2) {}
+packet FixedGreatGrandChild : FixedGrandChild (c = 3) {}
 "#
 )]
 #[cfg(test)]
 mod convert {
+    #[test]
+    fn test_infallible_ancestor_conversion() {
+        let packet = FixedGreatGrandChild {};
+        let expected = FixedParent { a: 1, b: 2, c: 3 };
+        assert_eq!(FixedParent::from(&packet), expected);
+        assert_eq!(FixedParent::from(packet), expected);
+    }
+
+    #[test]
+    fn test_ancestor_conversion_with_an_infallible_first_step() {
+        let packet = CheckedGrandChild { x: 42 };
+        assert_eq!(CheckedChild::from(&packet), CheckedChild { x: 42 });
+        let expected = Ok(Parent { a: 3, payload: vec![42, 0] });
+        let borrowed: Result<Parent, EncodeError> = Parent::try_from(&packet);
+        let owned: Result<Parent, EncodeError> = Parent::try_from(packet);
+        assert_eq!(borrowed, expected);
+        assert_eq!(owned, expected);
+        assert!(matches!(
+            Parent::try_from(CheckedGrandChild { x: 0xffff }),
+            Err(EncodeError::InvalidScalarValue { .. })
+        ));
+    }
+
     #[test]
     fn test_try_from_parent() {
         // Success.
