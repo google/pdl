@@ -51,65 +51,65 @@ backend may create it.
 
         impl<T> std::ops::Deref for Private<T> { .. }
 
-+---------------------------------------+---------------------------------------------------------------+
-| ::                                    | .. sourcecode:: rust                                          |
-|                                       |                                                               |
-|     enum TestEnum : 8 {               |     #[repr(u64)]                                              |
-|         A = 1,                        |     #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq)]        |
-|         B = 2,                        |     enum TestEnum {                                           |
-|     }                                 |         A = 1,                                                |
-|                                       |         B = 2,                                                |
-|                                       |     }                                                         |
-|                                       |                                                               |
-|                                       |     impl TryFrom<u8> for TestEnum { .. }                      |
-|                                       |     impl From<TestEnum> for u8 { .. }                         |
-|                                       |     impl From<TestEnum> for u16 { .. }                        |
-|                                       |     impl From<TestEnum> for u32 { .. }                        |
-|                                       |     impl From<TestEnum> for u64 { .. }                        |
-|                                       |     impl From<TestEnum> for i8 { .. }                         |
-|                                       |     impl From<TestEnum> for i16 { .. }                        |
-|                                       |     impl From<TestEnum> for i32 { .. }                        |
-|                                       |     impl From<TestEnum> for i64 { .. }                        |
-+---------------------------------------+---------------------------------------------------------------+
-| ::                                    | .. sourcecode:: rust                                          |
-|                                       |                                                               |
-|     enum TestEnum : 8 {               |     #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq)]        |
-|         A = 1,                        |     enum TestEnum {                                           |
-|         B = 2..10 {                   |         A,                                                    |
-|             C = 3,                    |         C,                                                    |
-|         },                            |         B(Private<u8>),                                       |
-|     }                                 |     }                                                         |
-|                                       |                                                               |
-|                                       |     impl TryFrom<u8> for TestEnum { .. }                      |
-|                                       |     impl From<TestEnum> for u8 { .. }                         |
-|                                       |     impl From<TestEnum> for u16 { .. }                        |
-|                                       |     impl From<TestEnum> for u32 { .. }                        |
-|                                       |     impl From<TestEnum> for u64 { .. }                        |
-|                                       |     impl From<TestEnum> for i8 { .. }                         |
-|                                       |     impl From<TestEnum> for i16 { .. }                        |
-|                                       |     impl From<TestEnum> for i32 { .. }                        |
-|                                       |     impl From<TestEnum> for i64 { .. }                        |
-+---------------------------------------+---------------------------------------------------------------+
-| ::                                    | .. sourcecode:: rust                                          |
-|                                       |                                                               |
-|     enum TestEnum : 8 {               |     #[repr(u64)]                                              |
-|         A = 1,                        |     #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq)]        |
-|         B = 2,                        |     enum TestEnum {                                           |
-|         OTHER = ..,                   |         A,                                                    |
-|     }                                 |         B,                                                    |
-|                                       |         Other(Private<u8>),                                   |
-|                                       |     }                                                         |
-|                                       |                                                               |
-|                                       |     impl From<u8> for TestEnum { .. }                         |
-|                                       |     impl From<TestEnum> for u8 { .. }                         |
-|                                       |     impl From<TestEnum> for u16 { .. }                        |
-|                                       |     impl From<TestEnum> for u32 { .. }                        |
-|                                       |     impl From<TestEnum> for u64 { .. }                        |
-|                                       |     impl From<TestEnum> for i8 { .. }                         |
-|                                       |     impl From<TestEnum> for i16 { .. }                        |
-|                                       |     impl From<TestEnum> for i32 { .. }                        |
-|                                       |     impl From<TestEnum> for i64 { .. }                        |
-+---------------------------------------+---------------------------------------------------------------+
++---------------------------------------+-------------------------------------------------------------------------+
+| ::                                    | .. sourcecode:: rust                                                    |
+|                                       |                                                                         |
+|     enum TestEnum : 8 {               |     #[repr(u64)]                                                        |
+|         A = 1,                        |     #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq, Ord, PartialOrd)] |
+|         B = 2,                        |     enum TestEnum {                                                     |
+|     }                                 |         A = 1,                                                          |
+|                                       |         B = 2,                                                          |
+|                                       |     }                                                                   |
+|                                       |                                                                         |
+|                                       |     impl TryFrom<u8> for TestEnum { .. }                                |
+|                                       |     impl From<TestEnum> for u8 { .. }                                   |
+|                                       |     impl From<TestEnum> for u16 { .. }                                  |
+|                                       |     impl From<TestEnum> for u32 { .. }                                  |
+|                                       |     impl From<TestEnum> for u64 { .. }                                  |
+|                                       |     impl From<TestEnum> for i8 { .. }                                   |
+|                                       |     impl From<TestEnum> for i16 { .. }                                  |
+|                                       |     impl From<TestEnum> for i32 { .. }                                  |
+|                                       |     impl From<TestEnum> for i64 { .. }                                  |
++---------------------------------------+-------------------------------------------------------------------------+
+| ::                                    | .. sourcecode:: rust                                                    |
+|                                       |                                                                         |
+|     enum TestEnum : 8 {               |     #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq, Ord, PartialOrd)] |
+|         A = 1,                        |     enum TestEnum {                                                     |
+|         B = 2..10 {                   |         A,                                                              |
+|             C = 3,                    |         C,                                                              |
+|         },                            |         B(Private<u8>),                                                 |
+|     }                                 |     }                                                                   |
+|                                       |                                                                         |
+|                                       |     impl TryFrom<u8> for TestEnum { .. }                                |
+|                                       |     impl From<TestEnum> for u8 { .. }                                   |
+|                                       |     impl From<TestEnum> for u16 { .. }                                  |
+|                                       |     impl From<TestEnum> for u32 { .. }                                  |
+|                                       |     impl From<TestEnum> for u64 { .. }                                  |
+|                                       |     impl From<TestEnum> for i8 { .. }                                   |
+|                                       |     impl From<TestEnum> for i16 { .. }                                  |
+|                                       |     impl From<TestEnum> for i32 { .. }                                  |
+|                                       |     impl From<TestEnum> for i64 { .. }                                  |
++---------------------------------------+-------------------------------------------------------------------------+
+| ::                                    | .. sourcecode:: rust                                                    |
+|                                       |                                                                         |
+|     enum TestEnum : 8 {               |     #[repr(u64)]                                                        |
+|         A = 1,                        |     #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq, Ord, PartialOrd)] |
+|         B = 2,                        |     enum TestEnum {                                                     |
+|         OTHER = ..,                   |         A,                                                              |
+|     }                                 |         B,                                                              |
+|                                       |         Other(Private<u8>),                                             |
+|                                       |     }                                                                   |
+|                                       |                                                                         |
+|                                       |     impl From<u8> for TestEnum { .. }                                   |
+|                                       |     impl From<TestEnum> for u8 { .. }                                   |
+|                                       |     impl From<TestEnum> for u16 { .. }                                  |
+|                                       |     impl From<TestEnum> for u32 { .. }                                  |
+|                                       |     impl From<TestEnum> for u64 { .. }                                  |
+|                                       |     impl From<TestEnum> for i8 { .. }                                   |
+|                                       |     impl From<TestEnum> for i16 { .. }                                  |
+|                                       |     impl From<TestEnum> for i32 { .. }                                  |
+|                                       |     impl From<TestEnum> for i64 { .. }                                  |
++---------------------------------------+-------------------------------------------------------------------------+
 
 Packet declarations
 ^^^^^^^^^^^^^^^^^^^
