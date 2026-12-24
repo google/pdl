@@ -395,15 +395,13 @@ public:
     ScalarParentBuilder& operator=(ScalarParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        size_t ScalarParent_payload_size = payload_.size();
-        if (ScalarParent_payload_size > 0xff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -412,7 +410,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -422,6 +419,18 @@ public:
 
     uint8_t a_{0};
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        size_t ScalarParent_payload_size = payload_.size();
+        if (ScalarParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class EnumParentView {
@@ -480,7 +489,33 @@ public:
     EnumParentBuilder& operator=(EnumParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3 + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum16 a_{Enum16::A};
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (!IsValidEnum16(uint16_t(a_))) {
             return false;
         }
@@ -493,23 +528,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3 + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum16 a_{Enum16::A};
-    std::vector<uint8_t> payload_;
 };
 
 class EmptyParentView {
@@ -561,15 +579,13 @@ public:
     EmptyParentBuilder& operator=(EmptyParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        size_t ScalarParent_payload_size = payload_.size();
-        if (ScalarParent_payload_size > 0xff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -578,7 +594,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -588,6 +603,18 @@ public:
 
     uint8_t a_{0};
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        size_t ScalarParent_payload_size = payload_.size();
+        if (ScalarParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(ScalarParent_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class Packet_Scalar_FieldView {
@@ -639,15 +666,13 @@ public:
     Packet_Scalar_FieldBuilder& operator=(Packet_Scalar_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (a_ > 0x7f) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        if (c_ > 0x1ffffffffffffff) {
-            return false;
-        }
-        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 7));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -656,7 +681,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -666,6 +690,18 @@ public:
 
     uint8_t a_{0};
     uint64_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (a_ > 0x7f) {
+            return false;
+        }
+        if (c_ > 0x1ffffffffffffff) {
+            return false;
+        }
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 7));
+        return true;
+    }
 };
 
 class Packet_Enum_FieldView {
@@ -721,7 +757,33 @@ public:
     Packet_Enum_FieldBuilder& operator=(Packet_Enum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 8;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum7 a_{Enum7::A};
+    uint64_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (uint8_t(a_) > 0x7f) {
             return false;
         }
@@ -734,23 +796,6 @@ public:
         pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(uint8_t(a_))) | (static_cast<uint64_t>(c_) << 7));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 8;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum7 a_{Enum7::A};
-    uint64_t c_{0};
 };
 
 class Packet_Reserved_FieldView {
@@ -802,15 +847,13 @@ public:
     Packet_Reserved_FieldBuilder& operator=(Packet_Reserved_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (a_ > 0x7f) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        if (c_ > 0x7fffffffffffff) {
-            return false;
-        }
-        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 9));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -819,7 +862,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -829,6 +871,18 @@ public:
 
     uint8_t a_{0};
     uint64_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (a_ > 0x7f) {
+            return false;
+        }
+        if (c_ > 0x7fffffffffffff) {
+            return false;
+        }
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(a_)) | (static_cast<uint64_t>(c_) << 9));
+        return true;
+    }
 };
 
 class Packet_Size_FieldView {
@@ -889,7 +943,33 @@ public:
     Packet_Size_FieldBuilder& operator=(Packet_Size_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 8 + 1 * b_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint64_t a_{0};
+    std::vector<uint8_t> b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t b_size = 1 * b_.size();
         if (b_size > 0x7) {
             return false;
@@ -901,23 +981,6 @@ public:
         output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 8 + 1 * b_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint64_t a_{0};
-    std::vector<uint8_t> b_;
 };
 
 class Packet_Count_FieldView {
@@ -976,7 +1039,33 @@ public:
     Packet_Count_FieldBuilder& operator=(Packet_Count_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 8 + 1 * b_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint64_t a_{0};
+    std::vector<uint8_t> b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (b_.size() > 0x7) {
             return false;
         }
@@ -987,23 +1076,6 @@ public:
         output.insert(output.end(), b_.cbegin(), b_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 8 + 1 * b_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint64_t a_{0};
-    std::vector<uint8_t> b_;
 };
 
 class Packet_FixedScalar_FieldView {
@@ -1054,12 +1126,13 @@ public:
     Packet_FixedScalar_FieldBuilder& operator=(Packet_FixedScalar_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (b_ > 0x1ffffffffffffff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(0x7)) | (static_cast<uint64_t>(b_) << 7));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1068,7 +1141,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1077,6 +1149,15 @@ public:
     std::string ToString() const { return ""; }
 
     uint64_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (b_ > 0x1ffffffffffffff) {
+            return false;
+        }
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(0x7)) | (static_cast<uint64_t>(b_) << 7));
+        return true;
+    }
 };
 
 class Packet_FixedEnum_FieldView {
@@ -1127,12 +1208,13 @@ public:
     Packet_FixedEnum_FieldBuilder& operator=(Packet_FixedEnum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (b_ > 0x1ffffffffffffff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(Enum7::A)) | (static_cast<uint64_t>(b_) << 7));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1141,7 +1223,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1150,6 +1231,15 @@ public:
     std::string ToString() const { return ""; }
 
     uint64_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (b_ > 0x1ffffffffffffff) {
+            return false;
+        }
+        pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(Enum7::A)) | (static_cast<uint64_t>(b_) << 7));
+        return true;
+    }
 };
 
 class Packet_Enum_Field_PackedView {
@@ -1213,7 +1303,34 @@ public:
     Packet_Enum_Field_PackedBuilder& operator=(Packet_Enum_Field_PackedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum7 a_{Enum7::A};
+    Enum7 b_{Enum7::A};
+    uint8_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (uint8_t(a_) > 0x7f) {
             return false;
         }
@@ -1232,24 +1349,6 @@ public:
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(uint8_t(a_))) | (static_cast<uint16_t>(uint8_t(b_)) << 7) | (static_cast<uint16_t>(c_) << 14));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum7 a_{Enum7::A};
-    Enum7 b_{Enum7::A};
-    uint8_t c_{0};
 };
 
 class Packet_Payload_Field_VariableSizeView {
@@ -1300,14 +1399,13 @@ public:
     Packet_Payload_Field_VariableSizeBuilder& operator=(Packet_Payload_Field_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        size_t Packet_Payload_Field_VariableSize_payload_size = payload_.size();
-        if (Packet_Payload_Field_VariableSize_payload_size > 0x7) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Payload_Field_VariableSize_payload_size)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1316,7 +1414,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1325,6 +1422,17 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        size_t Packet_Payload_Field_VariableSize_payload_size = payload_.size();
+        if (Packet_Payload_Field_VariableSize_payload_size > 0x7) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Payload_Field_VariableSize_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class Packet_Payload_Field_SizeModifierView {
@@ -1377,7 +1485,32 @@ public:
     Packet_Payload_Field_SizeModifierBuilder& operator=(Packet_Payload_Field_SizeModifierBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t Packet_Payload_Field_SizeModifier_payload_size = payload_.size();
         Packet_Payload_Field_SizeModifier_payload_size = Packet_Payload_Field_SizeModifier_payload_size +2;
         if (Packet_Payload_Field_SizeModifier_payload_size > 0x7) {
@@ -1387,22 +1520,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint8_t> payload_;
 };
 
 class Packet_Payload_Field_UnknownSizeView {
@@ -1455,10 +1572,13 @@ public:
     Packet_Payload_Field_UnknownSizeBuilder& operator=(Packet_Payload_Field_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1467,7 +1587,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1477,6 +1596,13 @@ public:
 
     std::vector<uint8_t> payload_;
     uint16_t a_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
 };
 
 class Packet_Payload_Field_UnknownSize_TerminalView {
@@ -1529,10 +1655,13 @@ public:
     Packet_Payload_Field_UnknownSize_TerminalBuilder& operator=(Packet_Payload_Field_UnknownSize_TerminalBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1541,7 +1670,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1551,6 +1679,13 @@ public:
 
     uint16_t a_{0};
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class Packet_Body_Field_VariableSizeView {
@@ -1601,14 +1736,13 @@ public:
     Packet_Body_Field_VariableSizeBuilder& operator=(Packet_Body_Field_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        size_t Packet_Body_Field_VariableSize_payload_size = payload_.size();
-        if (Packet_Body_Field_VariableSize_payload_size > 0x7) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Body_Field_VariableSize_payload_size)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1617,7 +1751,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1626,6 +1759,17 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        size_t Packet_Body_Field_VariableSize_payload_size = payload_.size();
+        if (Packet_Body_Field_VariableSize_payload_size > 0x7) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(Packet_Body_Field_VariableSize_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class Packet_Body_Field_UnknownSizeView {
@@ -1678,10 +1822,13 @@ public:
     Packet_Body_Field_UnknownSizeBuilder& operator=(Packet_Body_Field_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1690,7 +1837,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1700,6 +1846,13 @@ public:
 
     std::vector<uint8_t> payload_;
     uint16_t a_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
 };
 
 class Packet_Body_Field_UnknownSize_TerminalView {
@@ -1752,10 +1905,13 @@ public:
     Packet_Body_Field_UnknownSize_TerminalBuilder& operator=(Packet_Body_Field_UnknownSize_TerminalBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1764,7 +1920,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1774,6 +1929,13 @@ public:
 
     uint16_t a_{0};
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class Packet_ScalarGroup_FieldView {
@@ -1820,9 +1982,13 @@ public:
     Packet_ScalarGroup_FieldBuilder& operator=(Packet_ScalarGroup_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1831,7 +1997,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1840,6 +2005,12 @@ public:
     std::string ToString() const { return ""; }
 
 
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(0x2a)));
+        return true;
+    }
 };
 
 class Packet_EnumGroup_FieldView {
@@ -1886,9 +2057,13 @@ public:
     Packet_EnumGroup_FieldBuilder& operator=(Packet_EnumGroup_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1897,7 +2072,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1906,6 +2080,12 @@ public:
     std::string ToString() const { return ""; }
 
 
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
+        return true;
+    }
 };
 
 class Packet_Struct_FieldView {
@@ -1957,14 +2137,13 @@ public:
     Packet_Struct_FieldBuilder& operator=(Packet_Struct_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!a_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        if (!b_.Encode(output)) {
-            return false;
-        }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -1973,7 +2152,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -1983,6 +2161,17 @@ public:
 
     SizedStruct a_;
     UnsizedStruct b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!a_.Encode(output)) {
+            return false;
+        }
+        if (!b_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_ByteElement_ConstantSizeView {
@@ -2033,9 +2222,13 @@ public:
     Packet_Array_Field_ByteElement_ConstantSizeBuilder& operator=(Packet_Array_Field_ByteElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2044,7 +2237,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2053,6 +2245,12 @@ public:
     std::string ToString() const { return ""; }
 
     std::array<uint8_t, 4> array_{};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
 };
 
 class Packet_Array_Field_ByteElement_VariableSizeView {
@@ -2109,14 +2307,13 @@ public:
     Packet_Array_Field_ByteElement_VariableSizeBuilder& operator=(Packet_Array_Field_ByteElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        size_t array_size = 1 * array_.size();
-        if (array_size > 0xf) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2125,7 +2322,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2134,6 +2330,17 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint8_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        size_t array_size = 1 * array_.size();
+        if (array_size > 0xf) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
 };
 
 class Packet_Array_Field_ByteElement_VariableCountView {
@@ -2188,13 +2395,13 @@ public:
     Packet_Array_Field_ByteElement_VariableCountBuilder& operator=(Packet_Array_Field_ByteElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (array_.size() > 0xf) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2203,7 +2410,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2212,6 +2418,16 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint8_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (array_.size() > 0xf) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_.size())));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
 };
 
 class Packet_Array_Field_ByteElement_UnknownSizeView {
@@ -2261,9 +2477,13 @@ public:
     Packet_Array_Field_ByteElement_UnknownSizeBuilder& operator=(Packet_Array_Field_ByteElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2272,7 +2492,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2281,6 +2500,12 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint8_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        return true;
+    }
 };
 
 class Packet_Array_Field_ScalarElement_ConstantSizeView {
@@ -2334,11 +2559,13 @@ public:
     Packet_Array_Field_ScalarElement_ConstantSizeBuilder& operator=(Packet_Array_Field_ScalarElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2347,7 +2574,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2356,6 +2582,14 @@ public:
     std::string ToString() const { return ""; }
 
     std::array<uint16_t, 4> array_{};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_ScalarElement_VariableSizeView {
@@ -2417,7 +2651,32 @@ public:
     Packet_Array_Field_ScalarElement_VariableSizeBuilder& operator=(Packet_Array_Field_ScalarElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 2 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -2428,22 +2687,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 2 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint16_t> array_;
 };
 
 class Packet_Array_Field_ScalarElement_VariableCountView {
@@ -2503,7 +2746,32 @@ public:
     Packet_Array_Field_ScalarElement_VariableCountBuilder& operator=(Packet_Array_Field_ScalarElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 2 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xf) {
             return false;
         }
@@ -2513,22 +2781,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 2 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint16_t> array_;
 };
 
 class Packet_Array_Field_ScalarElement_UnknownSizeView {
@@ -2583,11 +2835,13 @@ public:
     Packet_Array_Field_ScalarElement_UnknownSizeBuilder& operator=(Packet_Array_Field_ScalarElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2596,7 +2850,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2605,6 +2858,14 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint16_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_EnumElement_ConstantSizeView {
@@ -2664,11 +2925,13 @@ public:
     Packet_Array_Field_EnumElement_ConstantSizeBuilder& operator=(Packet_Array_Field_EnumElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2677,7 +2940,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2686,6 +2948,14 @@ public:
     std::string ToString() const { return ""; }
 
     std::array<Enum16, 4> array_{};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_EnumElement_VariableSizeView {
@@ -2753,7 +3023,32 @@ public:
     Packet_Array_Field_EnumElement_VariableSizeBuilder& operator=(Packet_Array_Field_EnumElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 2 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<Enum16> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -2764,22 +3059,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 2 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<Enum16> array_;
 };
 
 class Packet_Array_Field_EnumElement_VariableCountView {
@@ -2845,7 +3124,32 @@ public:
     Packet_Array_Field_EnumElement_VariableCountBuilder& operator=(Packet_Array_Field_EnumElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 2 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<Enum16> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xf) {
             return false;
         }
@@ -2855,22 +3159,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 2 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<Enum16> array_;
 };
 
 class Packet_Array_Field_EnumElement_UnknownSizeView {
@@ -2931,11 +3219,13 @@ public:
     Packet_Array_Field_EnumElement_UnknownSizeBuilder& operator=(Packet_Array_Field_EnumElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -2944,7 +3234,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -2953,6 +3242,14 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<Enum16> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            pdl::packet::write_be<uint16_t, 2>(output, uint16_t(element));
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_SizedElement_ConstantSizeView {
@@ -3018,13 +3315,13 @@ public:
     Packet_Array_Field_SizedElement_ConstantSizeBuilder& operator=(Packet_Array_Field_SizedElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            if (!element.Encode(output)) {
-                return false;
-            }
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -3033,7 +3330,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -3042,6 +3338,16 @@ public:
     std::string ToString() const { return ""; }
 
     std::array<SizedStruct, 4> array_{};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            if (!element.Encode(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_SizedElement_VariableSizeView {
@@ -3117,7 +3423,32 @@ public:
     Packet_Array_Field_SizedElement_VariableSizeBuilder& operator=(Packet_Array_Field_SizedElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 1 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<SizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 1 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -3130,22 +3461,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 1 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<SizedStruct> array_;
 };
 
 class Packet_Array_Field_SizedElement_VariableCountView {
@@ -3219,7 +3534,32 @@ public:
     Packet_Array_Field_SizedElement_VariableCountBuilder& operator=(Packet_Array_Field_SizedElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 1 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<SizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xf) {
             return false;
         }
@@ -3231,22 +3571,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 1 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<SizedStruct> array_;
 };
 
 class Packet_Array_Field_SizedElement_UnknownSizeView {
@@ -3315,13 +3639,13 @@ public:
     Packet_Array_Field_SizedElement_UnknownSizeBuilder& operator=(Packet_Array_Field_SizedElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            if (!element.Encode(output)) {
-                return false;
-            }
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -3330,7 +3654,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -3339,6 +3662,16 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<SizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            if (!element.Encode(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_UnsizedElement_ConstantSizeView {
@@ -3408,13 +3741,13 @@ public:
     Packet_Array_Field_UnsizedElement_ConstantSizeBuilder& operator=(Packet_Array_Field_UnsizedElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            if (!element.Encode(output)) {
-                return false;
-            }
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -3423,7 +3756,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -3432,6 +3764,16 @@ public:
     std::string ToString() const { return ""; }
 
     std::array<UnsizedStruct, 4> array_{};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            if (!element.Encode(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_UnsizedElement_VariableSizeView {
@@ -3513,7 +3855,32 @@ public:
     Packet_Array_Field_UnsizedElement_VariableSizeBuilder& operator=(Packet_Array_Field_UnsizedElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnsizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 0;
         for (auto const& elt : array_) {
             array_size += elt.EncodedSize();
@@ -3529,22 +3896,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnsizedStruct> array_;
 };
 
 class Packet_Array_Field_UnsizedElement_VariableCountView {
@@ -3622,7 +3973,32 @@ public:
     Packet_Array_Field_UnsizedElement_VariableCountBuilder& operator=(Packet_Array_Field_UnsizedElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnsizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xf) {
             return false;
         }
@@ -3634,22 +4010,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnsizedStruct> array_;
 };
 
 class Packet_Array_Field_UnsizedElement_UnknownSizeView {
@@ -3721,13 +4081,13 @@ public:
     Packet_Array_Field_UnsizedElement_UnknownSizeBuilder& operator=(Packet_Array_Field_UnsizedElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            if (!element.Encode(output)) {
-                return false;
-            }
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -3736,7 +4096,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -3745,6 +4104,16 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<UnsizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            if (!element.Encode(output)) {
+                return false;
+            }
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_UnsizedElement_SizeModifierView {
@@ -3828,7 +4197,32 @@ public:
     Packet_Array_Field_UnsizedElement_SizeModifierBuilder& operator=(Packet_Array_Field_UnsizedElement_SizeModifierBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnsizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 0;
         for (auto const& elt : array_) {
             array_size += elt.EncodedSize();
@@ -3845,22 +4239,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnsizedStruct> array_;
 };
 
 class Packet_Array_Field_SizedElement_VariableSize_PaddedView {
@@ -3927,7 +4305,32 @@ public:
     Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder& operator=(Packet_Array_Field_SizedElement_VariableSize_PaddedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 17;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 2 * array_.size();
         if (array_size > 0xf) {
             return false;
@@ -3945,22 +4348,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 17;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint16_t> array_;
 };
 
 class Packet_Array_Field_UnsizedElement_VariableCount_PaddedView {
@@ -4042,7 +4429,32 @@ public:
     Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder& operator=(Packet_Array_Field_UnsizedElement_VariableCount_PaddedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 17;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnsizedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xff) {
             return false;
         }
@@ -4061,22 +4473,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 17;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnsizedStruct> array_;
 };
 
 class Packet_Array_Field_VariableElementSize_ConstantSizeView {
@@ -4158,7 +4554,32 @@ public:
     Packet_Array_Field_VariableElementSize_ConstantSizeBuilder& operator=(Packet_Array_Field_VariableElementSize_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::array<UnknownSizeStruct, 4> array_{};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
             if (elt.EncodedSize() != array_element_size) {
@@ -4176,22 +4597,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::array<UnknownSizeStruct, 4> array_{};
 };
 
 class Packet_Array_Field_VariableElementSize_VariableSizeView {
@@ -4287,7 +4692,33 @@ public:
     Packet_Array_Field_VariableElementSize_VariableSizeBuilder& operator=(Packet_Array_Field_VariableElementSize_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+    std::vector<uint8_t> tail_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 0;
         for (auto const& elt : array_) {
             array_size += elt.EncodedSize();
@@ -4314,23 +4745,6 @@ public:
         output.insert(output.end(), tail_.cbegin(), tail_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnknownSizeStruct> array_;
-    std::vector<uint8_t> tail_;
 };
 
 class Packet_Array_Field_VariableElementSize_VariableCountView {
@@ -4427,7 +4841,33 @@ public:
     Packet_Array_Field_VariableElementSize_VariableCountBuilder& operator=(Packet_Array_Field_VariableElementSize_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+    std::vector<uint8_t> tail_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xf) {
             return false;
         }
@@ -4450,23 +4890,6 @@ public:
         output.insert(output.end(), tail_.cbegin(), tail_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); }) + 1 * tail_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnknownSizeStruct> array_;
-    std::vector<uint8_t> tail_;
 };
 
 class Packet_Array_Field_VariableElementSize_UnknownSizeView {
@@ -4548,7 +4971,32 @@ public:
     Packet_Array_Field_VariableElementSize_UnknownSizeBuilder& operator=(Packet_Array_Field_VariableElementSize_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_element_size = array_.empty() ? 0 : array_[0].EncodedSize();
         for (auto const& elt : array_) {
             if (elt.EncodedSize() != array_element_size) {
@@ -4566,22 +5014,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnknownSizeStruct> array_;
 };
 
 class Packet_Optional_Scalar_FieldView {
@@ -4645,7 +5077,33 @@ public:
     Packet_Optional_Scalar_FieldBuilder& operator=(Packet_Optional_Scalar_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 3 : 0) + (b_.has_value() ? 4 : 0);
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint32_t> a_;
+    std::optional<uint32_t> b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -4666,23 +5124,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + (a_.has_value() ? 3 : 0) + (b_.has_value() ? 4 : 0);
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<uint32_t> a_;
-    std::optional<uint32_t> b_;
 };
 
 class Packet_Optional_Enum_FieldView {
@@ -4754,7 +5195,33 @@ public:
     Packet_Optional_Enum_FieldBuilder& operator=(Packet_Optional_Enum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 2 : 0) + (b_.has_value() ? 2 : 0);
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<Enum16> a_;
+    std::optional<Enum16> b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -4772,23 +5239,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + (a_.has_value() ? 2 : 0) + (b_.has_value() ? 2 : 0);
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<Enum16> a_;
-    std::optional<Enum16> b_;
 };
 
 class Packet_Optional_Struct_FieldView {
@@ -4852,7 +5302,33 @@ public:
     Packet_Optional_Struct_FieldBuilder& operator=(Packet_Optional_Struct_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? b_->EncodedSize() : 0);
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<SizedStruct> a_;
+    std::optional<UnsizedStruct> b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 0 : 1;
         if (c0 != (a_.has_value() ? 0 : 1)) {
             return false;
@@ -4874,23 +5350,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? b_->EncodedSize() : 0);
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<SizedStruct> a_;
-    std::optional<UnsizedStruct> b_;
 };
 
 class ScalarChild_AView {
@@ -4940,7 +5399,32 @@ public:
     ScalarChild_ABuilder& operator=(ScalarChild_ABuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(0)));
         size_t ScalarParent_payload_size = 1;
         if (ScalarParent_payload_size > 0xff) {
@@ -4950,22 +5434,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t b_{0};
 };
 
 class ScalarChild_BView {
@@ -5015,7 +5483,32 @@ public:
     ScalarChild_BBuilder& operator=(ScalarChild_BBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 4;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         size_t ScalarParent_payload_size = 2;
         if (ScalarParent_payload_size > 0xff) {
@@ -5025,22 +5518,6 @@ public:
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 4;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint16_t c_{0};
 };
 
 class EnumChild_AView {
@@ -5090,7 +5567,32 @@ public:
     EnumChild_ABuilder& operator=(EnumChild_ABuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 4;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::A)));
         size_t EnumParent_payload_size = 1;
         if (EnumParent_payload_size > 0xff) {
@@ -5100,22 +5602,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 4;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t b_{0};
 };
 
 class EnumChild_BView {
@@ -5165,7 +5651,32 @@ public:
     EnumChild_BBuilder& operator=(EnumChild_BBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 5;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(Enum16::B)));
         size_t EnumParent_payload_size = 2;
         if (EnumParent_payload_size > 0xff) {
@@ -5175,22 +5686,6 @@ public:
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 5;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint16_t c_{0};
 };
 
 class AliasedChild_AView {
@@ -5240,7 +5735,32 @@ public:
     AliasedChild_ABuilder& operator=(AliasedChild_ABuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         size_t ScalarParent_payload_size = 1;
         if (ScalarParent_payload_size > 0xff) {
@@ -5250,22 +5770,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t b_{0};
 };
 
 class AliasedChild_BView {
@@ -5315,7 +5819,32 @@ public:
     AliasedChild_BBuilder& operator=(AliasedChild_BBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 4;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
         size_t ScalarParent_payload_size = 2;
         if (ScalarParent_payload_size > 0xff) {
@@ -5325,22 +5854,6 @@ public:
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 4;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint16_t c_{0};
 };
 
 class ScalarChild_CView {
@@ -5396,7 +5909,33 @@ public:
     ScalarChild_CBuilder& operator=(ScalarChild_CBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3 + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t b_{0};
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
         size_t ScalarParent_payload_size = 1 + payload_.size();
         if (ScalarParent_payload_size > 0xff) {
@@ -5407,23 +5946,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3 + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t b_{0};
-    std::vector<uint8_t> payload_;
 };
 
 class ScalarGrandChild_CView {
@@ -5475,7 +5997,32 @@ public:
     ScalarGrandChild_CBuilder& operator=(ScalarGrandChild_CBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 5;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t c_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(4)));
         size_t ScalarParent_payload_size = 3;
         if (ScalarParent_payload_size > 0xff) {
@@ -5486,22 +6033,6 @@ public:
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(c_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 5;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint16_t c_{0};
 };
 
 class ScalarChild_DView {
@@ -5554,7 +6085,32 @@ public:
     ScalarChild_DBuilder& operator=(ScalarChild_DBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3 + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(5)));
         size_t ScalarParent_payload_size = 1 + payload_.size();
         if (ScalarParent_payload_size > 0xff) {
@@ -5569,22 +6125,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3 + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint8_t> payload_;
 };
 
 class ConstrainedParentView {
@@ -5632,9 +6172,13 @@ public:
     ConstrainedParentBuilder& operator=(ConstrainedParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -5643,7 +6187,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -5652,6 +6195,12 @@ public:
     std::string ToString() const { return ""; }
 
     uint8_t a_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        return true;
+    }
 };
 
 class ConstrainedChild_AView {
@@ -5691,9 +6240,13 @@ public:
     ConstrainedChild_ABuilder& operator=(ConstrainedChild_ABuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -5702,7 +6255,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -5711,6 +6263,12 @@ public:
     std::string ToString() const { return ""; }
 
 
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
+        return true;
+    }
 };
 
 class ConstrainedChild_BView {
@@ -5750,9 +6308,13 @@ public:
     ConstrainedChild_BBuilder& operator=(ConstrainedChild_BBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -5761,7 +6323,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -5770,6 +6331,12 @@ public:
     std::string ToString() const { return ""; }
 
 
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
+        return true;
+    }
 };
 
 class Struct_Scalar_Field {
@@ -5914,11 +6481,13 @@ public:
     Struct_Enum_FieldBuilder& operator=(Struct_Enum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -5927,7 +6496,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -5936,6 +6504,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Enum_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Reserved_Field_ {
@@ -6027,11 +6603,13 @@ public:
     Struct_Reserved_FieldBuilder& operator=(Struct_Reserved_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6040,7 +6618,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6049,6 +6626,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Reserved_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Size_Field_ {
@@ -6146,11 +6731,13 @@ public:
     Struct_Size_FieldBuilder& operator=(Struct_Size_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6159,7 +6746,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6168,6 +6754,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Size_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Count_Field_ {
@@ -6264,11 +6858,13 @@ public:
     Struct_Count_FieldBuilder& operator=(Struct_Count_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6277,7 +6873,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6286,6 +6881,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Count_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_FixedScalar_Field_ {
@@ -6375,11 +6978,13 @@ public:
     Struct_FixedScalar_FieldBuilder& operator=(Struct_FixedScalar_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6388,7 +6993,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6397,6 +7001,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_FixedScalar_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_FixedEnum_Field_ {
@@ -6486,11 +7098,13 @@ public:
     Struct_FixedEnum_FieldBuilder& operator=(Struct_FixedEnum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6499,7 +7113,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6508,6 +7121,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_FixedEnum_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_ScalarGroup_Field_ {
@@ -6592,11 +7213,13 @@ public:
     Struct_ScalarGroup_FieldBuilder& operator=(Struct_ScalarGroup_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6605,7 +7228,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6614,6 +7236,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_ScalarGroup_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_EnumGroup_Field_ {
@@ -6698,11 +7328,13 @@ public:
     Struct_EnumGroup_FieldBuilder& operator=(Struct_EnumGroup_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6711,7 +7343,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6720,6 +7351,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_EnumGroup_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Struct_FieldView {
@@ -6771,14 +7410,13 @@ public:
     Struct_Struct_FieldBuilder& operator=(Struct_Struct_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!a_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        if (!b_.Encode(output)) {
-            return false;
-        }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6787,7 +7425,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6797,6 +7434,17 @@ public:
 
     SizedStruct a_;
     UnsizedStruct b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!a_.Encode(output)) {
+            return false;
+        }
+        if (!b_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Parent_ {
@@ -6951,11 +7599,13 @@ public:
     Struct_Child_FieldBuilder& operator=(Struct_Child_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -6964,7 +7614,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -6973,6 +7622,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Child_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ByteElement_ConstantSize_ {
@@ -7056,11 +7713,13 @@ public:
     Struct_Array_Field_ByteElement_ConstantSizeBuilder& operator=(Struct_Array_Field_ByteElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7069,7 +7728,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7078,6 +7736,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ByteElement_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ByteElement_VariableSize_ {
@@ -7170,11 +7836,13 @@ public:
     Struct_Array_Field_ByteElement_VariableSizeBuilder& operator=(Struct_Array_Field_ByteElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7183,7 +7851,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7192,6 +7859,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ByteElement_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ByteElement_VariableCount_ {
@@ -7283,11 +7958,13 @@ public:
     Struct_Array_Field_ByteElement_VariableCountBuilder& operator=(Struct_Array_Field_ByteElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7296,7 +7973,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7305,6 +7981,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ByteElement_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ByteElement_UnknownSize_ {
@@ -7385,11 +8069,13 @@ public:
     Struct_Array_Field_ByteElement_UnknownSizeBuilder& operator=(Struct_Array_Field_ByteElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7398,7 +8084,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7407,6 +8092,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ByteElement_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ScalarElement_ConstantSize_ {
@@ -7493,11 +8186,13 @@ public:
     Struct_Array_Field_ScalarElement_ConstantSizeBuilder& operator=(Struct_Array_Field_ScalarElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7506,7 +8201,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7515,6 +8209,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ScalarElement_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ScalarElement_VariableSize_ {
@@ -7616,11 +8318,13 @@ public:
     Struct_Array_Field_ScalarElement_VariableSizeBuilder& operator=(Struct_Array_Field_ScalarElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7629,7 +8333,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7638,6 +8341,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ScalarElement_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ScalarElement_VariableCount_ {
@@ -7734,11 +8445,13 @@ public:
     Struct_Array_Field_ScalarElement_VariableCountBuilder& operator=(Struct_Array_Field_ScalarElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7747,7 +8460,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7756,6 +8468,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ScalarElement_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_ScalarElement_UnknownSize_ {
@@ -7844,11 +8564,13 @@ public:
     Struct_Array_Field_ScalarElement_UnknownSizeBuilder& operator=(Struct_Array_Field_ScalarElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7857,7 +8579,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7866,6 +8587,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_ScalarElement_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_EnumElement_ConstantSize_ {
@@ -7956,11 +8685,13 @@ public:
     Struct_Array_Field_EnumElement_ConstantSizeBuilder& operator=(Struct_Array_Field_EnumElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -7969,7 +8700,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -7978,6 +8708,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_EnumElement_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_EnumElement_VariableSize_ {
@@ -8083,11 +8821,13 @@ public:
     Struct_Array_Field_EnumElement_VariableSizeBuilder& operator=(Struct_Array_Field_EnumElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8096,7 +8836,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8105,6 +8844,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_EnumElement_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_EnumElement_VariableCount_ {
@@ -8205,11 +8952,13 @@ public:
     Struct_Array_Field_EnumElement_VariableCountBuilder& operator=(Struct_Array_Field_EnumElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8218,7 +8967,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8227,6 +8975,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_EnumElement_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_EnumElement_UnknownSize_ {
@@ -8319,11 +9075,13 @@ public:
     Struct_Array_Field_EnumElement_UnknownSizeBuilder& operator=(Struct_Array_Field_EnumElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8332,7 +9090,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8341,6 +9098,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_EnumElement_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_SizedElement_ConstantSize_ {
@@ -8433,11 +9198,13 @@ public:
     Struct_Array_Field_SizedElement_ConstantSizeBuilder& operator=(Struct_Array_Field_SizedElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8446,7 +9213,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8455,6 +9221,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_SizedElement_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_SizedElement_VariableSize_ {
@@ -8562,11 +9336,13 @@ public:
     Struct_Array_Field_SizedElement_VariableSizeBuilder& operator=(Struct_Array_Field_SizedElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8575,7 +9351,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8584,6 +9359,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_SizedElement_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_SizedElement_VariableCount_ {
@@ -8686,11 +9469,13 @@ public:
     Struct_Array_Field_SizedElement_VariableCountBuilder& operator=(Struct_Array_Field_SizedElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8699,7 +9484,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8708,6 +9492,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_SizedElement_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_SizedElement_UnknownSize_ {
@@ -8802,11 +9594,13 @@ public:
     Struct_Array_Field_SizedElement_UnknownSizeBuilder& operator=(Struct_Array_Field_SizedElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8815,7 +9609,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8824,6 +9617,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_SizedElement_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_UnsizedElement_ConstantSize_ {
@@ -8913,11 +9714,13 @@ public:
     Struct_Array_Field_UnsizedElement_ConstantSizeBuilder& operator=(Struct_Array_Field_UnsizedElement_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -8926,7 +9729,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -8935,6 +9737,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_UnsizedElement_VariableSize_ {
@@ -9041,11 +9851,13 @@ public:
     Struct_Array_Field_UnsizedElement_VariableSizeBuilder& operator=(Struct_Array_Field_UnsizedElement_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9054,7 +9866,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9063,6 +9874,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_UnsizedElement_VariableCount_ {
@@ -9163,11 +9982,13 @@ public:
     Struct_Array_Field_UnsizedElement_VariableCountBuilder& operator=(Struct_Array_Field_UnsizedElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9176,7 +9997,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9185,6 +10005,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_UnsizedElement_UnknownSize_ {
@@ -9274,11 +10102,13 @@ public:
     Struct_Array_Field_UnsizedElement_UnknownSizeBuilder& operator=(Struct_Array_Field_UnsizedElement_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9287,7 +10117,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9296,6 +10125,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_UnsizedElement_SizeModifier_ {
@@ -9405,11 +10242,13 @@ public:
     Struct_Array_Field_UnsizedElement_SizeModifierBuilder& operator=(Struct_Array_Field_UnsizedElement_SizeModifierBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9418,7 +10257,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9427,6 +10265,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_SizeModifier_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_SizedElement_VariableSize_Padded_ {
@@ -9540,11 +10386,13 @@ public:
     Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder& operator=(Struct_Array_Field_SizedElement_VariableSize_PaddedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9553,7 +10401,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9562,6 +10409,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_SizedElement_VariableSize_Padded_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_UnsizedElement_VariableCount_Padded_ {
@@ -9673,11 +10528,13 @@ public:
     Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder& operator=(Struct_Array_Field_UnsizedElement_VariableCount_PaddedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9686,7 +10543,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9695,6 +10551,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_VariableCount_Padded_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Optional_Scalar_Field_ {
@@ -9809,11 +10673,13 @@ public:
     Struct_Optional_Scalar_FieldBuilder& operator=(Struct_Optional_Scalar_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9822,7 +10688,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9831,6 +10696,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Optional_Scalar_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Optional_Enum_Field_ {
@@ -9950,11 +10823,13 @@ public:
     Struct_Optional_Enum_FieldBuilder& operator=(Struct_Optional_Enum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -9963,7 +10838,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -9972,6 +10846,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Optional_Enum_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Optional_Struct_Field_ {
@@ -10087,11 +10969,13 @@ public:
     Struct_Optional_Struct_FieldBuilder& operator=(Struct_Optional_Struct_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10100,7 +10984,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10109,6 +10992,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Optional_Struct_Field_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 enum class Enum_Incomplete_Truncated_Closed_ : uint8_t {
@@ -10187,7 +11078,32 @@ public:
     Enum_Incomplete_Truncated_ClosedBuilder& operator=(Enum_Incomplete_Truncated_ClosedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum_Incomplete_Truncated_Closed_ e_{Enum_Incomplete_Truncated_Closed_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -10197,22 +11113,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum_Incomplete_Truncated_Closed_ e_{Enum_Incomplete_Truncated_Closed_::A};
 };
 
 enum class Enum_Incomplete_Truncated_Open_ : uint8_t {
@@ -10277,12 +11177,13 @@ public:
     Enum_Incomplete_Truncated_OpenBuilder& operator=(Enum_Incomplete_Truncated_OpenBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (uint8_t(e_) > 0x7) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10291,7 +11192,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10300,6 +11200,15 @@ public:
     std::string ToString() const { return ""; }
 
     Enum_Incomplete_Truncated_Open_ e_{Enum_Incomplete_Truncated_Open_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (uint8_t(e_) > 0x7) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        return true;
+    }
 };
 
 enum class Enum_Incomplete_Truncated_Closed_WithRange_ : uint8_t {
@@ -10377,7 +11286,32 @@ public:
     Enum_Incomplete_Truncated_Closed_WithRangeBuilder& operator=(Enum_Incomplete_Truncated_Closed_WithRangeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum_Incomplete_Truncated_Closed_WithRange_ e_{Enum_Incomplete_Truncated_Closed_WithRange_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (uint8_t(e_) > 0x7) {
             return false;
         }
@@ -10387,22 +11321,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum_Incomplete_Truncated_Closed_WithRange_ e_{Enum_Incomplete_Truncated_Closed_WithRange_::A};
 };
 
 enum class Enum_Incomplete_Truncated_Open_WithRange_ : uint8_t {
@@ -10471,12 +11389,13 @@ public:
     Enum_Incomplete_Truncated_Open_WithRangeBuilder& operator=(Enum_Incomplete_Truncated_Open_WithRangeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (uint8_t(e_) > 0x7) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10485,7 +11404,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10494,6 +11412,15 @@ public:
     std::string ToString() const { return ""; }
 
     Enum_Incomplete_Truncated_Open_WithRange_ e_{Enum_Incomplete_Truncated_Open_WithRange_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (uint8_t(e_) > 0x7) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        return true;
+    }
 };
 
 enum class Enum_Complete_Truncated_ : uint8_t {
@@ -10570,12 +11497,13 @@ public:
     Enum_Complete_TruncatedBuilder& operator=(Enum_Complete_TruncatedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (uint8_t(e_) > 0x7) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10584,7 +11512,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10593,6 +11520,15 @@ public:
     std::string ToString() const { return ""; }
 
     Enum_Complete_Truncated_ e_{Enum_Complete_Truncated_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (uint8_t(e_) > 0x7) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        return true;
+    }
 };
 
 enum class Enum_Complete_Truncated_WithRange_ : uint8_t {
@@ -10661,12 +11597,13 @@ public:
     Enum_Complete_Truncated_WithRangeBuilder& operator=(Enum_Complete_Truncated_WithRangeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (uint8_t(e_) > 0x7) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10675,7 +11612,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10684,6 +11620,15 @@ public:
     std::string ToString() const { return ""; }
 
     Enum_Complete_Truncated_WithRange_ e_{Enum_Complete_Truncated_WithRange_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (uint8_t(e_) > 0x7) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        return true;
+    }
 };
 
 enum class Enum_Complete_WithRange_ : uint8_t {
@@ -10749,9 +11694,13 @@ public:
     Enum_Complete_WithRangeBuilder& operator=(Enum_Complete_WithRangeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10760,7 +11709,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10769,6 +11717,12 @@ public:
     std::string ToString() const { return ""; }
 
     Enum_Complete_WithRange_ e_{Enum_Complete_WithRange_::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(e_))));
+        return true;
+    }
 };
 
 enum class OpenEnum16 : uint16_t {
@@ -10967,12 +11921,13 @@ public:
     Packet_Reserved_Only_ChunkBuilder& operator=(Packet_Reserved_Only_ChunkBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        pdl::packet::write_be<uint8_t, 1>(output, 0);
-        pdl::packet::write_be<uint16_t, 2>(output, 0);
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -10981,7 +11936,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -10991,6 +11945,15 @@ public:
 
     uint8_t a_{0};
     uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        pdl::packet::write_be<uint8_t, 1>(output, 0);
+        pdl::packet::write_be<uint16_t, 2>(output, 0);
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
 };
 
 class Packet_Scalar_Field_AllWidthsView {
@@ -11065,7 +12028,39 @@ public:
     Packet_Scalar_Field_AllWidthsBuilder& operator=(Packet_Scalar_Field_AllWidthsBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 36;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    uint16_t b_{0};
+    uint32_t c_{0};
+    uint32_t d_{0};
+    uint64_t e_{0};
+    uint64_t f_{0};
+    uint64_t g_{0};
+    uint64_t h_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
         if (c_ > 0xffffff) {
@@ -11088,29 +12083,6 @@ public:
         pdl::packet::write_be<uint64_t, 8>(output, (static_cast<uint64_t>(h_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 36;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t a_{0};
-    uint16_t b_{0};
-    uint32_t c_{0};
-    uint32_t d_{0};
-    uint64_t e_{0};
-    uint64_t f_{0};
-    uint64_t g_{0};
-    uint64_t h_{0};
 };
 
 class Packet_Bitfield_Chunk_WidthsView {
@@ -11171,7 +12143,35 @@ public:
     Packet_Bitfield_Chunk_WidthsBuilder& operator=(Packet_Bitfield_Chunk_WidthsBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 8;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    uint32_t b_{0};
+    uint8_t c_{0};
+    uint64_t d_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (a_ > 0xf) {
             return false;
         }
@@ -11188,25 +12188,6 @@ public:
         pdl::packet::write_be<uint64_t, 5>(output, (static_cast<uint64_t>(c_)) | (static_cast<uint64_t>(d_) << 1));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 8;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t a_{0};
-    uint32_t b_{0};
-    uint8_t c_{0};
-    uint64_t d_{0};
 };
 
 class Packet_Enum24_FieldView {
@@ -11257,7 +12238,32 @@ public:
     Packet_Enum24_FieldBuilder& operator=(Packet_Enum24_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum24 a_{Enum24::A};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (uint32_t(a_) > 0xffffff) {
             return false;
         }
@@ -11267,22 +12273,6 @@ public:
         pdl::packet::write_be<uint32_t, 3>(output, (static_cast<uint32_t>(uint32_t(a_))));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum24 a_{Enum24::A};
 };
 
 class Packet_Enum_DefaultsView {
@@ -11345,7 +12335,34 @@ public:
     Packet_Enum_DefaultsBuilder& operator=(Packet_Enum_DefaultsBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    Enum_RangeFirst_NoTags_ a_{Enum_RangeFirst_NoTags_(1)};
+    Enum_RangeFirst_WithTags_ b_{Enum_RangeFirst_WithTags_::R1};
+    Enum_DefaultOnly_ c_{Enum_DefaultOnly_(0)};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (!IsValidEnum_RangeFirst_NoTags_(uint8_t(a_))) {
             return false;
         }
@@ -11357,24 +12374,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(uint8_t(c_))));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    Enum_RangeFirst_NoTags_ a_{Enum_RangeFirst_NoTags_(1)};
-    Enum_RangeFirst_WithTags_ b_{Enum_RangeFirst_WithTags_::R1};
-    Enum_DefaultOnly_ c_{Enum_DefaultOnly_(0)};
 };
 
 class Packet_UnknownSizeStruct_Field_TrailingView {
@@ -11431,12 +12430,13 @@ public:
     Packet_UnknownSizeStruct_Field_TrailingBuilder& operator=(Packet_UnknownSizeStruct_Field_TrailingBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!a_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -11445,7 +12445,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -11455,6 +12454,15 @@ public:
 
     UnknownSizeStruct a_;
     uint16_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!a_.Encode(output)) {
+            return false;
+        }
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(b_)));
+        return true;
+    }
 };
 
 class Struct_UnknownSizeStruct_Field_Trailing_ {
@@ -11548,11 +12556,13 @@ public:
     Struct_UnknownSizeStruct_Field_TrailingBuilder& operator=(Struct_UnknownSizeStruct_Field_TrailingBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -11561,7 +12571,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -11570,6 +12579,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_UnknownSizeStruct_Field_Trailing_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Packet_Optional_OpenEnum_FieldView {
@@ -11623,7 +12640,32 @@ public:
     Packet_Optional_OpenEnum_FieldBuilder& operator=(Packet_Optional_OpenEnum_FieldBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 2 : 0);
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<OpenEnum16> a_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -11634,22 +12676,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + (a_.has_value() ? 2 : 0);
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<OpenEnum16> a_;
 };
 
 class Packet_Optional_SharedFlagView {
@@ -11712,7 +12738,33 @@ public:
     Packet_Optional_SharedFlagBuilder& operator=(Packet_Optional_SharedFlagBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? 2 : 0);
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint8_t> a_;
+    std::optional<uint16_t> b_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -11729,23 +12781,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + (a_.has_value() ? 1 : 0) + (b_.has_value() ? 2 : 0);
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<uint8_t> a_;
-    std::optional<uint16_t> b_;
 };
 
 class Packet_Array_Field_OpenEnumElement_VariableCountView {
@@ -11804,7 +12839,32 @@ public:
     Packet_Array_Field_OpenEnumElement_VariableCountBuilder& operator=(Packet_Array_Field_OpenEnumElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 2 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<OpenEnum16> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xff) {
             return false;
         }
@@ -11814,22 +12874,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 2 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<OpenEnum16> array_;
 };
 
 class Struct_Array_Field_OpenEnumElement_VariableCount_ {
@@ -11925,11 +12969,13 @@ public:
     Struct_Array_Field_OpenEnumElement_VariableCountBuilder& operator=(Struct_Array_Field_OpenEnumElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -11938,7 +12984,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -11947,6 +12992,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_OpenEnumElement_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_Scalar24Element_UnknownSizeView {
@@ -12001,11 +13054,13 @@ public:
     Packet_Array_Field_Scalar24Element_UnknownSizeBuilder& operator=(Packet_Array_Field_Scalar24Element_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        for (auto const& element : array_) {
-            pdl::packet::write_be<uint32_t, 3>(output, uint32_t(element));
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -12014,7 +13069,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -12023,6 +13077,14 @@ public:
     std::string ToString() const { return ""; }
 
     std::vector<uint32_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        for (auto const& element : array_) {
+            pdl::packet::write_be<uint32_t, 3>(output, uint32_t(element));
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_Scalar64Element_ConstantSize_ {
@@ -12109,11 +13171,13 @@ public:
     Struct_Array_Field_Scalar64Element_ConstantSizeBuilder& operator=(Struct_Array_Field_Scalar64Element_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -12122,7 +13186,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -12131,6 +13194,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_Scalar64Element_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_ByteElement_SizeModifierView {
@@ -12188,7 +13259,32 @@ public:
     Packet_Array_Field_ByteElement_SizeModifierBuilder& operator=(Packet_Array_Field_ByteElement_SizeModifierBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 1 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 1 * array_.size();
         array_size = array_size +2;
         if (array_size > 0xff) {
@@ -12198,22 +13294,6 @@ public:
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 1 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint8_t> array_;
 };
 
 class Packet_Array_Field_ByteElement_ConstantSize_PaddedView {
@@ -12276,12 +13356,13 @@ public:
     Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder& operator=(Packet_Array_Field_ByteElement_ConstantSize_PaddedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (array_.size() > 4) { return false; }
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        output.insert(output.end(), 4 - array_.size(), 0);
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -12290,7 +13371,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -12300,6 +13380,15 @@ public:
 
     std::array<uint8_t, 2> array_{};
     uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (array_.size() > 4) { return false; }
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        output.insert(output.end(), 4 - array_.size(), 0);
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
 };
 
 class Packet_Array_Field_ByteElement_VariableSize_PaddedView {
@@ -12367,7 +13456,33 @@ public:
     Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder& operator=(Packet_Array_Field_ByteElement_VariableSize_PaddedBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 6;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+    uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t array_size = 1 * array_.size();
         if (array_size > 0xff) {
             return false;
@@ -12379,23 +13494,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 6;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint8_t> array_;
-    uint8_t b_{0};
 };
 
 class Packet_Array_Field_FixedStructElement_VariableCountView {
@@ -12471,7 +13569,32 @@ public:
     Packet_Array_Field_FixedStructElement_VariableCountBuilder& operator=(Packet_Array_Field_FixedStructElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 1 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<FixedStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xff) {
             return false;
         }
@@ -12483,22 +13606,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 1 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<FixedStruct> array_;
 };
 
 class Packet_Array_Field_ChildStructElement_VariableCountView {
@@ -12590,7 +13697,32 @@ public:
     Packet_Array_Field_ChildStructElement_VariableCountBuilder& operator=(Packet_Array_Field_ChildStructElement_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 5 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<Struct_Child_> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xff) {
             return false;
         }
@@ -12602,22 +13734,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 5 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<Struct_Child_> array_;
 };
 
 class Struct_Array_Field_VariableElementSize_ConstantSize_ {
@@ -12731,11 +13847,13 @@ public:
     Struct_Array_Field_VariableElementSize_ConstantSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_ConstantSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -12744,7 +13862,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -12753,6 +13870,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_VariableElementSize_ConstantSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_VariableElementSize_VariableSize_ {
@@ -12882,11 +14007,13 @@ public:
     Struct_Array_Field_VariableElementSize_VariableSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -12895,7 +14022,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -12904,6 +14030,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_VariableElementSize_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_VariableElementSize_VariableCount_ {
@@ -13028,11 +14162,13 @@ public:
     Struct_Array_Field_VariableElementSize_VariableCountBuilder& operator=(Struct_Array_Field_VariableElementSize_VariableCountBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -13041,7 +14177,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -13050,6 +14185,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_VariableElementSize_VariableCount_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Array_Field_VariableElementSize_UnknownSize_ {
@@ -13162,11 +14305,13 @@ public:
     Struct_Array_Field_VariableElementSize_UnknownSizeBuilder& operator=(Struct_Array_Field_VariableElementSize_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -13175,7 +14320,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -13184,6 +14328,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_VariableElementSize_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Packet_Array_Field_VariableElementSize_VariableCount16View {
@@ -13268,7 +14420,32 @@ public:
     Packet_Array_Field_VariableElementSize_VariableCount16Builder& operator=(Packet_Array_Field_VariableElementSize_VariableCount16Builder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xffff) {
             return false;
         }
@@ -13290,22 +14467,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 4 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnknownSizeStruct> array_;
 };
 
 class Packet_Array_Field_VariableElementSize_VariableCount32View {
@@ -13390,7 +14551,32 @@ public:
     Packet_Array_Field_VariableElementSize_VariableCount32Builder& operator=(Packet_Array_Field_VariableElementSize_VariableCount32Builder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 8 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<UnknownSizeStruct> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xffffffff) {
             return false;
         }
@@ -13412,22 +14598,6 @@ public:
         }
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 8 + std::accumulate(array_.begin(), array_.end(), size_t(0), [](size_t s, auto const& elt) { return s + elt.EncodedSize(); });
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<UnknownSizeStruct> array_;
 };
 
 class Struct_Array_Field_UnsizedElement_VariableCount32_ {
@@ -13527,11 +14697,13 @@ public:
     Struct_Array_Field_UnsizedElement_VariableCount32Builder& operator=(Struct_Array_Field_UnsizedElement_VariableCount32Builder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -13540,7 +14712,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -13549,6 +14720,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Array_Field_UnsizedElement_VariableCount32_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class ArraySizeParentView {
@@ -13610,15 +14789,13 @@ public:
     ArraySizeParentBuilder& operator=(ArraySizeParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        size_t array_size = 1 * array_.size();
-        if (array_size > 0xff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -13627,7 +14804,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -13637,6 +14813,18 @@ public:
 
     std::vector<uint8_t> array_;
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        size_t array_size = 1 * array_.size();
+        if (array_size > 0xff) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class ArraySizeChildView {
@@ -13690,15 +14878,13 @@ public:
     ArraySizeChildBuilder& operator=(ArraySizeChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        size_t array_size = 1 * array_.size();
-        if (array_size > 0xff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
-        output.insert(output.end(), array_.cbegin(), array_.cend());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -13707,7 +14893,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -13717,6 +14902,18 @@ public:
 
     std::vector<uint8_t> array_;
     uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        size_t array_size = 1 * array_.size();
+        if (array_size > 0xff) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(array_size)));
+        output.insert(output.end(), array_.cbegin(), array_.cend());
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        return true;
+    }
 };
 
 class ArrayCountParentView {
@@ -13781,7 +14978,33 @@ public:
     ArrayCountParentBuilder& operator=(ArrayCountParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + 2 * array_.size() + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xff) {
             return false;
         }
@@ -13792,23 +15015,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + 2 * array_.size() + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint16_t> array_;
-    std::vector<uint8_t> payload_;
 };
 
 class ArrayCountChildView {
@@ -13869,7 +15075,33 @@ public:
     ArrayCountChildBuilder& operator=(ArrayCountChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2 + 2 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint16_t> array_;
+    uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (array_.size() > 0xff) {
             return false;
         }
@@ -13880,23 +15112,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2 + 2 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint16_t> array_;
-    uint8_t b_{0};
 };
 
 class SizedParentView {
@@ -13952,15 +15167,13 @@ public:
     SizedParentBuilder& operator=(SizedParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
-        size_t SizedParent_payload_size = payload_.size();
-        if (SizedParent_payload_size > 0xff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -13969,7 +15182,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -13979,6 +15191,18 @@ public:
 
     uint8_t a_{0};
     std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(a_)));
+        size_t SizedParent_payload_size = payload_.size();
+        if (SizedParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        return true;
+    }
 };
 
 class SizedParent_VariableChildView {
@@ -14031,7 +15255,32 @@ public:
     SizedParent_VariableChildBuilder& operator=(SizedParent_VariableChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2 + 1 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(1)));
         size_t SizedParent_payload_size = 1 * array_.size();
         if (SizedParent_payload_size > 0xff) {
@@ -14041,22 +15290,6 @@ public:
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2 + 1 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint8_t> array_;
 };
 
 class SizedParent_MixedChildView {
@@ -14116,7 +15349,33 @@ public:
     SizedParent_MixedChildBuilder& operator=(SizedParent_MixedChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 4 + 1 * array_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t b_{0};
+    std::vector<uint8_t> array_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(2)));
         size_t SizedParent_payload_size = 2 + 1 * array_.size();
         if (SizedParent_payload_size > 0xff) {
@@ -14127,23 +15386,6 @@ public:
         output.insert(output.end(), array_.cbegin(), array_.cend());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 4 + 1 * array_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint16_t b_{0};
-    std::vector<uint8_t> array_;
 };
 
 class SizedParent_EmptyChildView {
@@ -14186,14 +15428,13 @@ public:
     SizedParent_EmptyChildBuilder& operator=(SizedParent_EmptyChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
-        size_t SizedParent_payload_size = 0;
-        if (SizedParent_payload_size > 0xff) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -14202,7 +15443,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -14211,6 +15451,17 @@ public:
     std::string ToString() const { return ""; }
 
 
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(3)));
+        size_t SizedParent_payload_size = 0;
+        if (SizedParent_payload_size > 0xff) {
+            return false;
+        }
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(SizedParent_payload_size)));
+        return true;
+    }
 };
 
 class PackedParentView {
@@ -14276,7 +15527,35 @@ public:
     PackedParentBuilder& operator=(PackedParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2 + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint8_t a_{0};
+    Enum7 b_{Enum7::A};
+    uint8_t c_{0};
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         if (a_ > 0xf) {
             return false;
         }
@@ -14293,25 +15572,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2 + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint8_t a_{0};
-    Enum7 b_{Enum7::A};
-    uint8_t c_{0};
-    std::vector<uint8_t> payload_;
 };
 
 class PackedChildView {
@@ -14368,13 +15628,13 @@ public:
     PackedChildBuilder& operator=(PackedChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (c_ > 0x1f) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(c_) << 11));
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -14383,7 +15643,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -14393,6 +15652,16 @@ public:
 
     uint8_t c_{0};
     uint8_t d_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (c_ > 0x1f) {
+            return false;
+        }
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(c_) << 11));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
+        return true;
+    }
 };
 
 class PackedGrandChildView {
@@ -14439,10 +15708,13 @@ public:
     PackedGrandChildBuilder& operator=(PackedGrandChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(3) << 11));
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -14451,7 +15723,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -14460,6 +15731,13 @@ public:
     std::string ToString() const { return ""; }
 
     uint8_t d_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(1)) | (static_cast<uint16_t>(Enum7::B) << 4) | (static_cast<uint16_t>(3) << 11));
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(d_)));
+        return true;
+    }
 };
 
 class ModifierParentView {
@@ -14511,7 +15789,32 @@ public:
     ModifierParentBuilder& operator=(ModifierParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t ModifierParent_payload_size = payload_.size();
         ModifierParent_payload_size = ModifierParent_payload_size +2;
         if (ModifierParent_payload_size > 0xff) {
@@ -14521,22 +15824,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::vector<uint8_t> payload_;
 };
 
 class ModifierChildView {
@@ -14584,7 +15871,32 @@ public:
     ModifierChildBuilder& operator=(ModifierChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 3;
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    uint16_t a_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         size_t ModifierParent_payload_size = 2;
         ModifierParent_payload_size = ModifierParent_payload_size +2;
         if (ModifierParent_payload_size > 0xff) {
@@ -14594,22 +15906,6 @@ public:
         pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 3;
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    uint16_t a_{0};
 };
 
 class TrailingParentView {
@@ -14662,10 +15958,13 @@ public:
     TrailingParentBuilder& operator=(TrailingParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        output.insert(output.end(), payload_.begin(), payload_.end());
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -14674,7 +15973,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -14684,6 +15982,13 @@ public:
 
     std::vector<uint8_t> payload_;
     uint16_t a_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        output.insert(output.end(), payload_.begin(), payload_.end());
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
 };
 
 class TrailingChildView {
@@ -14735,10 +16040,13 @@ public:
     TrailingChildBuilder& operator=(TrailingChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
-        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
-        return true;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -14747,7 +16055,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -14757,6 +16064,13 @@ public:
 
     uint16_t a_{0};
     uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
+        pdl::packet::write_be<uint16_t, 2>(output, (static_cast<uint16_t>(a_)));
+        return true;
+    }
 };
 
 class OptionalParentView {
@@ -14816,7 +16130,33 @@ public:
     OptionalParentBuilder& operator=(OptionalParentBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 1 + (a_.has_value() ? 2 : 0) + payload_.size();
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint16_t> a_;
+    std::vector<uint8_t> payload_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -14828,23 +16168,6 @@ public:
         output.insert(output.end(), payload_.begin(), payload_.end());
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 1 + (a_.has_value() ? 2 : 0) + payload_.size();
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<uint16_t> a_;
-    std::vector<uint8_t> payload_;
 };
 
 class OptionalChildView {
@@ -14896,7 +16219,33 @@ public:
     OptionalChildBuilder& operator=(OptionalChildBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
+        }
+        return result;
+    }
+
+    size_t EncodedSize() const {
+        return 2 + (a_.has_value() ? 2 : 0);
+    }
+
+    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
+        std::vector<uint8_t> out;
+        return Encode(out)
+            ? std::optional<std::vector<uint8_t>>(std::move(out))
+            : std::nullopt;
+    }
+
+    std::string ToString() const { return ""; }
+
+    std::optional<uint16_t> a_;
+    uint8_t b_{0};
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
         uint8_t c0 = a_.has_value() ? 1 : 0;
         if (c0 != (a_.has_value() ? 1 : 0)) {
             return false;
@@ -14908,23 +16257,6 @@ public:
         pdl::packet::write_be<uint8_t, 1>(output, (static_cast<uint8_t>(b_)));
         return true;
     }
-
-    size_t EncodedSize() const {
-        return 2 + (a_.has_value() ? 2 : 0);
-    }
-
-    std::optional<std::vector<uint8_t>> EncodeToBytes() const {
-        std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
-        return Encode(out)
-            ? std::optional<std::vector<uint8_t>>(std::move(out))
-            : std::nullopt;
-    }
-
-    std::string ToString() const { return ""; }
-
-    std::optional<uint16_t> a_;
-    uint8_t b_{0};
 };
 
 class Struct_Payload_Field_VariableSize_ {
@@ -15014,11 +16346,13 @@ public:
     Struct_Payload_Field_VariableSizeBuilder& operator=(Struct_Payload_Field_VariableSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -15027,7 +16361,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -15036,6 +16369,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Payload_Field_VariableSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 
 class Struct_Payload_Field_UnknownSize_ {
@@ -15122,11 +16463,13 @@ public:
     Struct_Payload_Field_UnknownSizeBuilder& operator=(Struct_Payload_Field_UnknownSizeBuilder&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {
-        output.reserve(output.size() + EncodedSize());
-        if (!s_.Encode(output)) {
-            return false;
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {
+            output.resize(original_size);
         }
-        return true;
+        return result;
     }
 
     size_t EncodedSize() const {
@@ -15135,7 +16478,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
@@ -15144,6 +16486,14 @@ public:
     std::string ToString() const { return ""; }
 
     Struct_Payload_Field_UnknownSize_ s_;
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {
+        if (!s_.Encode(output)) {
+            return false;
+        }
+        return true;
+    }
 };
 }  // be_backend
 
