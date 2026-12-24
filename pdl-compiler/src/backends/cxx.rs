@@ -2572,7 +2572,6 @@ public:
 
     std::optional<std::vector<uint8_t>> EncodeToBytes() const {{
         std::vector<uint8_t> out;
-        out.reserve(EncodedSize());
         return Encode(out)
             ? std::optional<std::vector<uint8_t>>(std::move(out))
             : std::nullopt;
