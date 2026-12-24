@@ -220,7 +220,6 @@ class weak_slice {
 template <typename T, size_t N = sizeof(T)>
 inline void write_le(std::vector<uint8_t>& output, T value) {
   static_assert(N <= sizeof(T));
-  output.reserve(output.size() + N);
   for (size_t n = 0; n < N; n++) {
     output.push_back(value >> (8 * n));
   }
@@ -230,7 +229,6 @@ inline void write_le(std::vector<uint8_t>& output, T value) {
 template <typename T, size_t N = sizeof(T)>
 inline void write_be(std::vector<uint8_t>& output, T value) {
   static_assert(N <= sizeof(T));
-  output.reserve(output.size() + N);
   for (size_t n = 0; n < N; n++) {
     output.push_back(value >> (8 * (N - 1 - n)));
   }
