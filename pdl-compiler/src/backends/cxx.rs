@@ -2562,8 +2562,13 @@ public:
     {class_name}& operator=({class_name}&&) = default;
 
     bool Encode(std::vector<uint8_t>& output) const {{
-        output.reserve(output.size() + EncodedSize());
-{field_serializers}
+        auto original_size = output.size();
+        output.reserve(original_size + EncodedSize());
+        auto result = EncodeFields(output);
+        if (!result) {{
+            output.resize(original_size);
+        }}
+        return result;
     }}
 
     size_t EncodedSize() const {{
@@ -2580,6 +2585,11 @@ public:
     std::string ToString() const {{ return ""; }}
 
 {field_members}
+
+private:
+    bool EncodeFields(std::vector<uint8_t>& output) const {{
+{field_serializers}
+    }}
 }};
 "#,
         class_name = class_name,
