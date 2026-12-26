@@ -16,7 +16,7 @@
 
 use crate::{analyzer, ast, backends::common};
 use quote::{format_ident, quote};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use syn::LitInt;
 
@@ -367,21 +367,30 @@ fn generate_specialize_impl(
     check_specialize_cases(&ids, true, &specialize_cases)?;
     let with_size = check_specialize_cases(&ids, false, &specialize_cases).is_err();
 
-    // Finally group match cases by matching child declaration.
-    let mut grouped_cases = BTreeMap::new();
+    // Match the most specific cases first, so that they are not shadowed by
+    // more generic ones. The sort is stable and preserves the declaration
+    // order otherwise.
+    specialize_cases.sort_by_key(|case| {
+        let has_size = with_size && matches!(case.size, analyzer::Size::Static(_));
+        std::cmp::Reverse((case.constraints.len(), has_size))
+    });
+
+    // Finally group consecutive match cases by matching child declaration.
+    let mut grouped_cases: Vec<(String, BTreeSet<_>)> = vec![];
     for case in specialize_cases {
         let constraints = make_specialize_case(&ids, &case);
         let size = if with_size { case.size } else { analyzer::Size::Unknown };
         if constraints.iter().any(Option::is_some) || size != analyzer::Size::Unknown {
-            grouped_cases
-                .entry(case.id.clone())
-                .or_insert(BTreeSet::new())
-                .insert((constraints, size));
+            match grouped_cases.last_mut() {
+                Some((id, cases)) if *id == case.id => {
+                    cases.insert((constraints, size));
+                }
+                _ => grouped_cases.push((case.id, BTreeSet::from([(constraints, size)]))),
+            }
         }
     }
 
     // Build the case values and case branches.
-    // The case are ordered by child declaration order.
     let mut case_values = vec![];
     let mut case_ids = vec![];
     let child_name = format_ident!("{id}Child");
