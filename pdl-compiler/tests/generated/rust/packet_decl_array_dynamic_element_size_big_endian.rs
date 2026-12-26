@@ -82,12 +82,13 @@ impl Packet for Bar {
     fn encode(&self, buf: &mut impl BufMut) -> Result<(), EncodeError> {
         let x_element_size = self.x.get(0).map_or(0, Packet::encoded_len);
         for (element_index, element) in self.x.iter().enumerate() {
-            if element.encoded_len() != x_element_size {
+            let size = element.encoded_len();
+            if size == 0 || size != x_element_size {
                 return Err(EncodeError::InvalidArrayElementSize {
                     packet: "Bar",
                     field: "x",
-                    size: element.encoded_len(),
-                    expected_size: x_element_size,
+                    size,
+                    expected_size: x_element_size.max(1),
                     element_index,
                 });
             }

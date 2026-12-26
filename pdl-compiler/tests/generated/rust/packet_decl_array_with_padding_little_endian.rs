@@ -122,11 +122,11 @@ impl Packet for Bar {
                 got: buf.remaining(),
             });
         }
-        let (mut head, tail) = buf.split_at(128usize);
+        let (mut padded_span, tail) = buf.split_at(128usize);
         buf = tail;
         let mut a = Vec::new();
-        while !head.is_empty() {
-            a.push(Foo::decode_mut(&mut head)?);
+        while !padded_span.is_empty() {
+            a.push(Foo::decode_mut(&mut padded_span)?);
         }
         Ok((Self { a }, buf))
     }
