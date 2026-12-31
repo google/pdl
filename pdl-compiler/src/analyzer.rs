@@ -1266,9 +1266,11 @@ fn check_group_constraints(file: &File, scope: &Scope) -> Result<(), Diagnostics
 /// Raises error diagnostics for the following cases:
 ///      - undeclared size identifier
 ///      - invalid size identifier
+///      - invalid size width
 ///      - duplicate size field
 ///      - undeclared count identifier
 ///      - invalid count identifier
+///      - invalid count width
 ///      - duplicate count field
 ///      - undeclared elementsize identifier
 ///      - invalid elementsize identifier
@@ -1308,7 +1310,17 @@ fn check_size_fields(file: &File) -> Result<(), Diagnostics> {
 
             // Check for invalid size, count, or element size field identifiers.
             match &field.desc {
-                FieldDesc::Size { field_id, .. } => {
+                FieldDesc::Size { width, field_id, .. } => {
+                    if *width == 0 {
+                        diagnostics.push(
+                            Diagnostic::error()
+                                .with_code(ErrorCode::InvalidWidth)
+                                .with_message(format!("invalid {} width", field.kind(),))
+                                .with_labels(vec![field.loc.primary()])
+                                .with_notes(vec!["hint: expected non zero width".to_owned()]),
+                        )
+                    }
+
                     match decl.fields().find(|field| match &field.desc {
                         FieldDesc::Payload { .. } => field_id == "_payload_",
                         _ => field.id() == Some(field_id),
@@ -1344,7 +1356,18 @@ fn check_size_fields(file: &File) -> Result<(), Diagnostics> {
                     }
                 }
 
-                FieldDesc::Count { field_id, .. } | FieldDesc::ElementSize { field_id, .. } => {
+                FieldDesc::Count { width, field_id, .. }
+                | FieldDesc::ElementSize { width, field_id, .. } => {
+                    if *width == 0 {
+                        diagnostics.push(
+                            Diagnostic::error()
+                                .with_code(ErrorCode::InvalidWidth)
+                                .with_message(format!("invalid {} width", field.kind(),))
+                                .with_labels(vec![field.loc.primary()])
+                                .with_notes(vec!["hint: expected non zero width".to_owned()]),
+                        )
+                    }
+
                     let (undeclared_err, invalid_err) =
                         if matches!(&field.desc, FieldDesc::Count { .. }) {
                             (
@@ -3380,6 +3403,42 @@ mod test {
         little_endian_packets
         enum E : 0 {
             X = 0,
+        }
+        "#
+        );
+
+        raises!(
+            InvalidWidth,
+            r#"
+        little_endian_packets
+        packet A {
+            _size_(a) : 0,
+            a: 8[],
+        }
+        "#
+        );
+
+        raises!(
+            InvalidWidth,
+            r#"
+        little_endian_packets
+        packet A {
+            _count_(a) : 0,
+            a: 8[],
+        }
+        "#
+        );
+
+        raises!(
+            InvalidWidth,
+            r#"
+        little_endian_packets
+        struct S {
+            a: 8[],
+        }
+        packet A {
+            _elementsize_(a) : 0,
+            a: S[],
         }
         "#
         );
