@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::backends::rust::{ToIdent, ToUpperCamelCase, mask_bits, types};
+use crate::backends::rust::{ToIdent, ToUpperCamelCase, mask_bits, size_modifier_literal, types};
 use crate::{analyzer, ast};
 use quote::{format_ident, quote};
 
@@ -347,10 +347,9 @@ impl Encoder {
 
                 let field_name = field_id.to_ident();
                 let field_type = types::Integer::new(*width);
-                // TODO: size modifier
-
                 let value_field_decl = scope.get_type_declaration(value_field);
-                let array_size = match (&value_field.desc, value_field_decl.map(|decl| &decl.desc))
+                let size_field = format_ident!("{field_id}_size");
+                let field_size = match (&value_field.desc, value_field_decl.map(|decl| &decl.desc))
                 {
                     (ast::FieldDesc::Payload { size_modifier: Some(size_modifier) }, _) => {
                         let size_modifier = proc_macro2::Literal::usize_unsuffixed(
@@ -376,34 +375,53 @@ impl Encoder {
                         }
                     }
                     (ast::FieldDesc::Array { .. }, _) => {
-                        let field_size_name = format_ident!("{field_id}_size");
                         self.tokens.extend(quote! {
-                            let #field_size_name = self.#field_name
+                            let #size_field = self.#field_name
                                 .iter()
                                 .map(Packet::encoded_len)
                                 .sum::<usize>();
                         });
-                        quote! { #field_size_name }
+                        quote! { #size_field }
                     }
                     _ => panic!("Unexpected size field: {field:?}"),
                 };
+
+                let encoded_size =
+                    if let ast::FieldDesc::Array { size_modifier: Some(modifier), .. } =
+                        &value_field.desc
+                        && let Some(modifier) = size_modifier_literal(modifier)
+                    {
+                        self.tokens.extend(quote! {
+                            let Some(#size_field) = (#field_size).checked_add(#modifier) else {
+                                return Err(EncodeError::SizeOverflow {
+                                    packet: #packet_name,
+                                    field: #field_id,
+                                    size: usize::MAX,
+                                    maximum_size: #max_value,
+                                });
+                            };
+                        });
+                        quote! { #size_field }
+                    } else {
+                        field_size
+                    };
 
                 // TODO: this check is generated with an allow() directive since the size might
                 // be constant. It should be removed when always true.
                 self.tokens.extend(quote! {
                     #[allow(unused_comparisons)]
-                    if #array_size > #max_value {
+                    if #encoded_size > #max_value {
                         return Err(EncodeError::SizeOverflow {
                             packet: #packet_name,
                             field: #field_id,
-                            size: #array_size,
+                            size: #encoded_size,
                             maximum_size: #max_value,
                         })
                     }
                 });
 
                 self.bit_fields.push(BitField {
-                    value: quote!((#array_size) as #field_type),
+                    value: quote!((#encoded_size) as #field_type),
                     field_type,
                     shift,
                 });
@@ -420,12 +438,13 @@ impl Encoder {
                         .map_or(0, Packet::encoded_len);
 
                     for (element_index, element) in self.#field_name.iter().enumerate() {
-                        if element.encoded_len() != #field_element_size_name {
+                        let size = element.encoded_len();
+                        if size == 0 || size != #field_element_size_name {
                             return Err(EncodeError::InvalidArrayElementSize {
                                 packet: #packet_name,
                                 field: #field_id,
-                                size: element.encoded_len(),
-                                expected_size: #field_element_size_name,
+                                size,
+                                expected_size: #field_element_size_name.max(1),
                                 element_index,
                             })
                         }

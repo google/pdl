@@ -1096,7 +1096,13 @@ span = span[-{offset_bytes}:]
 
         // Apply the size modifier.
         if let Some(size_modifier) = size_modifier {
-            self.append(format!("{id}_size = {id}_size - {size_modifier}"));
+            self.append(format!(
+                r#"
+if {id}_size < {size_modifier}:
+    raise LengthError("{packet_name}", {size_modifier}, {id}_size)
+{id}_size = {id}_size - {size_modifier}
+                "#
+            ));
         }
 
         // Parse from the padded array if padding is present.
