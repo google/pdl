@@ -352,3 +352,62 @@ mod child_determined_by_child_constraint {
         );
     }
 }
+
+#[pdl_inline(
+    r#"
+little_endian_packets
+
+enum MessageType : 8 {
+  CONTROL = 1,
+  DATA = 2,
+}
+
+enum Subtype : 8 {
+  DEFAULT = 0,
+  EXTENDED = 1,
+}
+
+packet Message {
+  msg_type: MessageType,
+  subtype: Subtype,
+  _payload_,
+}
+
+packet GenericControlMessage : Message (msg_type = CONTROL) {
+}
+
+packet SpecificControlMessage : Message (msg_type = CONTROL, subtype = EXTENDED) {
+  extended_param: 8,
+}
+"#
+)]
+#[cfg(test)]
+mod child_determined_by_most_specific_constraint {
+    #[test]
+    fn test_generic() {
+        let parent = Message::decode_full(&[1, 0]).unwrap();
+        assert_eq!(
+            parent.specialize(),
+            Ok(MessageChild::GenericControlMessage(GenericControlMessage {
+                subtype: Subtype::Default
+            }))
+        );
+    }
+
+    #[test]
+    fn test_specific() {
+        // Success
+        let parent = Message::decode_full(&[1, 1, 0x42]).unwrap();
+        assert_eq!(
+            parent.specialize(),
+            Ok(MessageChild::SpecificControlMessage(SpecificControlMessage {
+                extended_param: 0x42
+            }))
+        );
+
+        // Payload contains too few bytes; specialize does not fall back
+        // to the generic child.
+        let parent = Message::decode_full(&[1, 1]).unwrap();
+        assert!(matches!(parent.specialize(), Err(DecodeError::LengthError { .. })));
+    }
+}
