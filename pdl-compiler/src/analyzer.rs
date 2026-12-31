@@ -1722,7 +1722,7 @@ fn check_field_offsets(file: &File, scope: &Scope, schema: &Schema) -> Result<()
 ///      - struct size is zero
 ///      - packet size is zero
 ///      - scalar array element size is not an integral number of octets
-fn check_decl_sizes(file: &File, schema: &Schema) -> Result<(), Diagnostics> {
+fn check_decl_sizes(file: &File, scope: &Scope, schema: &Schema) -> Result<(), Diagnostics> {
     let mut diagnostics: Diagnostics = Default::default();
     for decl in &file.declarations {
         let mut static_size = 0;
@@ -1744,6 +1744,21 @@ fn check_decl_sizes(file: &File, schema: &Schema) -> Result<(), Diagnostics> {
                         )
                         .with_labels(vec![field.loc.primary()]),
                 ),
+                FieldDesc::Array { type_id: Some(type_id), .. } => {
+                    if let DeclDesc::Enum { width, .. } = scope.typedef[type_id].desc
+                        && width % 8 != 0
+                    {
+                        diagnostics.push(
+                            Diagnostic::error()
+                                .with_code(ErrorCode::InvalidFieldSize)
+                                .with_message(
+                                    "array element size is not an integral number of octets"
+                                        .to_owned(),
+                                )
+                                .with_labels(vec![field.loc.primary()]),
+                        )
+                    }
+                }
                 _ => (),
             }
             static_size += schema.field_size[&field.key].static_().unwrap_or(0);
@@ -1931,7 +1946,7 @@ pub fn analyze(file: &File) -> Result<File, Diagnostics> {
     check_decl_constraints(&file, &scope)?;
     let schema = Schema::new(&file);
     check_field_offsets(&file, &scope, &schema)?;
-    check_decl_sizes(&file, &schema)?;
+    check_decl_sizes(&file, &scope, &schema)?;
     Ok(file)
 }
 
@@ -3327,6 +3342,19 @@ mod test {
         little_endian_packets
         packet A {
             a : 12[],
+        }
+        "#
+        );
+
+        raises!(
+            InvalidFieldSize,
+            r#"
+        little_endian_packets
+        enum E : 7 {
+            X = 0,
+        }
+        packet A {
+            a : E[],
         }
         "#
         );
