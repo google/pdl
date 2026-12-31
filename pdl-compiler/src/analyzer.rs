@@ -176,6 +176,7 @@ pub enum ErrorCode {
     InvalidFieldOffset = 51,
     InvalidFieldSize = 52,
     InvalidPacketSize = 53,
+    InvalidWidth = 54,
 }
 
 impl fmt::Display for ErrorCode {
@@ -793,6 +794,7 @@ fn check_field_identifiers(file: &File) -> Result<(), Diagnostics> {
 /// Raises error diagnostics for the following cases:
 ///      - duplicate tag identifier
 ///      - duplicate tag value
+///      - invalid width
 fn check_enum_declarations(file: &File) -> Result<(), Diagnostics> {
     // Return the inclusive range with bounds correctly ordered.
     // The analyzer will raise an error if the bounds are incorrectly ordered, but this
@@ -952,6 +954,16 @@ fn check_enum_declarations(file: &File) -> Result<(), Diagnostics> {
     let mut diagnostics: Diagnostics = Default::default();
     for decl in &file.declarations {
         if let DeclDesc::Enum { tags, width, .. } = &decl.desc {
+            if *width == 0 {
+                diagnostics.push(
+                    Diagnostic::error()
+                        .with_code(ErrorCode::InvalidWidth)
+                        .with_message("invalid enum width".to_owned())
+                        .with_labels(vec![decl.loc.primary()])
+                        .with_notes(vec!["hint: expected non zero width".to_owned()]),
+                )
+            }
+
             let mut tags_by_id = HashMap::new();
             let mut tags_by_value = HashMap::new();
             let mut tags_by_range = tags
@@ -3355,6 +3367,19 @@ mod test {
         }
         packet A {
             a : E[],
+        }
+        "#
+        );
+    }
+
+    #[test]
+    fn test_e54() {
+        raises!(
+            InvalidWidth,
+            r#"
+        little_endian_packets
+        enum E : 0 {
+            X = 0,
         }
         "#
         );
